@@ -1,30 +1,100 @@
-<!--
-  ~ Copyright (C) 2026 The Android Open Source Project
-  ~
-  ~ Licensed under the Apache License, Version 2.0 (the "License");
-  ~ you may not use this file except in compliance with the License.
-  ~ You may obtain a copy of the License at
-  ~
-  ~      http://www.apache.org/licenses/LICENSE-2.0
-  ~
-  ~ Unless required by applicable law or agreed to in writing, software
-  ~ distributed under the License is distributed on an "AS IS" BASIS,
-  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-  ~ See the License for the specific language governing permissions and
-  ~ limitations under the License.
-  -->
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="#000000">
-  <group android:scaleX="0.58"
-      android:scaleY="0.58"
-      android:translateX="5.04"
-      android:translateY="5.04">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Subtle Outer Glow -->
     <path
-        android:fillColor="@android:color/white"
-        android:pathData="M20.57,14.86L22,13.43 20.57,12 17,15.57 8.43,7 12,3.43 10.57,2 9.14,3.43 7.71,2 5.57,4.14 4.14,2.71 2.71,4.14l1.43,1.43L2,7.71l1.43,1.43L2,10.57 3.43,12 7,8.43 15.57,17 12,20.57 13.43,22l1.43,-1.43L16.29,22l2.14,-2.14 1.43,1.43 1.43,-1.43 -1.43,-1.43L22,16.29z"/>
-  </group>
+        android:pathData="M54,54m-38,0a38,38 0,1 1,76 0a38,38 0,1 1,-76 0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="54"
+                android:gradientRadius="45"
+                android:type="radial">
+                <item android:offset="0" android:color="#33C6FF00" />
+                <item android:offset="1" android:color="#00C6FF00" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <group
+        android:translateX="54"
+        android:translateY="54"
+        android:rotation="45">
+
+        <!-- Central Bar (Brushed Metal) -->
+        <path
+            android:pathData="M-40,-4 L40,-4 L40,4 L-40,4 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="-40"
+                    android:startY="0"
+                    android:endX="40"
+                    android:endY="0"
+                    android:type="linear">
+                    <item android:offset="0" android:color="#99CC00" />
+                    <item android:offset="0.5" android:color="#C6FF00" />
+                    <item android:offset="1" android:color="#99CC00" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Knurling Details on Bar -->
+        <path
+            android:fillColor="#66000000"
+            android:pathData="M-15,-4 L-14,-4 L-14,4 L-15,4 Z M-10,-4 L-9,-4 L-9,4 L-10,4 Z M-5,-4 L-4,-4 L-4,4 L-5,4 Z M0,-4 L1,-4 L1,4 L0,4 Z M5,-4 L6,-4 L6,4 L5,4 Z M10,-4 L11,-4 L11,4 L10,4 Z M15,-4 L16,-4 L16,4 L15,4 Z" />
+
+        <!-- Right Hexagonal Weight (Inner) -->
+        <path
+            android:pathData="M25,-22 L40,-22 L48,0 L40,22 L25,22 L17,0 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="17"
+                    android:startY="-22"
+                    android:endX="48"
+                    android:endY="22"
+                    android:type="linear">
+                    <item android:offset="0" android:color="#C6FF00" />
+                    <item android:offset="1" android:color="#99CC00" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Right Weight Rim Light -->
+        <path
+            android:fillColor="#E1FF80"
+            android:pathData="M26,-21 L28,-21 L20,0 L28,21 L26,21 L18,0 Z" />
+
+        <!-- Left Hexagonal Weight (Inner) -->
+        <path
+            android:pathData="M-40,-22 L-25,-22 L-17,0 L-25,22 L-40,22 L-48,0 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:startX="-48"
+                    android:startY="-22"
+                    android:endX="-17"
+                    android:endY="22"
+                    android:type="linear">
+                    <item android:offset="0" android:color="#C6FF00" />
+                    <item android:offset="1" android:color="#99CC00" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Left Weight Rim Light -->
+        <path
+            android:fillColor="#E1FF80"
+            android:pathData="M-26,-21 L-24,-21 L-16,0 L-24,21 L-26,21 L-18,0 Z" />
+
+        <!-- Stylized "Pro" Highlight on Weights -->
+        <path
+            android:fillColor="#33FFFFFF"
+            android:pathData="M25,-22 L40,-22 L42,-18 L27,-18 Z M-40,-22 L-25,-22 L-23,-18 L-38,-18 Z" />
+
+    </group>
+
 </vector>

@@ -1,29 +1,36 @@
-# Implementation Plan - Premium Minimalist Gym Tracker Icon
+# Implementation Plan - Hyper-Realistic 3D Gym Icon
 
-Refine the GymTracker app icon to a more "premium" and detailed minimalist design, moving away from basic rectangles to a more sophisticated vector composition.
+Replicate the aesthetic of the provided reference image: a high-fidelity, 3D neon-lime dumbbell on a premium matte black background.
 
-## Proposed Design Improvements
+## User Review Required
 
-### 🏋️ Refined Dumbbell Geometry
-- **Hexagonal Weights:** Replace the rectangular plates with stylized hexagonal shapes, which are more iconic for gym equipment.
-- **Tapered Bar:** The central bar will have subtle tapering and "grip" markings (knurling) in the center.
-- **Dynamic Perspective:** Adjust the angles to create a more three-dimensional feel while remaining flat.
-
-### ✨ Advanced Visual Effects
-- **Gradients:** Use `<gradient>` tags to simulate 3D lighting and a "neon glow" effect, rather than flat colors.
-- **Layered Depth:** Add a "rim light" effect on the edges of the weights to make them pop against the dark background.
-- **Subtle Glow:** Implement a faint halo/glow behind the neon-lime elements to enhance the "neon" look.
+> [!IMPORTANT]
+> To achieve the 3D depth seen in the image, the icon will use multiple layered vector paths and complex gradients. This is a significant departure from the previous flat/minimalist designs.
 
 ## Proposed Changes
 
+### 🎨 Visual Strategy
+1.  **3D Geometry**: Move from a 45-degree flat view to a **horizontal front-on perspective** with 3D depth cues.
+2.  **Rounded Shapes**: Use rounded caps and cylinders for the weights to match the "soft" 3D look of the reference.
+3.  **Lighting & Shadows**:
+    *   **Top-down lighting**: Bright highlights on the upper surfaces.
+    *   **Ambient Occlusion**: Darker shadows between the weights and where the bar meets the plates.
+    *   **Drop Shadow**: A soft shadow *under* the dumbbell on the background layer to create floating depth.
+4.  **Matte Background**: Update the background with a radial gradient to simulate a soft central light source on a matte surface.
+
 ### [Resources]
 
+#### [MODIFY] [ic_launcher_background.xml](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/res/drawable/ic_launcher_background.xml)
+- Implement a subtle radial gradient (`#222222` to `#121212`) to create a "soft matte" center-lit effect.
+
 #### [MODIFY] [ic_launcher_foreground.xml](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/res/drawable/ic_launcher_foreground.xml)
-- Completely rewrite the vector paths to implement the hexagonal design and gradients.
-- Introduce `aapt:attr` for complex fills.
+- Completely overhaul the dumbbell:
+    - **Bar**: Horizontal with knurling and cylindrical shading.
+    - **Plates**: Three distinct plates on each side with varying sizes and rounded edges.
+    - **Layering**: Use multiple paths per plate (side view, front face, highlights) to simulate thickness.
 
 ## Verification Plan
 
 ### Manual Verification
-- Review the new design in the Android Studio Layout Editor / Resource Manager.
-- Deploy to an emulator to verify visibility and "premium" feel on various backgrounds.
+- View in Android Studio's **Resource Manager** (check all shapes: circle, square, squircle).
+- Deploy to a device to ensure the neon-lime remains vibrant but has realistic shading.

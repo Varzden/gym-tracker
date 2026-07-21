@@ -69,7 +69,6 @@ fun GymTrackerApp() {
     val context = LocalContext.current
     val sharedPrefs = remember { context.getSharedPreferences("GymTrackerPrefs", Context.MODE_PRIVATE) }
 
-    // Početne vježbe ako korisnik još nema ništa spremljeno
     val defaultDay1 = listOf(
         Exercise("d1_bench", "Bench Press", "Target: 4x6-8"),
         Exercise("d1_ohp", "Overhead Press", "Target: 4x6-8"),
@@ -89,7 +88,6 @@ fun GymTrackerApp() {
         Exercise("d2_plank", "Plank Variations", "Target: 3x1 min")
     )
 
-    // Stanja popisa vježbi za oba dana
     val day1Exercises = remember { mutableStateListOf<Exercise>().apply { addAll(loadExercises(sharedPrefs, "day1_list", defaultDay1)) } }
     val day2Exercises = remember { mutableStateListOf<Exercise>().apply { addAll(loadExercises(sharedPrefs, "day2_list", defaultDay2)) } }
 
@@ -150,7 +148,7 @@ fun GymTrackerApp() {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp)
             ) {
@@ -158,11 +156,13 @@ fun GymTrackerApp() {
                     ExerciseCard(
                         exercise = exercise,
                         savedWeight = sharedPrefs.getString("${exercise.id}_weight", "") ?: "",
-                        savedNotes = sharedPrefs.getString("${exercise.id}_notes", "") ?: "",
-                        onSave = { weight, notes ->
+                        savedSets = sharedPrefs.getString("${exercise.id}_sets", "") ?: "",
+                        savedReps = sharedPrefs.getString("${exercise.id}_reps", "") ?: "",
+                        onSave = { weight, sets, reps ->
                             sharedPrefs.edit()
                                 .putString("${exercise.id}_weight", weight)
-                                .putString("${exercise.id}_notes", notes)
+                                .putString("${exercise.id}_sets", sets)
+                                .putString("${exercise.id}_reps", reps)
                                 .apply()
                         },
                         onEditClick = { exerciseToEdit = exercise },
@@ -170,7 +170,6 @@ fun GymTrackerApp() {
                     )
                 }
 
-                // Gumb za dodavanje nove vježbe pri dnu liste
                 item {
                     Button(
                         onClick = { showAddDialog = true },
@@ -205,10 +204,10 @@ fun GymTrackerApp() {
                             day2Exercises.remove(exercise)
                             saveExercises(sharedPrefs, "day2_list", day2Exercises)
                         }
-                        // Očisti i spremljenu kilažu za tu vježbu
                         sharedPrefs.edit()
                             .remove("${exercise.id}_weight")
-                            .remove("${exercise.id}_notes")
+                            .remove("${exercise.id}_sets")
+                            .remove("${exercise.id}_reps")
                             .apply()
 
                         exerciseToDelete = null
@@ -365,20 +364,22 @@ fun GymTrackerApp() {
 fun ExerciseCard(
     exercise: Exercise,
     savedWeight: String,
-    savedNotes: String,
-    onSave: (String, String) -> Unit,
+    savedSets: String,
+    savedReps: String,
+    onSave: (String, String, String) -> Unit,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
     var weightText by remember(savedWeight) { mutableStateOf(savedWeight) }
-    var notesText by remember(savedNotes) { mutableStateOf(savedNotes) }
+    var setsText by remember(savedSets) { mutableStateOf(savedSets) }
+    var repsText by remember(savedReps) { mutableStateOf(savedReps) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = DarkSurface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(14.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -395,11 +396,10 @@ fun ExerciseCard(
                         text = exercise.defaultTarget,
                         fontSize = 12.sp,
                         color = AccentLime,
-                        modifier = Modifier.padding(bottom = 8.dp)
+                        modifier = Modifier.padding(bottom = 6.dp)
                     )
                 }
                 Row {
-                    // Gumb za uređivanje (Edit)
                     IconButton(onClick = onEditClick) {
                         Icon(
                             imageVector = Icons.Default.Edit,
@@ -407,7 +407,6 @@ fun ExerciseCard(
                             tint = TextMuted
                         )
                     }
-                    // Gumb kante za smeće (Delete)
                     IconButton(onClick = onDeleteClick) {
                         Icon(
                             imageVector = Icons.Default.Delete,
@@ -418,19 +417,20 @@ fun ExerciseCard(
                 }
             }
 
+            // Tri polja u redu: Kg | Serije | Ponavljanja
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
                     value = weightText,
                     onValueChange = {
                         weightText = it
-                        onSave(weightText, notesText)
+                        onSave(weightText, setsText, repsText)
                     },
-                    label = { Text("Kg", color = TextMuted) },
-                    placeholder = { Text("80 kg", color = TextMuted) },
+                    label = { Text("Kg", color = TextMuted, fontSize = 11.sp) },
+                    placeholder = { Text("80", color = TextMuted, fontSize = 12.sp) },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -444,14 +444,34 @@ fun ExerciseCard(
                 )
 
                 OutlinedTextField(
-                    value = notesText,
+                    value = setsText,
                     onValueChange = {
-                        notesText = it
-                        onSave(weightText, notesText)
+                        setsText = it
+                        onSave(weightText, setsText, repsText)
                     },
-                    label = { Text("Serije / Ponavljanja", color = TextMuted) },
-                    placeholder = { Text("4x8", color = TextMuted) },
-                    modifier = Modifier.weight(1.5f),
+                    label = { Text("Serije", color = TextMuted, fontSize = 11.sp) },
+                    placeholder = { Text("4", color = TextMuted, fontSize = 12.sp) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = AccentLime,
+                        unfocusedBorderColor = TextMuted.copy(alpha = 0.5f),
+                        focusedLabelColor = AccentLime,
+                        focusedTextColor = TextWhite,
+                        unfocusedTextColor = TextWhite
+                    )
+                )
+
+                OutlinedTextField(
+                    value = repsText,
+                    onValueChange = {
+                        repsText = it
+                        onSave(weightText, setsText, repsText)
+                    },
+                    label = { Text("Ponavljanja", color = TextMuted, fontSize = 11.sp) },
+                    placeholder = { Text("8-10", color = TextMuted, fontSize = 12.sp) },
+                    modifier = Modifier.weight(1.3f),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = AccentLime,
@@ -466,7 +486,6 @@ fun ExerciseCard(
     }
 }
 
-// Pomoćne funkcije za čitanje/pisanje niza vježbi u SharedPreferences
 private fun saveExercises(context: android.content.SharedPreferences, key: String, exercises: List<Exercise>) {
     val jsonArray = JSONArray()
     for (ex in exercises) {

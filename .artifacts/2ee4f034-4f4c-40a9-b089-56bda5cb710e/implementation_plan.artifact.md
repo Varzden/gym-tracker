@@ -1,42 +1,40 @@
-# Implementation Plan - Refactor GymTracker to Modular Architecture
+# Implementation Plan - GymTracker Code Optimization
 
-Refactor the single-file `MainActivity.kt` into a clean, modular structure following the requested package organization.
+Refine the modularized codebase to improve state management, reduce code duplication, and follow modern Android development best practices.
 
 ## Proposed Changes
 
-### [New Components]
+### [UI / Theme]
 
-#### [NEW] [Exercise.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/model/Exercise.kt)
-- Define the `Exercise` data class in the `com.example.gymtracker.model` package.
+#### [NEW] [Color.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/ui/theme/Color.kt)
+- Centralize all app colors (AccentLime, DarkSurface, etc.) to remove duplication across files.
 
-#### [NEW] [Strings.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/util/Strings.kt)
-- Implement a `Strings` object for HR and EN localization.
-- Provide a `get(key, lang)` lookup function for UI strings.
+#### [NEW] [LanguageProvider.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/util/LanguageProvider.kt)
+- Implement `CompositionLocal` for the current language (`LocalLanguage`) to avoid manual prop drilling to every composable.
 
-#### [NEW] [StorageUtils.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/util/StorageUtils.kt)
-- Move `saveExercises` and `loadExercises` logic to this utility file in `com.example.gymtracker.util`.
-- Use `SharedPreferences` and `JSONArray/JSONObject` as in the current implementation.
+### [UI Components]
 
-#### [NEW] [ExerciseCard.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/ui/components/ExerciseCard.kt)
-- Extract the `ExerciseCard` composable to its own file in `com.example.gymtracker.ui.components`.
+#### [NEW] [ExerciseDialog.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/ui/components/ExerciseDialog.kt)
+- Create a reusable dialog component for both "Add" and "Edit" operations to reduce boilerplate in `MainActivity.kt`.
 
-### [Main Activity]
+### [Refactor]
+
+#### [MODIFY] [ExerciseCard.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/ui/components/ExerciseCard.kt)
+- Use centralized colors from the theme.
+- Consume the language from `LocalLanguage` instead of a parameter.
 
 #### [MODIFY] [MainActivity.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/MainActivity.kt)
-- Clean up imports.
-- Update `GymTrackerApp` to use the new `Exercise` model, `StorageUtils`, and `ExerciseCard`.
-- Integrate `Strings.kt` for localization.
-- Maintain existing state management and dialog logic (Add, Edit, Delete).
-- Add a language picker to the `TopAppBar`.
+- Wrap the app in `LanguageProvider`.
+- Replace inline dialog logic with the new `ExerciseDialog` component.
+- Use centralized theme colors.
 
 ## Verification Plan
 
 ### Automated Tests
-- Build the project to ensure no compilation errors after refactoring.
+- Build the project to ensure no compilation errors or broken imports.
 
 ### Manual Verification
-- Run the app and verify:
-    - Tab navigation works as expected.
-    - Localization (HR/EN) updates UI correctly.
-    - Exercises can be added, edited, and deleted.
-    - Exercise data (weight, sets, reps) is saved and loaded correctly from `SharedPreferences`.
+- Verify that the app still behaves exactly as before:
+    - Language toggle updates all strings (including cards and dialogs).
+    - Adding and editing exercises works correctly via the consolidated dialog.
+    - Persistence remains functional.

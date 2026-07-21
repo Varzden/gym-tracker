@@ -9,24 +9,17 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.gymtracker.model.Exercise
+import com.example.gymtracker.util.LocalLanguage
 import com.example.gymtracker.util.Strings
-
-private val DarkSurface = Color(0xFF1E1E1E)
-private val AccentLime = Color(0xFFC6FF00)
-private val TextWhite = Color(0xFFEEEEEE)
-private val TextMuted = Color(0xFFA0A0A0)
-private val DangerRed = Color(0xFFFF5252)
 
 @Composable
 fun ExerciseCard(
     exercise: Exercise,
-    lang: String,
     savedWeight: String,
     savedSets: String,
     savedReps: String,
@@ -34,13 +27,14 @@ fun ExerciseCard(
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
+    val lang = LocalLanguage.current
     var weightText by remember(savedWeight) { mutableStateOf(savedWeight) }
     var setsText by remember(savedSets) { mutableStateOf(savedSets) }
     var repsText by remember(savedReps) { mutableStateOf(savedReps) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
@@ -54,12 +48,12 @@ fun ExerciseCard(
                         text = exercise.name,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
-                        color = TextWhite
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = exercise.defaultTarget,
                         fontSize = 12.sp,
-                        color = AccentLime,
+                        color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(bottom = 6.dp)
                     )
                 }
@@ -68,14 +62,14 @@ fun ExerciseCard(
                         Icon(
                             imageVector = Icons.Default.Edit,
                             contentDescription = Strings.get("edit_title", lang),
-                            tint = TextMuted
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     IconButton(onClick = onDeleteClick) {
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = Strings.get("delete_title", lang),
-                            tint = DangerRed.copy(alpha = 0.8f)
+                            tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
                         )
                     }
                 }
@@ -92,17 +86,17 @@ fun ExerciseCard(
                         weightText = it
                         onSave(weightText, setsText, repsText)
                     },
-                    label = { Text(Strings.get("kg", lang), color = TextMuted, fontSize = 11.sp) },
-                    placeholder = { Text("80", color = TextMuted, fontSize = 12.sp) },
+                    label = { Text(Strings.get("kg", lang), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp) },
+                    placeholder = { Text("80", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp) },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AccentLime,
-                        unfocusedBorderColor = TextMuted.copy(alpha = 0.5f),
-                        focusedLabelColor = AccentLime,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
 
@@ -112,17 +106,17 @@ fun ExerciseCard(
                         setsText = it
                         onSave(weightText, setsText, repsText)
                     },
-                    label = { Text(Strings.get("sets", lang), color = TextMuted, fontSize = 11.sp) },
-                    placeholder = { Text("4", color = TextMuted, fontSize = 12.sp) },
+                    label = { Text(Strings.get("sets", lang), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp) },
+                    placeholder = { Text("4", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp) },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AccentLime,
-                        unfocusedBorderColor = TextMuted.copy(alpha = 0.5f),
-                        focusedLabelColor = AccentLime,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
 
@@ -132,16 +126,16 @@ fun ExerciseCard(
                         repsText = it
                         onSave(weightText, setsText, repsText)
                     },
-                    label = { Text(Strings.get("reps", lang), color = TextMuted, fontSize = 11.sp) },
-                    placeholder = { Text("8-10", color = TextMuted, fontSize = 12.sp) },
+                    label = { Text(Strings.get("reps", lang), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp) },
+                    placeholder = { Text("8-10", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp) },
                     modifier = Modifier.weight(1.3f),
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = AccentLime,
-                        unfocusedBorderColor = TextMuted.copy(alpha = 0.5f),
-                        focusedLabelColor = AccentLime,
-                        focusedTextColor = TextWhite,
-                        unfocusedTextColor = TextWhite
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     )
                 )
             }

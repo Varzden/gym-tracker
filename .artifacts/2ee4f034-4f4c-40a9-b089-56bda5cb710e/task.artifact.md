@@ -1,5 +1,5 @@
-- [x] Create `model/Exercise.kt`
-- [x] Create `util/Strings.kt` with HR and EN localization
-- [x] Create `util/StorageUtils.kt` for JSON/SharedPreferences persistence
-- [x] Create `ui/components/ExerciseCard.kt`
-- [x] Refactor `MainActivity.kt` with modular components and language picker
+- [x] Centralize colors in `ui/theme/Color.kt`
+- [x] Implement `LanguageProvider` with `CompositionLocal`
+- [x] Create consolidated `ExerciseDialog.kt`
+- [x] Update `ExerciseCard.kt` to use theme colors and `LocalLanguage`
+- [x] Refactor `MainActivity.kt` to use new optimizations

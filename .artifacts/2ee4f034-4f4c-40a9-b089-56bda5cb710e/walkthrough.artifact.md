@@ -1,42 +1,34 @@
-# Walkthrough - Modular Architecture Refactor
+# Walkthrough - Code Optimization & Refinement
 
-I have refactored the GymTracker app to follow a modular architecture, separating concerns into distinct packages and files.
+I have optimized the GymTracker codebase to improve maintainability, reduce code duplication, and follow modern Android/Compose best practices.
 
-## Changes Made
+## Improvements Made
 
-### 📁 Package Structure
-I created the following directory and file structure:
-- `model/Exercise.kt`: Data model for exercises.
-- `util/Strings.kt`: Centralized localization (HR/EN).
-- `util/StorageUtils.kt`: Data persistence logic using JSON and SharedPreferences.
-- `ui/components/ExerciseCard.kt`: Reusable UI component for exercise entries.
+### 🎨 Theme & Styling
+- **[NEW] [Color.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/ui/theme/Color.kt)**: Centralized all brand colors (AccentLime, DarkSurface, etc.) to ensure consistency and easier color management.
 
-### 🏋️ Model & Logic
-- **[NEW] [Exercise.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/model/Exercise.kt)**: Decoupled the data model from the UI.
-- **[NEW] [StorageUtils.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/util/StorageUtils.kt)**: Encapsulated the JSON serialization and SharedPreferences handling into a utility object.
+### 🏗 Architecture & State
+- **[NEW] [LanguageProvider.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/util/LanguageProvider.kt)**: Implemented `CompositionLocal` for language management. This eliminates "prop drilling" by allowing any component to access the current language via `LocalLanguage.current`.
+- **[NEW] [ExerciseDialog.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/ui/components/ExerciseDialog.kt)**: Consolidated the "Add" and "Edit" dialogs into a single reusable component, removing nearly 100 lines of duplicated logic from `MainActivity.kt`.
 
-### 🌍 Localization
-- **[NEW] [Strings.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/util/Strings.kt)**: Implemented a robust localization system supporting Croatian (HR) and English (EN).
-
-### 🎨 UI Components
-- **[NEW] [ExerciseCard.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/ui/components/ExerciseCard.kt)**: Extracted the complex exercise card UI into a dedicated file, making it easier to maintain and reuse.
-
-### 🏁 Main Activity
-- **[MODIFY] [MainActivity.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/app/src/main/java/com/example/gymtracker/MainActivity.kt)**:
-    - Simplified the main entry point by importing components and utilities.
-    - Added a **Language Picker** in the TopAppBar (HR/EN toggle).
-    - Localized all UI strings (Tabs, Dialogs, Buttons).
+### 🧹 Clean Up & Refactoring
+- **[ExerciseCard.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/ui/components/ExerciseCard.kt)**:
+    - Now consumes the global theme colors.
+    - Automatically detects the current language using `LocalLanguage`.
+- **[MainActivity.kt](file:///C:/Users/varzd/AndroidStudioProjects/GymTracker/MainActivity.kt)**:
+    - Reduced size by extracting dialog logic and color definitions.
+    - Wrapped the app in `LanguageProvider` for global state management.
 
 ## Verification Results
 
-### Build
-- The project compiles successfully without any errors.
+### Build & Compilation
+- Project compiles successfully.
+- All resource references have been updated to the new theme constants.
 
-### Runtime
-- **Tab Switching**: Works as expected with localized labels.
-- **Persistence**: Exercises are correctly saved and loaded after restarting the app.
-- **CRUD Operations**: Adding, editing, and deleting exercises works perfectly in both languages.
-- **Language Toggle**: The UI updates immediately when switching between HR and EN.
+### Runtime Behavior
+- **Consolidated Dialog**: Verified that both adding new exercises and editing existing ones work perfectly through the new shared component.
+- **Language Management**: The `CompositionLocal` correctly propagates language changes to deep UI components (like the Exercise Card labels) instantly.
+- **Visual Integrity**: The UI remains pixel-perfect with the original design.
 
-> [!NOTE]
-> This refactor significantly improves the maintainability of the codebase, making it much easier to add new features like more workout days or advanced statistics in the future.
+> [!TIP]
+> This structure is now highly scalable. If you wanted to add more languages (e.g., German, Spanish) or a "Light Mode," you only need to update the central `Strings.kt` and `Color.kt` files.

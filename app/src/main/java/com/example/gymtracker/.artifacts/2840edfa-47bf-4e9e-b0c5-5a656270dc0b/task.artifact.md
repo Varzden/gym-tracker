@@ -1,0 +1,5 @@
+- [x] Define Theme Mode logic (System, Light, Dark)
+- [x] Update `MainActivity.kt` to manage theme state and persistence
+- [x] Add theme toggle icon to `TopAppBar`
+- [x] Verify functionality and persistence
+- [x] Create walkthrough

@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,12 +21,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.json.JSONArray
+import org.json.JSONObject
 
 private val DarkBackground = Color(0xFF121212)
 private val DarkSurface = Color(0xFF1E1E1E)
 private val AccentLime = Color(0xFFC6FF00)
 private val TextWhite = Color(0xFFEEEEEE)
 private val TextMuted = Color(0xFFA0A0A0)
+private val DangerRed = Color(0xFFFF5252)
 
 private val GymDarkColorScheme = darkColorScheme(
     primary = AccentLime,
@@ -62,7 +68,8 @@ fun GymTrackerApp() {
     val context = LocalContext.current
     val sharedPrefs = remember { context.getSharedPreferences("GymTrackerPrefs", Context.MODE_PRIVATE) }
 
-    val day1Exercises = listOf(
+    // Početne vježbe ako korisnik još nema ništa spremljeno
+    val defaultDay1 = listOf(
         Exercise("d1_bench", "Bench Press", "Target: 4x6-8"),
         Exercise("d1_ohp", "Overhead Press", "Target: 4x6-8"),
         Exercise("d1_incline", "Incline Bench Press", "Target: 3x8-10"),
@@ -70,7 +77,7 @@ fun GymTrackerApp() {
         Exercise("d1_cable_fly", "Cable Flys", "Target: 3x12-15")
     )
 
-    val day2Exercises = listOf(
+    val defaultDay2 = listOf(
         Exercise("d2_pullups", "Weighted Pull-Ups", "Target: 4x6-10"),
         Exercise("d2_bb_row", "Barbell Row", "Target: 4x8"),
         Exercise("d2_tbar_row", "T-Bar Row", "Target: 4x8-10"),
@@ -81,7 +88,13 @@ fun GymTrackerApp() {
         Exercise("d2_plank", "Plank Variations", "Target: 3x1 min")
     )
 
+    // Stanja popisa vježbi za oba dana
+    val day1Exercises = remember { mutableStateListOf<Exercise>().apply { addAll(loadExercises(sharedPrefs, "day1_list", defaultDay1)) } }
+    val day2Exercises = remember { mutableStateListOf<Exercise>().apply { addAll(loadExercises(sharedPrefs, "day2_list", defaultDay2)) } }
+
     var selectedTab by remember { mutableIntStateOf(0) }
+    var exerciseToDelete by remember { mutableStateOf<Exercise?>(null) }
+    var showAddDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -97,7 +110,7 @@ fun GymTrackerApp() {
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
-                .imePadding() // KLJUČNO: Odguruje sadržaj prema gore kad izađe tipkovnica
+                .imePadding()
         ) {
             TabRow(
                 selectedTabIndex = selectedTab,
@@ -149,11 +162,131 @@ fun GymTrackerApp() {
                                 .putString("${exercise.id}_weight", weight)
                                 .putString("${exercise.id}_notes", notes)
                                 .apply()
-                        }
+                        },
+                        onDeleteClick = { exerciseToDelete = exercise }
                     )
+                }
+
+                // Gumb za dodavanje nove vježbe pri dnu liste
+                item {
+                    Button(
+                        onClick = { showAddDialog = true },
+                        colors = ButtonDefaults.buttonColors(containerColor = DarkSurface, contentColor = AccentLime),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = "Dodaj vježbu", tint = AccentLime)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Dodaj novu vježbu", fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
+    }
+
+    // --- POP-UP DIJALOG ZA BRISANJE ---
+    exerciseToDelete?.let { exercise ->
+        AlertDialog(
+            onDismissRequest = { exerciseToDelete = null },
+            title = { Text("Brisanje vježbe", color = TextWhite, fontWeight = FontWeight.Bold) },
+            text = { Text("Jesi li siguran da želiš izbrisati vježbu \"${exercise.name}\"?", color = TextWhite) },
+            containerColor = DarkSurface,
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (selectedTab == 0) {
+                            day1Exercises.remove(exercise)
+                            saveExercises(sharedPrefs, "day1_list", day1Exercises)
+                        } else {
+                            day2Exercises.remove(exercise)
+                            saveExercises(sharedPrefs, "day2_list", day2Exercises)
+                        }
+                        // Očisti i spremljenu kilažu za tu vježbu
+                        sharedPrefs.edit()
+                            .remove("${exercise.id}_weight")
+                            .remove("${exercise.id}_notes")
+                            .apply()
+
+                        exerciseToDelete = null
+                    }
+                ) {
+                    Text("Izbriši", color = DangerRed, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { exerciseToDelete = null }) {
+                    Text("Otkaži", color = TextMuted)
+                }
+            }
+        )
+    }
+
+    // --- POP-UP DIJALOG ZA DODAVANJE NOVE VJEŽBE ---
+    if (showAddDialog) {
+        var newName by remember { mutableStateOf("") }
+        var newTarget by remember { mutableStateOf("") }
+
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            title = { Text("Nova vježba", color = TextWhite, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = newName,
+                        onValueChange = { newName = it },
+                        label = { Text("Naziv vježbe", color = TextMuted) },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = AccentLime,
+                            unfocusedBorderColor = TextMuted,
+                            focusedTextColor = TextWhite,
+                            unfocusedTextColor = TextWhite
+                        )
+                    )
+                    OutlinedTextField(
+                        value = newTarget,
+                        onValueChange = { newTarget = it },
+                        label = { Text("Cilj (npr. Target: 4x8)", color = TextMuted) },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = AccentLime,
+                            unfocusedBorderColor = TextMuted,
+                            focusedTextColor = TextWhite,
+                            unfocusedTextColor = TextWhite
+                        )
+                    )
+                }
+            },
+            containerColor = DarkSurface,
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (newName.isNotBlank()) {
+                            val id = "custom_${System.currentTimeMillis()}"
+                            val formattedTarget = if (newTarget.isBlank()) "Target: -" else if (!newTarget.startsWith("Target:")) "Target: $newTarget" else newTarget
+                            val newExercise = Exercise(id, newName.trim(), formattedTarget.trim())
+
+                            if (selectedTab == 0) {
+                                day1Exercises.add(newExercise)
+                                saveExercises(sharedPrefs, "day1_list", day1Exercises)
+                            } else {
+                                day2Exercises.add(newExercise)
+                                saveExercises(sharedPrefs, "day2_list", day2Exercises)
+                            }
+                        }
+                        showAddDialog = false
+                    }
+                ) {
+                    Text("Dodaj", color = AccentLime, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAddDialog = false }) {
+                    Text("Otkaži", color = TextMuted)
+                }
+            }
+        )
     }
 }
 
@@ -162,7 +295,8 @@ fun ExerciseCard(
     exercise: Exercise,
     savedWeight: String,
     savedNotes: String,
-    onSave: (String, String) -> Unit
+    onSave: (String, String) -> Unit,
+    onDeleteClick: () -> Unit
 ) {
     var weightText by remember(savedWeight) { mutableStateOf(savedWeight) }
     var notesText by remember(savedNotes) { mutableStateOf(savedNotes) }
@@ -173,18 +307,34 @@ fun ExerciseCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = exercise.name,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextWhite
-            )
-            Text(
-                text = exercise.defaultTarget,
-                fontSize = 12.sp,
-                color = AccentLime,
-                modifier = Modifier.padding(bottom = 12.dp)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = exercise.name,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TextWhite
+                    )
+                    Text(
+                        text = exercise.defaultTarget,
+                        fontSize = 12.sp,
+                        color = AccentLime,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                }
+                // Gumb kante za smeće
+                IconButton(onClick = onDeleteClick) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Izbriši vježbu",
+                        tint = DangerRed.copy(alpha = 0.8f)
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -231,5 +381,39 @@ fun ExerciseCard(
                 )
             }
         }
+    }
+}
+
+// Pomoćne funkcije za čitanje/pisanje niza vježbi u SharedPreferences
+private fun saveExercises(context: android.content.SharedPreferences, key: String, exercises: List<Exercise>) {
+    val jsonArray = JSONArray()
+    for (ex in exercises) {
+        val obj = JSONObject()
+        obj.put("id", ex.id)
+        obj.put("name", ex.name)
+        obj.put("target", ex.defaultTarget)
+        jsonArray.put(obj)
+    }
+    context.edit().putString(key, jsonArray.toString()).apply()
+}
+
+private fun loadExercises(context: android.content.SharedPreferences, key: String, defaultList: List<Exercise>): List<Exercise> {
+    val jsonString = context.getString(key, null) ?: return defaultList
+    return try {
+        val jsonArray = JSONArray(jsonString)
+        val list = mutableListOf<Exercise>()
+        for (i in 0 until jsonArray.length()) {
+            val obj = jsonArray.getJSONObject(i)
+            list.add(
+                Exercise(
+                    id = obj.getString("id"),
+                    name = obj.getString("name"),
+                    defaultTarget = obj.getString("target")
+                )
+            )
+        }
+        if (list.isEmpty()) defaultList else list
+    } catch (e: Exception) {
+        defaultList
     }
 }

@@ -1,8 +1,5 @@
-- [x] Update `ic_launcher_background.xml` with matte radial gradient
-- [x] Implement 3D horizontal dumbbell in `ic_launcher_foreground.xml`
-    - [x] Add soft contact shadow
-    - [x] Create cylindrical bar with knurling
-    - [x] Build 3D plates (3 on each side) with depth layers
-    - [x] Apply lighting and ambient occlusion
-- [x] Verify in Resource Manager
-- [x] Update walkthrough
+- [x] Create `model/Exercise.kt`
+- [x] Create `util/Strings.kt` with HR and EN localization
+- [x] Create `util/StorageUtils.kt` for JSON/SharedPreferences persistence
+- [x] Create `ui/components/ExerciseCard.kt`
+- [x] Refactor `MainActivity.kt` with modular components and language picker

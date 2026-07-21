@@ -11,6 +11,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -94,6 +95,7 @@ fun GymTrackerApp() {
 
     var selectedTab by remember { mutableIntStateOf(0) }
     var exerciseToDelete by remember { mutableStateOf<Exercise?>(null) }
+    var exerciseToEdit by remember { mutableStateOf<Exercise?>(null) }
     var showAddDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -163,6 +165,7 @@ fun GymTrackerApp() {
                                 .putString("${exercise.id}_notes", notes)
                                 .apply()
                         },
+                        onEditClick = { exerciseToEdit = exercise },
                         onDeleteClick = { exerciseToDelete = exercise }
                     )
                 }
@@ -216,6 +219,74 @@ fun GymTrackerApp() {
             },
             dismissButton = {
                 TextButton(onClick = { exerciseToDelete = null }) {
+                    Text("Otkaži", color = TextMuted)
+                }
+            }
+        )
+    }
+
+    // --- POP-UP DIJALOG ZA UREĐIVANJE (EDIT) VJEŽBE ---
+    exerciseToEdit?.let { exercise ->
+        var editedName by remember(exercise) { mutableStateOf(exercise.name) }
+        var editedTarget by remember(exercise) { mutableStateOf(exercise.defaultTarget) }
+
+        AlertDialog(
+            onDismissRequest = { exerciseToEdit = null },
+            title = { Text("Uredi vježbu", color = TextWhite, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = editedName,
+                        onValueChange = { editedName = it },
+                        label = { Text("Naziv vježbe", color = TextMuted) },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = AccentLime,
+                            unfocusedBorderColor = TextMuted,
+                            focusedTextColor = TextWhite,
+                            unfocusedTextColor = TextWhite
+                        )
+                    )
+                    OutlinedTextField(
+                        value = editedTarget,
+                        onValueChange = { editedTarget = it },
+                        label = { Text("Cilj (npr. Target: 4x8)", color = TextMuted) },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = AccentLime,
+                            unfocusedBorderColor = TextMuted,
+                            focusedTextColor = TextWhite,
+                            unfocusedTextColor = TextWhite
+                        )
+                    )
+                }
+            },
+            containerColor = DarkSurface,
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (editedName.isNotBlank()) {
+                            val formattedTarget = if (editedTarget.isBlank()) "Target: -" else if (!editedTarget.startsWith("Target:")) "Target: $editedTarget" else editedTarget
+                            val updatedExercise = exercise.copy(name = editedName.trim(), defaultTarget = formattedTarget.trim())
+
+                            if (selectedTab == 0) {
+                                val index = day1Exercises.indexOfFirst { it.id == exercise.id }
+                                if (index != -1) day1Exercises[index] = updatedExercise
+                                saveExercises(sharedPrefs, "day1_list", day1Exercises)
+                            } else {
+                                val index = day2Exercises.indexOfFirst { it.id == exercise.id }
+                                if (index != -1) day2Exercises[index] = updatedExercise
+                                saveExercises(sharedPrefs, "day2_list", day2Exercises)
+                            }
+                        }
+                        exerciseToEdit = null
+                    }
+                ) {
+                    Text("Spremi", color = AccentLime, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { exerciseToEdit = null }) {
                     Text("Otkaži", color = TextMuted)
                 }
             }
@@ -296,6 +367,7 @@ fun ExerciseCard(
     savedWeight: String,
     savedNotes: String,
     onSave: (String, String) -> Unit,
+    onEditClick: () -> Unit,
     onDeleteClick: () -> Unit
 ) {
     var weightText by remember(savedWeight) { mutableStateOf(savedWeight) }
@@ -326,13 +398,23 @@ fun ExerciseCard(
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
-                // Gumb kante za smeće
-                IconButton(onClick = onDeleteClick) {
-                    Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = "Izbriši vježbu",
-                        tint = DangerRed.copy(alpha = 0.8f)
-                    )
+                Row {
+                    // Gumb za uređivanje (Edit)
+                    IconButton(onClick = onEditClick) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = "Uredi vježbu",
+                            tint = TextMuted
+                        )
+                    }
+                    // Gumb kante za smeće (Delete)
+                    IconButton(onClick = onDeleteClick) {
+                        Icon(
+                            imageVector = Icons.Default.Delete,
+                            contentDescription = "Izbriši vježbu",
+                            tint = DangerRed.copy(alpha = 0.8f)
+                        )
+                    }
                 }
             }
 

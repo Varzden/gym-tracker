@@ -81,7 +81,19 @@
     </plurals>
     <string name="format_reps">%1$s pon.</string>
 
+    <!-- Navigation -->
+    <string name="nav_workout">Trening</string>
+    <string name="nav_progress">Napredak</string>
+
     <!-- Settings -->
+    <string name="settings_title">Postavke</string>
+    <string name="settings_section_workout">Trening</string>
+    <string name="settings_section_appearance">Izgled</string>
+    <string name="settings_section_data">Podaci</string>
+    <string name="settings_section_about">O aplikaciji</string>
+    <string name="settings_export_backup_summary">Spremi sve dane, vježbe i povijest u JSON datoteku</string>
+    <string name="settings_restore_backup_summary">Zamijeni sve sadržajem sigurnosne kopije</string>
+    <string name="about_version_format">Verzija %1$s</string>
     <string name="settings_theme">Tema</string>
     <string name="theme_system">Kao sustav</string>
     <string name="theme_light">Svijetla</string>
@@ -100,6 +112,11 @@
     <string name="language_system">Kao sustav</string>
     <string name="language_english">English</string>
     <string name="language_croatian">Hrvatski</string>
+
+    <!-- Progress -->
+    <string name="progress_title">Napredak</string>
+    <string name="progress_empty_title">Još nema što prikazati</string>
+    <string name="progress_empty_message">Zabilježi nekoliko treninga na kartici Trening i ovdje će se pojaviti svaka vježba sa svojim trendom.</string>
 
     <!-- Exercise detail -->
     <string name="detail_stat_sessions">Treninzi</string>

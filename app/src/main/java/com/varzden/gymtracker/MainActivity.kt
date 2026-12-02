@@ -9,7 +9,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.varzden.gymtracker.ui.navigation.GymTrackerNavHost
+import com.varzden.gymtracker.ui.navigation.GymTrackerApp
 import com.varzden.gymtracker.ui.settings.toNightMode
 import com.varzden.gymtracker.ui.theme.GymTrackerTheme
 
@@ -30,15 +30,19 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val isReady by viewModel.isReady.collectAsStateWithLifecycle()
             val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+            val restTimer by viewModel.restTimerState.collectAsStateWithLifecycle()
 
             GymTrackerTheme {
                 if (isReady) {
-                    GymTrackerNavHost(
+                    GymTrackerApp(
                         themeMode = themeMode,
                         onThemeModeChange = { mode ->
                             viewModel.setThemeMode(mode)
                             AppCompatDelegate.setDefaultNightMode(mode.toNightMode())
                         },
+                        restTimer = restTimer,
+                        onExtendRest = viewModel::extendRest,
+                        onSkipRest = viewModel::skipRest,
                     )
                 }
             }

@@ -47,6 +47,8 @@ fun RestTimerBar(
     onSkip: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    /** True when nothing sits below the bar, so it must keep clear of the system navigation bar itself. */
+    padNavigationBar: Boolean = true,
 ) {
     // Keep rendering the last non-idle state while the bar animates out.
     var lastShown by remember { mutableStateOf<RestTimerState>(RestTimerState.Finished) }
@@ -58,15 +60,16 @@ fun RestTimerBar(
         exit = shrinkVertically(shrinkTowards = Alignment.Bottom),
         modifier = modifier,
     ) {
+        val insets = if (padNavigationBar) WindowInsets.navigationBars.only(WindowInsetsSides.Bottom) else WindowInsets(0)
         when (val shown = lastShown) {
-            is RestTimerState.Running -> RunningBar(shown, onExtend, onSkip)
-            else -> FinishedBar(onDismiss)
+            is RestTimerState.Running -> RunningBar(shown, insets, onExtend, onSkip)
+            else -> FinishedBar(insets, onDismiss)
         }
     }
 }
 
 @Composable
-private fun RunningBar(state: RestTimerState.Running, onExtend: () -> Unit, onSkip: () -> Unit) {
+private fun RunningBar(state: RestTimerState.Running, insets: WindowInsets, onExtend: () -> Unit, onSkip: () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         tonalElevation = 3.dp,
@@ -74,7 +77,7 @@ private fun RunningBar(state: RestTimerState.Running, onExtend: () -> Unit, onSk
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+                .windowInsetsPadding(insets),
         ) {
             LinearProgressIndicator(
                 progress = { state.progress },
@@ -113,13 +116,13 @@ private fun RunningBar(state: RestTimerState.Running, onExtend: () -> Unit, onSk
 }
 
 @Composable
-private fun FinishedBar(onDismiss: () -> Unit) {
+private fun FinishedBar(insets: WindowInsets, onDismiss: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.primaryContainer) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                .windowInsetsPadding(insets)
                 .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         ) {
             Icon(

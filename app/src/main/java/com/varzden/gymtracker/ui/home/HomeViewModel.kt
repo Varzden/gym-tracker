@@ -1,6 +1,5 @@
 package com.varzden.gymtracker.ui.home
 
-import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -8,10 +7,6 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.varzden.gymtracker.data.backup.BackupCodec
-import com.varzden.gymtracker.data.backup.BackupFile
-import com.varzden.gymtracker.data.backup.BackupFiles
-import com.varzden.gymtracker.data.backup.InvalidBackupException
 import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
 import com.varzden.gymtracker.data.repository.WorkoutRepository
 import com.varzden.gymtracker.di.appContainer
@@ -21,7 +16,6 @@ import com.varzden.gymtracker.domain.model.MoveDirection
 import com.varzden.gymtracker.domain.model.WorkoutDay
 import com.varzden.gymtracker.domain.suggestDay
 import com.varzden.gymtracker.timer.RestTimer
-import com.varzden.gymtracker.timer.RestTimerState
 import com.varzden.gymtracker.util.SetEntryParser
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -46,9 +40,6 @@ data class HomeUiState(
     val selectedDayId: Long? = null,
     val exercises: List<ExerciseSummary> = emptyList(),
     val dialog: HomeDialog? = null,
-    val restTimer: RestTimerState = RestTimerState.Idle,
-    /** Configured rest between sets; 0 means the timer is off. */
-    val restTimerSeconds: Int = 0,
 ) {
     val selectedDay: WorkoutDay? get() = days.firstOrNull { it.id == selectedDayId }
 }
@@ -61,29 +52,17 @@ sealed interface HomeDialog {
     data object AddExercise : HomeDialog
     data class EditExercise(val exercise: Exercise) : HomeDialog
     data class DeleteExercise(val exercise: Exercise) : HomeDialog
-    data object Theme : HomeDialog
-    data object Language : HomeDialog
-    data object RestTimer : HomeDialog
-
-    /** Asks for confirmation before the file at [location] replaces all current data. */
-    data class RestoreBackup(val location: String) : HomeDialog
 }
 
 /** One-off events the UI should react to exactly once, such as showing a snackbar. */
 sealed interface HomeEvent {
     data object SessionSaved : HomeEvent
-    data object BackupExported : HomeEvent
-    data object BackupRestored : HomeEvent
-    data class BackupFailed(val reason: BackupFailure) : HomeEvent
 }
-
-enum class BackupFailure { INVALID_FILE, IO }
 
 class HomeViewModel(
     private val repository: WorkoutRepository,
     private val userPreferences: UserPreferencesRepository,
     private val restTimer: RestTimer,
-    private val backupFiles: BackupFiles,
     private val savedStateHandle: SavedStateHandle,
     private val clock: Clock = Clock.systemDefaultZone(),
 ) : ViewModel() {
@@ -110,14 +89,8 @@ class HomeViewModel(
             }
         }
 
-    val uiState: StateFlow<HomeUiState> = combine(
-        content,
-        dialog,
-        restTimer.state,
-        userPreferences.restTimerSeconds,
-    ) { state, dialog, timer, restSeconds ->
-        state.copy(dialog = dialog, restTimer = timer, restTimerSeconds = restSeconds)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
+    val uiState: StateFlow<HomeUiState> = combine(content, dialog) { state, dialog -> state.copy(dialog = dialog) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
 
     fun selectDay(dayId: Long) {
         savedStateHandle[KEY_SELECTED_DAY] = dayId
@@ -184,55 +157,12 @@ class HomeViewModel(
         }
     }
 
-    fun setRestTimerSeconds(seconds: Int) {
-        dismissDialog()
-        viewModelScope.launch { userPreferences.setRestTimerSeconds(seconds) }
-    }
-
-    fun extendRest() = restTimer.extend(REST_EXTENSION_MILLIS)
-
-    fun skipRest() = restTimer.stop()
-
-    fun exportBackup(location: String) {
-        viewModelScope.launch {
-            val event = try {
-                val backup = BackupFile(exportedAt = clock.millis(), days = repository.snapshot())
-                backupFiles.write(location, BackupCodec.encode(backup))
-                HomeEvent.BackupExported
-            } catch (error: Exception) {
-                Log.w(TAG, "Backup export failed", error)
-                HomeEvent.BackupFailed(BackupFailure.IO)
-            }
-            events.send(event)
-        }
-    }
-
-    fun restoreBackup(location: String) {
-        dismissDialog()
-        viewModelScope.launch {
-            val event = try {
-                val backup = BackupCodec.decode(backupFiles.read(location))
-                repository.restore(backup.days)
-                HomeEvent.BackupRestored
-            } catch (error: InvalidBackupException) {
-                Log.w(TAG, "Backup file rejected", error)
-                HomeEvent.BackupFailed(BackupFailure.INVALID_FILE)
-            } catch (error: Exception) {
-                Log.w(TAG, "Backup restore failed", error)
-                HomeEvent.BackupFailed(BackupFailure.IO)
-            }
-            events.send(event)
-        }
-    }
-
     private fun todayStartMillis(): Long =
         LocalDate.now(clock).atStartOfDay(clock.zone).toInstant().toEpochMilli()
 
     companion object {
-        private const val TAG = "HomeViewModel"
         private const val KEY_SELECTED_DAY = "selected_day_id"
         private const val STOP_TIMEOUT_MS = 5_000L
-        const val REST_EXTENSION_MILLIS = 30_000L
 
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
@@ -241,7 +171,6 @@ class HomeViewModel(
                     repository = container.workoutRepository,
                     userPreferences = container.userPreferencesRepository,
                     restTimer = container.restTimer,
-                    backupFiles = container.backupFiles,
                     savedStateHandle = createSavedStateHandle(),
                 )
             }

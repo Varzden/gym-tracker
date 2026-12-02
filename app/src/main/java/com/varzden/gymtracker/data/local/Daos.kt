@@ -8,8 +8,21 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface WorkoutDayDao {
+    @Query(
+        """
+        SELECT d.*,
+               (SELECT MAX(l.loggedAt)
+                FROM set_logs AS l
+                JOIN exercises AS e ON e.id = l.exerciseId
+                WHERE e.dayId = d.id) AS last_trained_at
+        FROM workout_days AS d
+        ORDER BY d.position ASC, d.id ASC
+        """,
+    )
+    fun observeAll(): Flow<List<WorkoutDayWithLastTrained>>
+
     @Query("SELECT * FROM workout_days ORDER BY position ASC, id ASC")
-    fun observeAll(): Flow<List<WorkoutDayEntity>>
+    suspend fun getAll(): List<WorkoutDayEntity>
 
     @Query("SELECT COUNT(*) FROM workout_days")
     suspend fun count(): Int
@@ -25,6 +38,10 @@ interface WorkoutDayDao {
 
     @Query("DELETE FROM workout_days WHERE id = :id")
     suspend fun deleteById(id: Long)
+
+    /** Removes every day; exercises and logs follow through the cascading foreign keys. */
+    @Query("DELETE FROM workout_days")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -59,6 +76,9 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercises WHERE dayId = :dayId ORDER BY position ASC, id ASC")
     suspend fun getForDay(dayId: Long): List<ExerciseEntity>
 
+    @Query("SELECT * FROM exercises ORDER BY dayId ASC, position ASC, id ASC")
+    suspend fun getAll(): List<ExerciseEntity>
+
     @Query("SELECT COALESCE(MAX(position), -1) FROM exercises WHERE dayId = :dayId")
     suspend fun maxPosition(dayId: Long): Int
 
@@ -80,6 +100,12 @@ interface SetLogDao {
     @Query("SELECT * FROM set_logs WHERE exerciseId = :exerciseId ORDER BY loggedAt DESC, id DESC")
     fun observeForExercise(exerciseId: Long): Flow<List<SetLogEntity>>
 
+    @Query("SELECT * FROM set_logs WHERE id = :id")
+    suspend fun getById(id: Long): SetLogEntity?
+
+    @Query("SELECT * FROM set_logs ORDER BY exerciseId ASC, loggedAt ASC, id ASC")
+    suspend fun getAll(): List<SetLogEntity>
+
     @Query(
         """
         SELECT * FROM set_logs
@@ -92,6 +118,9 @@ interface SetLogDao {
 
     @Insert
     suspend fun insert(log: SetLogEntity): Long
+
+    @Insert
+    suspend fun insertAll(logs: List<SetLogEntity>)
 
     @Update
     suspend fun update(log: SetLogEntity)

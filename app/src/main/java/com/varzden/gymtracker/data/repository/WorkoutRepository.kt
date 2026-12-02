@@ -1,5 +1,6 @@
 package com.varzden.gymtracker.data.repository
 
+import com.varzden.gymtracker.data.backup.BackupDay
 import com.varzden.gymtracker.domain.model.Exercise
 import com.varzden.gymtracker.domain.model.ExerciseSummary
 import com.varzden.gymtracker.domain.model.MoveDirection
@@ -30,5 +31,14 @@ interface WorkoutRepository {
      * entry is updated instead, so correcting a value never produces duplicate history rows.
      */
     suspend fun logSet(exerciseId: Long, entry: SetEntry, loggedAt: Long = System.currentTimeMillis()): Long
+
+    /** Changes the values of an existing entry; its date is kept. */
+    suspend fun updateSetLog(logId: Long, entry: SetEntry)
     suspend fun deleteSetLog(logId: Long)
+
+    /** Everything the user has entered, in a form suitable for a backup file. */
+    suspend fun snapshot(): List<BackupDay>
+
+    /** Replaces all days, exercises and history with the given snapshot, atomically. */
+    suspend fun restore(days: List<BackupDay>)
 }

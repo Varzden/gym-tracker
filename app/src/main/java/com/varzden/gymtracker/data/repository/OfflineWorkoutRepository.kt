@@ -1,6 +1,9 @@
 package com.varzden.gymtracker.data.repository
 
 import androidx.room.withTransaction
+import com.varzden.gymtracker.data.backup.BackupDay
+import com.varzden.gymtracker.data.backup.BackupExercise
+import com.varzden.gymtracker.data.backup.BackupLog
 import com.varzden.gymtracker.data.local.ExerciseEntity
 import com.varzden.gymtracker.data.local.GymTrackerDatabase
 import com.varzden.gymtracker.data.local.SetLogEntity
@@ -101,5 +104,57 @@ class OfflineWorkoutRepository(
         }
     }
 
+    override suspend fun updateSetLog(logId: Long, entry: SetEntry) {
+        val existing = setLogDao.getById(logId) ?: return
+        setLogDao.update(existing.copy(weightKg = entry.weightKg, sets = entry.sets, reps = entry.reps.trim()))
+    }
+
     override suspend fun deleteSetLog(logId: Long) = setLogDao.deleteById(logId)
+
+    override suspend fun snapshot(): List<BackupDay> = database.withTransaction {
+        val exercisesByDay = exerciseDao.getAll().groupBy { it.dayId }
+        val logsByExercise = setLogDao.getAll().groupBy { it.exerciseId }
+        dayDao.getAll().map { day ->
+            BackupDay(
+                name = day.name,
+                exercises = exercisesByDay[day.id].orEmpty().map { exercise ->
+                    BackupExercise(
+                        name = exercise.name,
+                        target = exercise.target,
+                        logs = logsByExercise[exercise.id].orEmpty().map { log ->
+                            BackupLog(weightKg = log.weightKg, sets = log.sets, reps = log.reps, loggedAt = log.loggedAt)
+                        },
+                    )
+                },
+            )
+        }
+    }
+
+    override suspend fun restore(days: List<BackupDay>) = database.withTransaction {
+        dayDao.deleteAll()
+        days.forEachIndexed { dayIndex, day ->
+            val dayId = dayDao.insert(WorkoutDayEntity(name = day.name.trim(), position = dayIndex))
+            day.exercises.forEachIndexed { exerciseIndex, exercise ->
+                val exerciseId = exerciseDao.insert(
+                    ExerciseEntity(
+                        dayId = dayId,
+                        name = exercise.name.trim(),
+                        target = exercise.target.trim(),
+                        position = exerciseIndex,
+                    ),
+                )
+                setLogDao.insertAll(
+                    exercise.logs.map { log ->
+                        SetLogEntity(
+                            exerciseId = exerciseId,
+                            weightKg = log.weightKg,
+                            sets = log.sets,
+                            reps = log.reps.trim(),
+                            loggedAt = log.loggedAt,
+                        )
+                    },
+                )
+            }
+        }
+    }
 }

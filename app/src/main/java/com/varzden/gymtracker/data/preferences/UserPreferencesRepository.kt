@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.varzden.gymtracker.domain.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -22,6 +23,9 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
 
     val isOnboardingComplete: Flow<Boolean> = safeData.map { it[Keys.ONBOARDING_COMPLETE] ?: false }
 
+    /** Rest between sets in seconds; 0 means the rest timer is off. */
+    val restTimerSeconds: Flow<Int> = safeData.map { (it[Keys.REST_TIMER_SECONDS] ?: 0).coerceAtLeast(0) }
+
     suspend fun setThemeMode(mode: ThemeMode) {
         dataStore.edit { it[Keys.THEME_MODE] = mode.name }
     }
@@ -30,9 +34,14 @@ class UserPreferencesRepository(private val dataStore: DataStore<Preferences>) {
         dataStore.edit { it[Keys.ONBOARDING_COMPLETE] = true }
     }
 
+    suspend fun setRestTimerSeconds(seconds: Int) {
+        dataStore.edit { it[Keys.REST_TIMER_SECONDS] = seconds.coerceAtLeast(0) }
+    }
+
     object Keys {
         /** Same key name the 1.x app used in SharedPreferences, so the DataStore migration can carry it over. */
         val THEME_MODE = stringPreferencesKey("app_theme")
         val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
+        val REST_TIMER_SECONDS = intPreferencesKey("rest_timer_seconds")
     }
 }

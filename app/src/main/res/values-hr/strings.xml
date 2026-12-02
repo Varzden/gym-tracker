@@ -16,6 +16,12 @@
     <string name="action_rename_day">Preimenuj dan</string>
     <string name="action_delete_day">Izbriši dan</string>
     <string name="action_create_first_day">Stvori dan treninga</string>
+    <string name="action_export_backup">Izvezi sigurnosnu kopiju</string>
+    <string name="action_restore_backup">Vrati sigurnosnu kopiju</string>
+    <string name="action_restore">Vrati</string>
+    <string name="action_add_thirty_seconds">+30 s</string>
+    <string name="action_skip">Preskoči</string>
+    <string name="action_ok">U redu</string>
 
     <!-- Accessibility -->
     <string name="cd_more_options">Više opcija</string>
@@ -27,6 +33,7 @@
     <!-- Home -->
     <string name="target_format">Cilj %1$s</string>
     <string name="last_session_format">Zadnje: %1$s · %2$s</string>
+    <string name="done_today_format">Odrađeno danas · %1$s</string>
     <string name="no_sessions_yet">Još nema zabilježenih treninga</string>
     <string name="label_weight_kg">kg</string>
     <string name="label_sets">Serije</string>
@@ -38,6 +45,11 @@
     <string name="empty_exercises_message">Dodaj vježbe koje radiš ovaj dan. Na svakoj kartici možeš zabilježiti težinu, serije i ponavljanja.</string>
     <string name="snackbar_session_saved">Trening spremljen</string>
     <string name="snackbar_entry_deleted">Unos izbrisan</string>
+    <string name="snackbar_entry_updated">Unos ažuriran</string>
+    <string name="snackbar_backup_exported">Sigurnosna kopija spremljena</string>
+    <string name="snackbar_backup_restored">Sigurnosna kopija vraćena</string>
+    <string name="snackbar_backup_invalid">Ova datoteka nije sigurnosna kopija Gym Trackera</string>
+    <string name="snackbar_backup_failed">Datoteku nije moguće pročitati ili zapisati</string>
 
     <!-- Dialogs -->
     <string name="dialog_new_day_title">Novi dan treninga</string>
@@ -55,6 +67,9 @@
     <string name="dialog_delete_day_message">Dan "%1$s" bit će uklonjen zajedno sa svim vježbama i povijesti.</string>
     <string name="dialog_delete_entry_title">Izbrisati unos?</string>
     <string name="dialog_delete_entry_message">Trening od %1$s bit će uklonjen.</string>
+    <string name="dialog_edit_entry_title">Uredi unos</string>
+    <string name="dialog_restore_backup_title">Vratiti sigurnosnu kopiju?</string>
+    <string name="dialog_restore_backup_message">Svi trenutni dani, vježbe i povijest bit će zamijenjeni sadržajem datoteke.</string>
 
     <!-- Session formatting -->
     <string name="format_weight_kg">%1$s kg</string>
@@ -72,6 +87,16 @@
     <string name="theme_light">Svijetla</string>
     <string name="theme_dark">Tamna</string>
     <string name="settings_language">Jezik</string>
+    <string name="settings_rest_timer">Odmor između serija</string>
+    <string name="rest_timer_off">Isključen</string>
+    <string name="rest_timer_seconds_format">%1$d s</string>
+    <string name="rest_timer_minutes_format">%1$d min</string>
+    <string name="rest_timer_running_title">Odmor</string>
+    <string name="rest_timer_running_text">Sljedeća serija kad odbrojavanje završi</string>
+    <string name="rest_timer_finished_title">Odmor je gotov</string>
+    <string name="rest_timer_finished_text">Vrijeme za sljedeću seriju</string>
+    <string name="notification_channel_rest_timer">Odbrojavanje odmora</string>
+    <string name="notification_channel_rest_over">Obavijesti o kraju odmora</string>
     <string name="language_system">Kao sustav</string>
     <string name="language_english">English</string>
     <string name="language_croatian">Hrvatski</string>

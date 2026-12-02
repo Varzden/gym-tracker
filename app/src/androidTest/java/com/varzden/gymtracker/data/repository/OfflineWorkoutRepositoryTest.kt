@@ -110,6 +110,63 @@ class OfflineWorkoutRepositoryTest {
         assertNull(repository.observeExerciseSummaries(push).first().single().latestLog)
     }
 
+    @Test
+    fun daysReportWhenTheyWereLastTrained() = runTest {
+        val push = repository.addDay("Push")
+        val pull = repository.addDay("Pull")
+        val bench = repository.addExercise(push, "Bench Press", "")
+        val ohp = repository.addExercise(push, "Overhead Press", "")
+        repository.addExercise(pull, "Row", "")
+        repository.logSet(bench, SetEntry(80.0, 4, "8"), DAY_START)
+        repository.logSet(ohp, SetEntry(50.0, 4, "8"), DAY_START + 30 * HOUR)
+
+        val days = repository.observeDays().first()
+        assertEquals(DAY_START + 30 * HOUR, days.first { it.id == push }.lastTrainedAt)
+        assertNull(days.first { it.id == pull }.lastTrainedAt)
+    }
+
+    @Test
+    fun updateSetLogChangesValuesButKeepsTheDate() = runTest {
+        val push = repository.addDay("Push")
+        val bench = repository.addExercise(push, "Bench Press", "")
+        val id = repository.logSet(bench, SetEntry(80.0, 4, "8"), DAY_START)
+
+        repository.updateSetLog(id, SetEntry(82.5, 3, "6"))
+
+        val log = repository.observeSetLogs(bench).first().single()
+        assertEquals(82.5, log.weightKg)
+        assertEquals(3, log.sets)
+        assertEquals("6", log.reps)
+        assertEquals(DAY_START, log.loggedAt)
+    }
+
+    @Test
+    fun snapshotAndRestoreRoundTripAndReplaceExistingData() = runTest {
+        val push = repository.addDay("Push")
+        val pull = repository.addDay("Pull")
+        val bench = repository.addExercise(push, "Bench Press", "4x6-8")
+        repository.addExercise(push, "Dips", "")
+        repository.addExercise(pull, "Row", "4x8")
+        repository.logSet(bench, SetEntry(80.0, 4, "8"), DAY_START)
+        repository.logSet(bench, SetEntry(82.5, 4, "6"), DAY_START + 48 * HOUR)
+
+        val snapshot = repository.snapshot()
+        assertEquals(listOf("Push", "Pull"), snapshot.map { it.name })
+        assertEquals(listOf("Bench Press", "Dips"), snapshot[0].exercises.map { it.name })
+        assertEquals(listOf(80.0, 82.5), snapshot[0].exercises[0].logs.map { it.weightKg })
+
+        repository.addDay("Legs")
+        repository.deleteExercise(bench)
+        repository.restore(snapshot)
+
+        assertEquals(listOf("Push", "Pull"), repository.observeDays().first().map { it.name })
+        val restoredPush = repository.observeDays().first().first { it.name == "Push" }
+        assertEquals(listOf("Bench Press", "Dips"), names(restoredPush.id))
+        val restoredBench = repository.observeExerciseSummaries(restoredPush.id).first().first()
+        assertEquals(82.5, restoredBench.latestLog?.weightKg)
+        assertEquals(2, repository.observeSetLogs(restoredBench.exercise.id).first().size)
+    }
+
     private suspend fun names(dayId: Long) = repository.observeExerciseSummaries(dayId).first().map { it.exercise.name }
 
     private companion object {

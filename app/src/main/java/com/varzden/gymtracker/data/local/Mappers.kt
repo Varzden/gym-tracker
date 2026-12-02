@@ -5,7 +5,8 @@ import com.varzden.gymtracker.domain.model.ExerciseSummary
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.domain.model.WorkoutDay
 
-fun WorkoutDayEntity.toDomain() = WorkoutDay(id = id, name = name, position = position)
+fun WorkoutDayWithLastTrained.toDomain() =
+    WorkoutDay(id = day.id, name = day.name, position = day.position, lastTrainedAt = lastTrainedAt)
 
 fun ExerciseEntity.toDomain() = Exercise(id = id, dayId = dayId, name = name, target = target, position = position)
 

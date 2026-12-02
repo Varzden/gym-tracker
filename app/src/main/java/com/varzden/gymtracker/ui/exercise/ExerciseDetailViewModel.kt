@@ -13,6 +13,7 @@ import com.varzden.gymtracker.di.appContainer
 import com.varzden.gymtracker.domain.model.Exercise
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.ui.navigation.ExerciseDetailRoute
+import com.varzden.gymtracker.util.SetEntryParser
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,12 +26,18 @@ import kotlinx.coroutines.launch
 
 data class ChartPoint(val timeMillis: Long, val weightKg: Double)
 
+/** Which history entry a dialog is currently open for, if any. */
+sealed interface EntryDialog {
+    data class Edit(val log: SetLog) : EntryDialog
+    data class Delete(val log: SetLog) : EntryDialog
+}
+
 data class ExerciseDetailUiState(
     val isLoading: Boolean = true,
     val exercise: Exercise? = null,
     /** Newest first. */
     val logs: List<SetLog> = emptyList(),
-    val pendingDelete: SetLog? = null,
+    val dialog: EntryDialog? = null,
 ) {
     val sessionCount: Int get() = logs.size
     val bestWeightKg: Double? get() = logs.mapNotNull { it.weightKg }.maxOrNull()
@@ -43,6 +50,7 @@ data class ExerciseDetailUiState(
 
 sealed interface ExerciseDetailEvent {
     data object EntryDeleted : ExerciseDetailEvent
+    data object EntryUpdated : ExerciseDetailEvent
 }
 
 class ExerciseDetailViewModel(
@@ -51,7 +59,7 @@ class ExerciseDetailViewModel(
 ) : ViewModel() {
 
     private val exerciseId: Long = savedStateHandle.toRoute<ExerciseDetailRoute>().exerciseId
-    private val pendingDelete = MutableStateFlow<SetLog?>(null)
+    private val dialog = MutableStateFlow<EntryDialog?>(null)
     private val events = Channel<ExerciseDetailEvent>(Channel.BUFFERED)
 
     val uiEvents: Flow<ExerciseDetailEvent> = events.receiveAsFlow()
@@ -59,22 +67,38 @@ class ExerciseDetailViewModel(
     val uiState: StateFlow<ExerciseDetailUiState> = combine(
         repository.observeExercise(exerciseId),
         repository.observeSetLogs(exerciseId),
-        pendingDelete,
-    ) { exercise, logs, pending ->
-        ExerciseDetailUiState(isLoading = false, exercise = exercise, logs = logs, pendingDelete = pending)
+        dialog,
+    ) { exercise, logs, dialog ->
+        ExerciseDetailUiState(isLoading = false, exercise = exercise, logs = logs, dialog = dialog)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ExerciseDetailUiState())
 
-    fun requestDeleteLog(log: SetLog) {
-        pendingDelete.value = log
+    fun requestEditLog(log: SetLog) {
+        dialog.value = EntryDialog.Edit(log)
     }
 
-    fun cancelDeleteLog() {
-        pendingDelete.value = null
+    fun requestDeleteLog(log: SetLog) {
+        dialog.value = EntryDialog.Delete(log)
+    }
+
+    fun dismissDialog() {
+        dialog.value = null
+    }
+
+    /** Applies edited values to the entry in the open dialog. Blank input leaves the entry untouched. */
+    fun confirmEditLog(weight: String, sets: String, reps: String) {
+        val log = (dialog.value as? EntryDialog.Edit)?.log ?: return
+        dialog.value = null
+        val entry = SetEntryParser.parse(weight, sets, reps)
+        if (entry.isEmpty) return
+        viewModelScope.launch {
+            repository.updateSetLog(log.id, entry)
+            events.send(ExerciseDetailEvent.EntryUpdated)
+        }
     }
 
     fun confirmDeleteLog() {
-        val log = pendingDelete.value ?: return
-        pendingDelete.value = null
+        val log = (dialog.value as? EntryDialog.Delete)?.log ?: return
+        dialog.value = null
         viewModelScope.launch {
             repository.deleteSetLog(log.id)
             events.send(ExerciseDetailEvent.EntryDeleted)

@@ -1,5 +1,7 @@
 package com.varzden.gymtracker.ui.components
 
+import android.text.format.DateUtils
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,21 +11,25 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -43,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,7 +61,7 @@ import com.varzden.gymtracker.util.SetEntryParser
 /**
  * One exercise on the home screen: name, target, the most recent session and three fields
  * to log today's numbers. The fields are pre-filled with the last session so a repeat
- * workout is a single tap.
+ * workout is a single tap. Once today's session is saved the card switches to a "done" look.
  */
 @Composable
 fun ExerciseCard(
@@ -73,15 +80,16 @@ fun ExerciseCard(
     val focusManager = LocalFocusManager.current
     val exercise = summary.exercise
     val latest = summary.latestLog
+    val isDoneToday = latest != null && DateUtils.isToday(latest.loggedAt)
 
-    // Keyed on the latest log so the fields refresh after a session is saved, but survive scrolling.
-    var weight by rememberSaveable(latest?.id, latest?.loggedAt) {
+    // Keyed on the latest log so the fields refresh whenever it is saved or edited, but survive scrolling.
+    var weight by rememberSaveable(latest) {
         mutableStateOf(latest?.weightKg?.let(SetEntryParser::formatWeight).orEmpty())
     }
-    var sets by rememberSaveable(latest?.id, latest?.loggedAt) {
+    var sets by rememberSaveable(latest) {
         mutableStateOf(latest?.sets?.toString().orEmpty())
     }
-    var reps by rememberSaveable(latest?.id, latest?.loggedAt) {
+    var reps by rememberSaveable(latest) {
         mutableStateOf(latest?.reps.orEmpty())
     }
     val canLog = weight.isNotBlank() || sets.isNotBlank() || reps.isNotBlank()
@@ -92,9 +100,11 @@ fun ExerciseCard(
         onLog(weight, sets, reps)
     }
 
-    ElevatedCard(
+    Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = if (isDoneToday) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
         Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.Top) {
@@ -117,13 +127,17 @@ fun ExerciseCard(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    Text(
-                        text = latest?.let { log ->
-                            stringResource(R.string.last_session_format, log.summary(context), relativeDay(context, log.loggedAt))
-                        } ?: stringResource(R.string.no_sessions_yet),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
+                    SessionStatus(
+                        isDoneToday = isDoneToday,
+                        text = when {
+                            latest == null -> stringResource(R.string.no_sessions_yet)
+                            isDoneToday -> stringResource(R.string.done_today_format, latest.summary(context))
+                            else -> stringResource(
+                                R.string.last_session_format,
+                                latest.summary(context),
+                                relativeDay(context, latest.loggedAt),
+                            )
+                        },
                     )
                 }
                 ExerciseMenu(
@@ -172,11 +186,46 @@ fun ExerciseCard(
                     onDone = ::submit,
                     modifier = Modifier.weight(1f),
                 )
-                FilledIconButton(onClick = ::submit, enabled = canLog) {
-                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.cd_save_session))
-                }
+                SaveButton(isDoneToday = isDoneToday, enabled = canLog, onClick = ::submit)
             }
         }
+    }
+}
+
+@Composable
+private fun SessionStatus(isDoneToday: Boolean, text: String) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(top = 4.dp),
+    ) {
+        if (isDoneToday) {
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = if (isDoneToday) FontWeight.Medium else null,
+            color = if (isDoneToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Filled while a session is still to be logged today; tonal once it has been, since a tap then only edits it. */
+@Composable
+private fun SaveButton(isDoneToday: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    val icon: @Composable () -> Unit = {
+        Icon(Icons.Default.Check, contentDescription = stringResource(R.string.cd_save_session))
+    }
+    if (isDoneToday) {
+        FilledTonalIconButton(onClick = onClick, enabled = enabled, content = icon)
+    } else {
+        FilledIconButton(onClick = onClick, enabled = enabled, content = icon)
     }
 }
 

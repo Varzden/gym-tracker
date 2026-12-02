@@ -1,5 +1,8 @@
 package com.varzden.gymtracker.testing
 
+import com.varzden.gymtracker.data.backup.BackupDay
+import com.varzden.gymtracker.data.backup.BackupExercise
+import com.varzden.gymtracker.data.backup.BackupLog
 import com.varzden.gymtracker.data.repository.WorkoutRepository
 import com.varzden.gymtracker.domain.model.Exercise
 import com.varzden.gymtracker.domain.model.ExerciseSummary
@@ -25,7 +28,13 @@ class FakeWorkoutRepository : WorkoutRepository {
     val currentExercises: List<Exercise> get() = exercises.value
     val currentLogs: List<SetLog> get() = logs.value
 
-    override fun observeDays(): Flow<List<WorkoutDay>> = days.map { list -> list.sortedBy { it.position } }
+    override fun observeDays(): Flow<List<WorkoutDay>> =
+        combine(days, exercises, logs) { dayList, exerciseList, logList ->
+            dayList.sortedBy { it.position }.map { day ->
+                val exerciseIds = exerciseList.filter { it.dayId == day.id }.map { it.id }.toSet()
+                day.copy(lastTrainedAt = logList.filter { it.exerciseId in exerciseIds }.maxOfOrNull { it.loggedAt })
+            }
+        }
 
     override fun observeExerciseSummaries(dayId: Long): Flow<List<ExerciseSummary>> =
         combine(exercises, logs) { exerciseList, logList ->
@@ -98,7 +107,41 @@ class FakeWorkoutRepository : WorkoutRepository {
         return id
     }
 
+    override suspend fun updateSetLog(logId: Long, entry: SetEntry) {
+        logs.update { list ->
+            list.map { if (it.id == logId) it.copy(weightKg = entry.weightKg, sets = entry.sets, reps = entry.reps.trim()) else it }
+        }
+    }
+
     override suspend fun deleteSetLog(logId: Long) {
         logs.update { list -> list.filter { it.id != logId } }
+    }
+
+    override suspend fun snapshot(): List<BackupDay> = currentDays.map { day ->
+        BackupDay(
+            name = day.name,
+            exercises = exercises.value.filter { it.dayId == day.id }.sortedBy { it.position }.map { exercise ->
+                BackupExercise(
+                    name = exercise.name,
+                    target = exercise.target,
+                    logs = logs.value.filter { it.exerciseId == exercise.id }.sortedBy { it.loggedAt }.map { log ->
+                        BackupLog(log.weightKg, log.sets, log.reps, log.loggedAt)
+                    },
+                )
+            },
+        )
+    }
+
+    override suspend fun restore(days: List<BackupDay>) {
+        this.days.value = emptyList()
+        exercises.value = emptyList()
+        logs.value = emptyList()
+        days.forEach { day ->
+            val dayId = addDay(day.name)
+            day.exercises.forEach { exercise ->
+                val exerciseId = addExercise(dayId, exercise.name, exercise.target)
+                exercise.logs.forEach { log -> logSet(exerciseId, SetEntry(log.weightKg, log.sets, log.reps), log.loggedAt) }
+            }
+        }
     }
 }

@@ -30,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.varzden.gymtracker.R
 
@@ -128,6 +129,77 @@ fun ExerciseDialog(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(name.trim(), target.trim()) }, enabled = canConfirm) { Text(confirmText) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
+
+/** Weight / sets / reps fields for editing one logged session. */
+@Composable
+fun SetEntryDialog(
+    title: String,
+    subtitle: String,
+    initialWeight: String,
+    initialSets: String,
+    initialReps: String,
+    onConfirm: (weight: String, sets: String, reps: String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var weight by rememberSaveable { mutableStateOf(initialWeight) }
+    var sets by rememberSaveable { mutableStateOf(initialSets) }
+    var reps by rememberSaveable { mutableStateOf(initialReps) }
+    val weightFocus = remember { FocusRequester() }
+    val canConfirm = weight.isNotBlank() || sets.isNotBlank() || reps.isNotBlank()
+
+    LaunchedEffect(Unit) { weightFocus.requestFocus() }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = weight,
+                        onValueChange = { weight = it },
+                        label = { Text(stringResource(R.string.label_weight_kg)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                        modifier = Modifier
+                            .weight(1f)
+                            .focusRequester(weightFocus),
+                    )
+                    OutlinedTextField(
+                        value = sets,
+                        onValueChange = { sets = it },
+                        label = { Text(stringResource(R.string.label_sets)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                        modifier = Modifier.weight(0.85f),
+                    )
+                    OutlinedTextField(
+                        value = reps,
+                        onValueChange = { reps = it },
+                        label = { Text(stringResource(R.string.label_reps)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { if (canConfirm) onConfirm(weight, sets, reps) }),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(weight, sets, reps) }, enabled = canConfirm) {
+                Text(stringResource(R.string.action_save))
+            }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }

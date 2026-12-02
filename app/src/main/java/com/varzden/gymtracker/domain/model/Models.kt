@@ -1,10 +1,14 @@
 package com.varzden.gymtracker.domain.model
 
-/** A training day such as "Push" or "Legs". Days are shown as tabs on the home screen. */
+/**
+ * A training day such as "Push" or "Legs". Days are shown as tabs on the home screen.
+ * [lastTrainedAt] is the newest session logged on any of the day's exercises, or null if none.
+ */
 data class WorkoutDay(
     val id: Long,
     val name: String,
     val position: Int,
+    val lastTrainedAt: Long? = null,
 )
 
 /** An exercise that belongs to one [WorkoutDay]. [target] is free text such as "4x8-10". */

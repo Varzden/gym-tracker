@@ -1,5 +1,6 @@
 package com.varzden.gymtracker.ui.exercise
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,6 +47,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.ui.components.ConfirmDeleteDialog
+import com.varzden.gymtracker.ui.components.SetEntryDialog
 import com.varzden.gymtracker.ui.components.formatDate
 import com.varzden.gymtracker.ui.components.summary
 import com.varzden.gymtracker.util.SetEntryParser
@@ -60,15 +62,16 @@ fun ExerciseDetailScreen(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val entryDeletedMessage = stringResource(R.string.snackbar_entry_deleted)
+    val entryUpdatedMessage = stringResource(R.string.snackbar_entry_updated)
 
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
-            when (event) {
-                ExerciseDetailEvent.EntryDeleted -> {
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    snackbarHostState.showSnackbar(entryDeletedMessage, duration = SnackbarDuration.Short)
-                }
+            val message = when (event) {
+                ExerciseDetailEvent.EntryDeleted -> entryDeletedMessage
+                ExerciseDetailEvent.EntryUpdated -> entryUpdatedMessage
             }
+            snackbarHostState.currentSnackbarData?.dismiss()
+            snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
         }
     }
 
@@ -136,6 +139,7 @@ fun ExerciseDetailScreen(
             items(uiState.logs, key = { it.id }) { log ->
                 HistoryRow(
                     log = log,
+                    onEdit = { viewModel.requestEditLog(log) },
                     onDelete = { viewModel.requestDeleteLog(log) },
                     modifier = Modifier.animateItem(),
                 )
@@ -143,12 +147,22 @@ fun ExerciseDetailScreen(
         }
     }
 
-    uiState.pendingDelete?.let { log ->
-        ConfirmDeleteDialog(
+    when (val dialog = uiState.dialog) {
+        null -> Unit
+        is EntryDialog.Edit -> SetEntryDialog(
+            title = stringResource(R.string.dialog_edit_entry_title),
+            subtitle = formatDate(context, dialog.log.loggedAt),
+            initialWeight = dialog.log.weightKg?.let(SetEntryParser::formatWeight).orEmpty(),
+            initialSets = dialog.log.sets?.toString().orEmpty(),
+            initialReps = dialog.log.reps,
+            onConfirm = viewModel::confirmEditLog,
+            onDismiss = viewModel::dismissDialog,
+        )
+        is EntryDialog.Delete -> ConfirmDeleteDialog(
             title = stringResource(R.string.dialog_delete_entry_title),
-            message = stringResource(R.string.dialog_delete_entry_message, formatDate(context, log.loggedAt)),
+            message = stringResource(R.string.dialog_delete_entry_message, formatDate(context, dialog.log.loggedAt)),
             onConfirm = viewModel::confirmDeleteLog,
-            onDismiss = viewModel::cancelDeleteLog,
+            onDismiss = viewModel::dismissDialog,
         )
     }
 }
@@ -233,8 +247,9 @@ private fun ProgressCard(points: List<ChartPoint>) {
     }
 }
 
+/** One past session. Tapping the row edits it; the trailing icon deletes it. */
 @Composable
-private fun HistoryRow(log: SetLog, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+private fun HistoryRow(log: SetLog, onEdit: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -243,7 +258,9 @@ private fun HistoryRow(log: SetLog, onDelete: () -> Unit, modifier: Modifier = M
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+            modifier = Modifier
+                .clickable(onClick = onEdit)
+                .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(

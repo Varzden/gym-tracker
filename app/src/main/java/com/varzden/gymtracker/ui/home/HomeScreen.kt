@@ -1,9 +1,14 @@
 package com.varzden.gymtracker.ui.home
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -17,7 +22,10 @@ import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Translate
+import androidx.compose.material.icons.filled.Upload
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -45,9 +53,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varzden.gymtracker.R
@@ -60,8 +70,10 @@ import com.varzden.gymtracker.ui.components.ExerciseCard
 import com.varzden.gymtracker.ui.components.ExerciseDialog
 import com.varzden.gymtracker.ui.components.RadioOption
 import com.varzden.gymtracker.ui.components.RadioOptionsDialog
+import com.varzden.gymtracker.ui.components.RestTimerBar
 import com.varzden.gymtracker.ui.components.TextInputDialog
 import com.varzden.gymtracker.ui.settings.AppLanguage
+import java.time.LocalDate
 
 @Composable
 fun HomeScreen(
@@ -72,33 +84,60 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val sessionSavedMessage = stringResource(R.string.snackbar_session_saved)
+    val context = LocalContext.current
 
+    val messages = mapOf(
+        HomeEvent.SessionSaved to stringResource(R.string.snackbar_session_saved),
+        HomeEvent.BackupExported to stringResource(R.string.snackbar_backup_exported),
+        HomeEvent.BackupRestored to stringResource(R.string.snackbar_backup_restored),
+        HomeEvent.BackupFailed(BackupFailure.INVALID_FILE) to stringResource(R.string.snackbar_backup_invalid),
+        HomeEvent.BackupFailed(BackupFailure.IO) to stringResource(R.string.snackbar_backup_failed),
+    )
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
-            when (event) {
-                HomeEvent.SessionSaved -> {
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    snackbarHostState.showSnackbar(sessionSavedMessage, duration = SnackbarDuration.Short)
-                }
+            messages[event]?.let { message ->
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
             }
         }
     }
+
+    // Backup files go wherever the user points the system file picker; the app never sees a path.
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME_TYPE)) { uri ->
+        uri?.let { viewModel.exportBackup(it.toString()) }
+    }
+    val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { viewModel.showDialog(HomeDialog.RestoreBackup(it.toString())) }
+    }
+    // The countdown works without this permission; it only gates the notification on Android 13+.
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     HomeContent(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onSelectDay = viewModel::selectDay,
         onShowDialog = viewModel::showDialog,
+        onExportBackup = { exportLauncher.launch("gym-tracker-backup-${LocalDate.now()}.json") },
+        onRestoreBackup = { restoreLauncher.launch(arrayOf("*/*")) },
         onOpenExercise = onOpenExercise,
         onMoveExercise = viewModel::moveExercise,
         onLogSession = viewModel::logSession,
+        onExtendRest = viewModel::extendRest,
+        onSkipRest = viewModel::skipRest,
     )
 
     HomeDialogs(
         dialog = uiState.dialog,
         themeMode = themeMode,
+        restTimerSeconds = uiState.restTimerSeconds,
         onThemeModeChange = onThemeModeChange,
+        onRestTimerSecondsChange = { seconds ->
+            viewModel.setRestTimerSeconds(seconds)
+            val needsPermission = seconds > 0 &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            if (needsPermission) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        },
         viewModel = viewModel,
     )
 }
@@ -110,9 +149,13 @@ private fun HomeContent(
     snackbarHostState: SnackbarHostState,
     onSelectDay: (Long) -> Unit,
     onShowDialog: (HomeDialog) -> Unit,
+    onExportBackup: () -> Unit,
+    onRestoreBackup: () -> Unit,
     onOpenExercise: (Long) -> Unit,
     onMoveExercise: (Long, MoveDirection) -> Unit,
     onLogSession: (exerciseId: Long, weight: String, sets: String, reps: String) -> Unit,
+    onExtendRest: () -> Unit,
+    onSkipRest: () -> Unit,
 ) {
     val selectedDay = uiState.selectedDay
 
@@ -121,7 +164,14 @@ private fun HomeContent(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
-                actions = { HomeMenu(selectedDay = selectedDay, onShowDialog = onShowDialog) },
+                actions = {
+                    HomeMenu(
+                        selectedDay = selectedDay,
+                        onShowDialog = onShowDialog,
+                        onExportBackup = onExportBackup,
+                        onRestoreBackup = onRestoreBackup,
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
@@ -134,6 +184,14 @@ private fun HomeContent(
                     text = { Text(stringResource(R.string.action_add_exercise)) },
                 )
             }
+        },
+        bottomBar = {
+            RestTimerBar(
+                state = uiState.restTimer,
+                onExtend = onExtendRest,
+                onSkip = onSkipRest,
+                onDismiss = onSkipRest,
+            )
         },
     ) { innerPadding ->
         Column(
@@ -241,6 +299,8 @@ private fun ExerciseList(
 private fun HomeMenu(
     selectedDay: WorkoutDay?,
     onShowDialog: (HomeDialog) -> Unit,
+    onExportBackup: () -> Unit,
+    onRestoreBackup: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
@@ -272,6 +332,11 @@ private fun HomeMenu(
         }
         HorizontalDivider()
         DropdownMenuItem(
+            text = { Text(stringResource(R.string.settings_rest_timer)) },
+            leadingIcon = { Icon(Icons.Default.Timer, contentDescription = null) },
+            onClick = { open(HomeDialog.RestTimer) },
+        )
+        DropdownMenuItem(
             text = { Text(stringResource(R.string.settings_theme)) },
             leadingIcon = { Icon(Icons.Default.Palette, contentDescription = null) },
             onClick = { open(HomeDialog.Theme) },
@@ -281,6 +346,17 @@ private fun HomeMenu(
             leadingIcon = { Icon(Icons.Default.Translate, contentDescription = null) },
             onClick = { open(HomeDialog.Language) },
         )
+        HorizontalDivider()
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.action_export_backup)) },
+            leadingIcon = { Icon(Icons.Default.Upload, contentDescription = null) },
+            onClick = { expanded = false; onExportBackup() },
+        )
+        DropdownMenuItem(
+            text = { Text(stringResource(R.string.action_restore_backup)) },
+            leadingIcon = { Icon(Icons.Default.Download, contentDescription = null) },
+            onClick = { expanded = false; onRestoreBackup() },
+        )
     }
 }
 
@@ -288,7 +364,9 @@ private fun HomeMenu(
 private fun HomeDialogs(
     dialog: HomeDialog?,
     themeMode: ThemeMode,
+    restTimerSeconds: Int,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onRestTimerSecondsChange: (Int) -> Unit,
     viewModel: HomeViewModel,
 ) {
     when (dialog) {
@@ -371,7 +449,35 @@ private fun HomeDialogs(
             },
             onDismiss = viewModel::dismissDialog,
         )
+
+        HomeDialog.RestTimer -> RadioOptionsDialog(
+            title = stringResource(R.string.settings_rest_timer),
+            options = listOf(RadioOption(0, stringResource(R.string.rest_timer_off))) +
+                REST_TIMER_CHOICES_SECONDS.map { seconds ->
+                    RadioOption(
+                        seconds,
+                        if (seconds % 60 == 0) {
+                            stringResource(R.string.rest_timer_minutes_format, seconds / 60)
+                        } else {
+                            stringResource(R.string.rest_timer_seconds_format, seconds)
+                        },
+                    )
+                },
+            selected = restTimerSeconds,
+            onSelect = onRestTimerSecondsChange,
+            onDismiss = viewModel::dismissDialog,
+        )
+
+        is HomeDialog.RestoreBackup -> ConfirmDeleteDialog(
+            title = stringResource(R.string.dialog_restore_backup_title),
+            message = stringResource(R.string.dialog_restore_backup_message),
+            confirmText = stringResource(R.string.action_restore),
+            onConfirm = { viewModel.restoreBackup(dialog.location) },
+            onDismiss = viewModel::dismissDialog,
+        )
     }
 }
 
 private const val MAX_FIXED_TABS = 3
+private const val BACKUP_MIME_TYPE = "application/json"
+private val REST_TIMER_CHOICES_SECONDS = listOf(60, 90, 120, 180)

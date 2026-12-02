@@ -55,6 +55,12 @@ data class SetLogEntity(
     val loggedAt: Long,
 )
 
+/** Query result row: a day plus the timestamp of the newest session on any of its exercises. */
+data class WorkoutDayWithLastTrained(
+    @Embedded val day: WorkoutDayEntity,
+    @ColumnInfo(name = "last_trained_at") val lastTrainedAt: Long?,
+)
+
 /** Query result row: an exercise joined with its most recent set log (all log columns null when none exists). */
 data class ExerciseWithLatestLog(
     @Embedded val exercise: ExerciseEntity,

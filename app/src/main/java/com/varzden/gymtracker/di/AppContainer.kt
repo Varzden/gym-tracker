@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.data.AppInitializer
+import com.varzden.gymtracker.data.backup.BackupFiles
+import com.varzden.gymtracker.data.backup.ContentResolverBackupFiles
 import com.varzden.gymtracker.data.legacy.SharedPreferencesLegacyPreferences
 import com.varzden.gymtracker.data.local.GymTrackerDatabase
 import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
@@ -14,12 +16,26 @@ import com.varzden.gymtracker.data.repository.OfflineWorkoutRepository
 import com.varzden.gymtracker.data.repository.WorkoutRepository
 import com.varzden.gymtracker.data.seed.SeedDay
 import com.varzden.gymtracker.data.seed.SeedExercise
+import com.varzden.gymtracker.timer.RestTimer
+import com.varzden.gymtracker.timer.RestTimerNotifications
+import com.varzden.gymtracker.timer.RestTimerService
+import com.varzden.gymtracker.timer.RestTimerState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 /** Hand-rolled dependency container; the app is small enough that a DI framework would add more than it saves. */
 interface AppContainer {
     val workoutRepository: WorkoutRepository
     val userPreferencesRepository: UserPreferencesRepository
     val appInitializer: AppInitializer
+    val backupFiles: BackupFiles
+    val restTimer: RestTimer
 }
 
 /** Name of the SharedPreferences file used by GymTracker 1.x. */
@@ -40,6 +56,9 @@ private val Context.userPreferencesDataStore: DataStore<Preferences> by preferen
 
 class DefaultAppContainer(private val context: Context) : AppContainer {
 
+    /** Process-wide scope for work that must outlive any single screen, such as the rest countdown. */
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     private val database: GymTrackerDatabase by lazy { GymTrackerDatabase.create(context) }
 
     override val workoutRepository: WorkoutRepository by lazy { OfflineWorkoutRepository(database) }
@@ -57,6 +76,27 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
             userPreferences = userPreferencesRepository,
             sampleRoutine = { sampleRoutine(context) },
         )
+    }
+
+    override val backupFiles: BackupFiles by lazy { ContentResolverBackupFiles(context) }
+
+    override val restTimer: RestTimer by lazy {
+        RestTimer(appScope).also { timer ->
+            // The timer itself is plain Kotlin; this is the one place that ties it to Android:
+            // a foreground service keeps the countdown alive and shows it as a notification.
+            appScope.launch {
+                timer.state
+                    .map { it::class }
+                    .distinctUntilChanged()
+                    .onEach { phase ->
+                        when (phase) {
+                            RestTimerState.Running::class -> RestTimerService.start(context)
+                            RestTimerState.Idle::class -> RestTimerNotifications(context).cancelFinished()
+                        }
+                    }
+                    .collect()
+            }
+        }
     }
 
     /** The starter routine for fresh installs. Each array item is "Exercise name|target". */

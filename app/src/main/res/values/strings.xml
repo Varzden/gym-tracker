@@ -17,6 +17,12 @@
     <string name="action_rename_day">Rename day</string>
     <string name="action_delete_day">Delete day</string>
     <string name="action_create_first_day">Create a workout day</string>
+    <string name="action_export_backup">Export backup</string>
+    <string name="action_restore_backup">Restore backup</string>
+    <string name="action_restore">Restore</string>
+    <string name="action_add_thirty_seconds">+30 s</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_ok">OK</string>
 
     <!-- Accessibility -->
     <string name="cd_more_options">More options</string>
@@ -28,6 +34,7 @@
     <!-- Home -->
     <string name="target_format">Target %1$s</string>
     <string name="last_session_format">Last: %1$s · %2$s</string>
+    <string name="done_today_format">Done today · %1$s</string>
     <string name="no_sessions_yet">No sessions logged yet</string>
     <string name="label_weight_kg">kg</string>
     <string name="label_sets">Sets</string>
@@ -38,6 +45,11 @@
     <string name="empty_exercises_message">Add the exercises you do on this day. Each card lets you log weight, sets and reps.</string>
     <string name="snackbar_session_saved">Session saved</string>
     <string name="snackbar_entry_deleted">Entry deleted</string>
+    <string name="snackbar_entry_updated">Entry updated</string>
+    <string name="snackbar_backup_exported">Backup saved</string>
+    <string name="snackbar_backup_restored">Backup restored</string>
+    <string name="snackbar_backup_invalid">This file is not a Gym Tracker backup</string>
+    <string name="snackbar_backup_failed">Could not read or write the backup file</string>
 
     <!-- Dialogs -->
     <string name="dialog_new_day_title">New workout day</string>
@@ -55,6 +67,9 @@
     <string name="dialog_delete_day_message">"%1$s" will be removed together with all of its exercises and history.</string>
     <string name="dialog_delete_entry_title">Delete entry?</string>
     <string name="dialog_delete_entry_message">The session from %1$s will be removed.</string>
+    <string name="dialog_edit_entry_title">Edit entry</string>
+    <string name="dialog_restore_backup_title">Restore backup?</string>
+    <string name="dialog_restore_backup_message">All current days, exercises and history will be replaced with the contents of the file.</string>
 
     <!-- Session formatting -->
     <string name="format_weight_kg">%1$s kg</string>
@@ -71,6 +86,16 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="settings_language">Language</string>
+    <string name="settings_rest_timer">Rest timer</string>
+    <string name="rest_timer_off">Off</string>
+    <string name="rest_timer_seconds_format">%1$d s</string>
+    <string name="rest_timer_minutes_format">%1$d min</string>
+    <string name="rest_timer_running_title">Rest</string>
+    <string name="rest_timer_running_text">Next set when the countdown ends</string>
+    <string name="rest_timer_finished_title">Rest over</string>
+    <string name="rest_timer_finished_text">Time for the next set</string>
+    <string name="notification_channel_rest_timer">Rest countdown</string>
+    <string name="notification_channel_rest_over">Rest over alerts</string>
     <string name="language_system">System default</string>
     <string name="language_english">English</string>
     <string name="language_croatian">Hrvatski</string>

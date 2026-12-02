@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="72" align="left" alt="Gym Tracker icon" />
+
 # Gym Tracker
 
 [![Android CI](https://github.com/Varzden/gym-tracker/actions/workflows/android.yml/badge.svg)](https://github.com/Varzden/gym-tracker/actions/workflows/android.yml)
@@ -14,10 +16,11 @@ I built it for my own workouts and kept it deliberately focused: everything you 
 sets, nothing you need to scroll past.
 
 <p align="center">
-  <img src="docs/screenshots/home_dark.png" width="200" alt="Home screen with rest timer, dark theme" />
-  <img src="docs/screenshots/exercise_dark.png" width="200" alt="Exercise history with progress chart, dark theme" />
-  <img src="docs/screenshots/home_light.png" width="200" alt="Home screen, light theme" />
-  <img src="docs/screenshots/exercise_light.png" width="200" alt="Exercise history, light theme" />
+  <img src="docs/screenshots/home_dark.png" width="180" alt="Workout tab with rest timer, dark theme" />
+  <img src="docs/screenshots/progress_dark.png" width="180" alt="Progress tab, dark theme" />
+  <img src="docs/screenshots/exercise_dark.png" width="180" alt="Exercise history with progress chart, dark theme" />
+  <img src="docs/screenshots/home_light.png" width="180" alt="Workout tab, light theme" />
+  <img src="docs/screenshots/settings_light.png" width="180" alt="Settings, light theme" />
 </p>
 
 ## Features
@@ -27,10 +30,11 @@ sets, nothing you need to scroll past.
 - **Opens on the right day.** A cold start lands on the day you trained least recently (or the one you started today), so a Push / Pull / Legs rotation needs no tab hunting.
 - **Rest timer.** Optional countdown (1 to 3 minutes) that starts when you save a set. It runs in a foreground service with a live notification, so it survives the screen locking, and vibrates when the rest is over. +30 s and Skip from the app or the notification.
 - **Progress per exercise.** Session count, best and last weight, a weight-over-time chart (drawn on a Compose `Canvas`, no charting library) and the full history with edit and delete.
+- **Progress tab.** Every exercise with its best weight and a sparkline of recent sessions, grouped by day, plus workouts this week and totals.
 - **Backup and restore.** Export everything as a JSON file through the system file picker and restore it on any device. Android Auto Backup covers the database as well.
 - **Targets.** Keep a free-text target like `4x8-10` next to every exercise.
 - **Reorder, edit, delete** exercises from a card menu.
-- **Light, dark or system theme**, applied app-wide through AppCompat night mode, with a matching splash screen.
+- **Settings screen** for the rest timer, theme (light, dark or system, applied app-wide through AppCompat night mode with a matching splash screen), language and backups.
 - **English and Croatian**, switchable in-app via per-app language preferences (also exposed in Android 13+ system settings).
 - **Seamless upgrade from 1.x.** The original SharedPreferences data is imported into the database on first launch.
 - Fully offline, no account, no analytics.
@@ -43,13 +47,16 @@ Compose screens driven by `ViewModel`s that expose a single `StateFlow<UiState>`
 behind a repository interface, and plain Kotlin domain models in between.
 
 ```
-ui/            Compose screens, ViewModels, UiState, navigation
-  home/        HomeScreen + HomeViewModel (days, exercises, logging, backup, dialogs)
+ui/            Compose screens, ViewModels, UiState
+  navigation/  GymTrackerApp: app shell with bottom navigation, rest timer bar and the NavHost
+  home/        HomeScreen + HomeViewModel (days, exercises, logging, dialogs)
+  progress/    ProgressScreen + ViewModel (per-exercise overview, weekly totals)
   exercise/    ExerciseDetailScreen + ViewModel (stats, chart, history edit/delete)
-  components/  ExerciseCard, RestTimerBar, dialogs, empty state, formatting helpers
+  settings/    SettingsScreen + ViewModel (rest timer, theme, language, backup)
+  components/  ExerciseCard, RestTimerBar, Sparkline, StatTile, dialogs, empty state
   theme/       Material 3 colour schemes and typography
 domain/        WorkoutDay, Exercise, SetLog, ExerciseSummary, SetEntry, ThemeMode;
-               suggestDay() picks the day to open on
+               suggestDay() picks the day to open on, aggregateProgress() condenses history
 data/
   repository/  WorkoutRepository (interface) + OfflineWorkoutRepository (Room)
   local/       Room entities, DAOs, database, mappers
@@ -67,7 +74,7 @@ Key decisions:
 - **Dialog state lives in the ViewModel**, so an open dialog survives rotation and the theme switch that recreates the Activity.
 - **Room queries do the work.** The home screen is one query that joins each exercise with its latest session, observed as a `Flow` so the UI updates on every write.
 - **Same-day upsert in the repository.** Logging twice on one day edits the existing entry; this keeps history clean without the UI knowing about it.
-- **Type-safe navigation** with `@Serializable` routes and `SavedStateHandle.toRoute()`.
+- **Type-safe navigation** with `@Serializable` routes and `SavedStateHandle.toRoute()`. The app shell owns the window insets and the bottom bar; screens never apply insets themselves.
 - **One timer, three observers.** `RestTimer` is a plain Kotlin class anchored to an end timestamp and owned by the app container. The home screen, the foreground service and the notification actions all drive the same `StateFlow`, so the countdown survives navigation and the screen turning off.
 - **Testability by construction.** The repository is an interface with an in-memory fake; the legacy parser, backup codec, input parser and day suggestion are pure Kotlin; the ViewModels and the timer take a clock as a parameter.
 
@@ -102,15 +109,15 @@ restore re-creates rows with fresh ids and the format stays independent of the d
 ## Testing
 
 ```bash
-./gradlew testDebugUnitTest          # JVM: parsers, codec, day suggestion, rest timer, initializer, HomeViewModel
-./gradlew connectedDebugAndroidTest  # device/emulator: Room repository (ordering, cascades, same-day upsert, backup round trip)
+./gradlew testDebugUnitTest          # JVM: parsers, codec, day suggestion, progress aggregation, rest timer, initializer, ViewModels
+./gradlew connectedDebugAndroidTest  # device/emulator: Room repository (ordering, cascades, same-day upsert, progress, backup round trip)
 ./gradlew lintDebug
 ```
 
 Unit tests cover the input parser, the 1.x data parser, the backup codec, the day suggestion, the
-rest timer (against a virtual clock), the first-run initializer (against a real DataStore in a temp
-folder) and the home ViewModel (fake repository, fake file store, fixed clock). The instrumented
-tests run the real Room database in memory.
+progress aggregation, the rest timer (against a virtual clock), the first-run initializer and the
+home, progress and settings ViewModels (fake repository, fake file store, in-memory DataStore,
+fixed clock). The instrumented tests run the real Room database in memory.
 
 ## Building
 

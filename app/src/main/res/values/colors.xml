@@ -3,4 +3,6 @@
     <color name="window_background">#FAFAF6</color>
     <color name="brand_primary">#4A6300</color>
     <color name="splash_background">#121212</color>
+    <!-- Launcher icon background; same near-black as the splash so the hand-over is seamless. -->
+    <color name="icon_background">#121212</color>
 </resources>

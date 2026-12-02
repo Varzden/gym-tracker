@@ -47,6 +47,7 @@ import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.ui.components.ConfirmDeleteDialog
 import com.varzden.gymtracker.ui.components.SetEntryDialog
+import com.varzden.gymtracker.ui.components.StatTile
 import com.varzden.gymtracker.ui.components.formatDate
 import com.varzden.gymtracker.ui.components.summary
 import com.varzden.gymtracker.util.SetEntryParser
@@ -195,30 +196,6 @@ private fun weightLabel(weightKg: Double?): String =
     } else {
         stringResource(R.string.format_weight_kg, SetEntryParser.formatWeight(weightKg))
     }
-
-@Composable
-private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(
-        modifier = modifier,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp)) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
 
 @Composable
 private fun ProgressCard(points: List<ChartPoint>) {

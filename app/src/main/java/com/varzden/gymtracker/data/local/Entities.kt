@@ -61,6 +61,12 @@ data class WorkoutDayWithLastTrained(
     @ColumnInfo(name = "last_trained_at") val lastTrainedAt: Long?,
 )
 
+/** Query result row: an exercise with the name of the day it belongs to. */
+data class ExerciseWithDayName(
+    @Embedded val exercise: ExerciseEntity,
+    @ColumnInfo(name = "day_name") val dayName: String,
+)
+
 /** Query result row: an exercise joined with its most recent set log (all log columns null when none exists). */
 data class ExerciseWithLatestLog(
     @Embedded val exercise: ExerciseEntity,

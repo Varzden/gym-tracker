@@ -12,10 +12,13 @@ import com.varzden.gymtracker.data.local.toDomain
 import com.varzden.gymtracker.domain.model.Exercise
 import com.varzden.gymtracker.domain.model.ExerciseSummary
 import com.varzden.gymtracker.domain.model.MoveDirection
+import com.varzden.gymtracker.domain.model.ProgressOverview
+import com.varzden.gymtracker.domain.aggregateProgress
 import com.varzden.gymtracker.domain.model.SetEntry
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.domain.model.WorkoutDay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.ZoneId
@@ -40,6 +43,14 @@ class OfflineWorkoutRepository(
 
     override fun observeSetLogs(exerciseId: Long): Flow<List<SetLog>> =
         setLogDao.observeForExercise(exerciseId).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeProgress(): Flow<ProgressOverview> =
+        combine(exerciseDao.observeAllWithDay(), setLogDao.observeAll()) { exercises, logs ->
+            aggregateProgress(
+                exercises = exercises.map { it.exercise.toDomain() to it.dayName },
+                logs = logs.map { it.toDomain() },
+            )
+        }
 
     override suspend fun hasAnyDays(): Boolean = dayDao.count() > 0
 

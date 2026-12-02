@@ -4,6 +4,7 @@ import com.varzden.gymtracker.data.backup.BackupDay
 import com.varzden.gymtracker.domain.model.Exercise
 import com.varzden.gymtracker.domain.model.ExerciseSummary
 import com.varzden.gymtracker.domain.model.MoveDirection
+import com.varzden.gymtracker.domain.model.ProgressOverview
 import com.varzden.gymtracker.domain.model.SetEntry
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.domain.model.WorkoutDay
@@ -15,6 +16,9 @@ interface WorkoutRepository {
     fun observeExerciseSummaries(dayId: Long): Flow<List<ExerciseSummary>>
     fun observeExercise(exerciseId: Long): Flow<Exercise?>
     fun observeSetLogs(exerciseId: Long): Flow<List<SetLog>>
+
+    /** Every exercise with its condensed history, in day order then exercise order. */
+    fun observeProgress(): Flow<ProgressOverview>
 
     suspend fun hasAnyDays(): Boolean
     suspend fun addDay(name: String): Long

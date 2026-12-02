@@ -70,6 +70,16 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercises WHERE id = :id")
     fun observeById(id: Long): Flow<ExerciseEntity?>
 
+    @Query(
+        """
+        SELECT e.*, d.name AS day_name
+        FROM exercises AS e
+        JOIN workout_days AS d ON d.id = e.dayId
+        ORDER BY d.position ASC, d.id ASC, e.position ASC, e.id ASC
+        """,
+    )
+    fun observeAllWithDay(): Flow<List<ExerciseWithDayName>>
+
     @Query("SELECT * FROM exercises WHERE id = :id")
     suspend fun getById(id: Long): ExerciseEntity?
 
@@ -102,6 +112,9 @@ interface SetLogDao {
 
     @Query("SELECT * FROM set_logs WHERE id = :id")
     suspend fun getById(id: Long): SetLogEntity?
+
+    @Query("SELECT * FROM set_logs ORDER BY loggedAt ASC, id ASC")
+    fun observeAll(): Flow<List<SetLogEntity>>
 
     @Query("SELECT * FROM set_logs ORDER BY exerciseId ASC, loggedAt ASC, id ASC")
     suspend fun getAll(): List<SetLogEntity>

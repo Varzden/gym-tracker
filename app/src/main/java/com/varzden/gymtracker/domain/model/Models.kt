@@ -45,6 +45,24 @@ data class SetEntry(
     val isEmpty: Boolean get() = weightKg == null && sets == null && reps.isBlank()
 }
 
+/** One row of the progress overview: an exercise with its history condensed into a few numbers. */
+data class ExerciseProgress(
+    val exercise: Exercise,
+    val dayName: String,
+    val sessionCount: Int,
+    val bestWeightKg: Double?,
+    val lastWeightKg: Double?,
+    val lastLoggedAt: Long?,
+    /** Weights of the most recent sessions, oldest first, for a sparkline. */
+    val recentWeights: List<Double>,
+)
+
+/** Everything the progress tab shows: one row per exercise plus the raw session timestamps for the stats. */
+data class ProgressOverview(
+    val items: List<ExerciseProgress>,
+    val sessionTimes: List<Long>,
+)
+
 enum class MoveDirection { UP, DOWN }
 
 enum class ThemeMode {

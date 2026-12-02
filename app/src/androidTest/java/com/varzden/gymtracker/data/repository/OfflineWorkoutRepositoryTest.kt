@@ -167,6 +167,31 @@ class OfflineWorkoutRepositoryTest {
         assertEquals(2, repository.observeSetLogs(restoredBench.exercise.id).first().size)
     }
 
+    @Test
+    fun progressOverviewFollowsDayAndExerciseOrderAndCondensesHistory() = runTest {
+        val pull = repository.addDay("Pull")
+        val push = repository.addDay("Push")
+        val row = repository.addExercise(pull, "Row", "")
+        val bench = repository.addExercise(push, "Bench Press", "")
+        repository.addExercise(push, "Dips", "")
+        repository.logSet(bench, SetEntry(80.0, 4, "8"), DAY_START)
+        repository.logSet(bench, SetEntry(85.0, 3, "5"), DAY_START + 48 * HOUR)
+        repository.logSet(row, SetEntry(null, 3, "10"), DAY_START + 24 * HOUR)
+        repository.moveExercise(bench, MoveDirection.DOWN)
+
+        val overview = repository.observeProgress().first()
+
+        assertEquals(listOf("Row", "Dips", "Bench Press"), overview.items.map { it.exercise.name })
+        assertEquals(listOf("Pull", "Push", "Push"), overview.items.map { it.dayName })
+        val benchRow = overview.items.last()
+        assertEquals(2, benchRow.sessionCount)
+        assertEquals(85.0, benchRow.bestWeightKg)
+        assertEquals(listOf(80.0, 85.0), benchRow.recentWeights)
+        assertEquals(DAY_START + 48 * HOUR, benchRow.lastLoggedAt)
+        assertNull(overview.items.first().bestWeightKg)
+        assertEquals(3, overview.sessionTimes.size)
+    }
+
     private suspend fun names(dayId: Long) = repository.observeExerciseSummaries(dayId).first().map { it.exercise.name }
 
     private companion object {

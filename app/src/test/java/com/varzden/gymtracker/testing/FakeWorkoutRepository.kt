@@ -7,6 +7,8 @@ import com.varzden.gymtracker.data.repository.WorkoutRepository
 import com.varzden.gymtracker.domain.model.Exercise
 import com.varzden.gymtracker.domain.model.ExerciseSummary
 import com.varzden.gymtracker.domain.model.MoveDirection
+import com.varzden.gymtracker.domain.model.ProgressOverview
+import com.varzden.gymtracker.domain.aggregateProgress
 import com.varzden.gymtracker.domain.model.SetEntry
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.domain.model.WorkoutDay
@@ -51,6 +53,15 @@ class FakeWorkoutRepository : WorkoutRepository {
 
     override fun observeSetLogs(exerciseId: Long): Flow<List<SetLog>> =
         logs.map { list -> list.filter { it.exerciseId == exerciseId }.sortedByDescending { it.loggedAt } }
+
+    override fun observeProgress(): Flow<ProgressOverview> =
+        combine(days, exercises, logs) { dayList, exerciseList, logList ->
+            val dayById = dayList.associateBy { it.id }
+            val ordered = exerciseList
+                .filter { it.dayId in dayById }
+                .sortedWith(compareBy({ dayById.getValue(it.dayId).position }, { it.position }))
+            aggregateProgress(ordered.map { it to dayById.getValue(it.dayId).name }, logList)
+        }
 
     override suspend fun hasAnyDays(): Boolean = days.value.isNotEmpty()
 

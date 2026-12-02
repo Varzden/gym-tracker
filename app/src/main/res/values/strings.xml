@@ -114,6 +114,14 @@
 
     <!-- Progress -->
     <string name="progress_title">Progress</string>
+    <string name="progress_stat_week">This week</string>
+    <string name="progress_stat_sessions">Sessions</string>
+    <string name="progress_stat_exercises">Exercises</string>
+    <plurals name="progress_sessions">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <string name="progress_sessions_last_format">%1$s · %2$s</string>
     <string name="progress_empty_title">Nothing to chart yet</string>
     <string name="progress_empty_message">Log a few sessions on the Workout tab and every exercise shows up here with its trend.</string>
 

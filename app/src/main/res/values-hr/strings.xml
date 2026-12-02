@@ -115,6 +115,15 @@
 
     <!-- Progress -->
     <string name="progress_title">Napredak</string>
+    <string name="progress_stat_week">Ovaj tjedan</string>
+    <string name="progress_stat_sessions">Treninzi</string>
+    <string name="progress_stat_exercises">Vježbe</string>
+    <plurals name="progress_sessions">
+        <item quantity="one">%1$d trening</item>
+        <item quantity="few">%1$d treninga</item>
+        <item quantity="other">%1$d treninga</item>
+    </plurals>
+    <string name="progress_sessions_last_format">%1$s · %2$s</string>
     <string name="progress_empty_title">Još nema što prikazati</string>
     <string name="progress_empty_message">Zabilježi nekoliko treninga na kartici Trening i ovdje će se pojaviti svaka vježba sa svojim trendom.</string>
 

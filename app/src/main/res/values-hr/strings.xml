@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="TypographyDashes">
+    <string name="app_name">Gym Tracker</string>
+
+    <!-- Actions -->
+    <string name="action_add">Dodaj</string>
+    <string name="action_save">Spremi</string>
+    <string name="action_cancel">Odustani</string>
+    <string name="action_delete">Izbriši</string>
+    <string name="action_edit">Uredi</string>
+    <string name="action_move_up">Pomakni gore</string>
+    <string name="action_move_down">Pomakni dolje</string>
+    <string name="action_history">Povijest</string>
+    <string name="action_add_exercise">Dodaj vježbu</string>
+    <string name="action_add_day">Dodaj dan treninga</string>
+    <string name="action_rename_day">Preimenuj dan</string>
+    <string name="action_delete_day">Izbriši dan</string>
+    <string name="action_create_first_day">Stvori dan treninga</string>
+
+    <!-- Accessibility -->
+    <string name="cd_more_options">Više opcija</string>
+    <string name="cd_exercise_options">Opcije vježbe</string>
+    <string name="cd_save_session">Spremi trening</string>
+    <string name="cd_back">Natrag</string>
+    <string name="cd_delete_entry">Izbriši unos</string>
+
+    <!-- Home -->
+    <string name="target_format">Cilj %1$s</string>
+    <string name="last_session_format">Zadnje: %1$s · %2$s</string>
+    <string name="no_sessions_yet">Još nema zabilježenih treninga</string>
+    <string name="label_weight_kg">kg</string>
+    <string name="label_sets">Serije</string>
+    <!-- Abbreviated: the full word does not fit the narrow input field. -->
+    <string name="label_reps">Pon.</string>
+    <string name="empty_days_title">Još nema dana treninga</string>
+    <string name="empty_days_message">Stvori dan poput Push, Pull ili Noge i dodaj vježbe koje taj dan radiš.</string>
+    <string name="empty_exercises_title">Još nema vježbi</string>
+    <string name="empty_exercises_message">Dodaj vježbe koje radiš ovaj dan. Na svakoj kartici možeš zabilježiti težinu, serije i ponavljanja.</string>
+    <string name="snackbar_session_saved">Trening spremljen</string>
+    <string name="snackbar_entry_deleted">Unos izbrisan</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_new_day_title">Novi dan treninga</string>
+    <string name="dialog_rename_day_title">Preimenuj dan</string>
+    <string name="label_day_name">Naziv dana</string>
+    <string name="hint_day_name">npr. Push</string>
+    <string name="dialog_new_exercise_title">Nova vježba</string>
+    <string name="dialog_edit_exercise_title">Uredi vježbu</string>
+    <string name="label_exercise_name">Naziv vježbe</string>
+    <string name="label_target">Cilj</string>
+    <string name="hint_target">npr. 4x8-10</string>
+    <string name="dialog_delete_exercise_title">Izbrisati vježbu?</string>
+    <string name="dialog_delete_exercise_message">Vježba "%1$s" i cijela njezina povijest bit će uklonjene.</string>
+    <string name="dialog_delete_day_title">Izbrisati dan?</string>
+    <string name="dialog_delete_day_message">Dan "%1$s" bit će uklonjen zajedno sa svim vježbama i povijesti.</string>
+    <string name="dialog_delete_entry_title">Izbrisati unos?</string>
+    <string name="dialog_delete_entry_message">Trening od %1$s bit će uklonjen.</string>
+
+    <!-- Session formatting -->
+    <string name="format_weight_kg">%1$s kg</string>
+    <string name="format_sets_x_reps">%1$d × %2$s</string>
+    <plurals name="format_sets">
+        <item quantity="one">%1$d serija</item>
+        <item quantity="few">%1$d serije</item>
+        <item quantity="other">%1$d serija</item>
+    </plurals>
+    <string name="format_reps">%1$s pon.</string>
+
+    <!-- Settings -->
+    <string name="settings_theme">Tema</string>
+    <string name="theme_system">Kao sustav</string>
+    <string name="theme_light">Svijetla</string>
+    <string name="theme_dark">Tamna</string>
+    <string name="settings_language">Jezik</string>
+    <string name="language_system">Kao sustav</string>
+    <string name="language_english">English</string>
+    <string name="language_croatian">Hrvatski</string>
+
+    <!-- Exercise detail -->
+    <string name="detail_stat_sessions">Treninzi</string>
+    <string name="detail_stat_best">Najbolje</string>
+    <string name="detail_stat_last">Zadnje</string>
+    <string name="detail_chart_title">Težina kroz vrijeme</string>
+    <string name="detail_chart_hint">Zabilježi barem dva treninga s težinom i ovdje će se prikazati tvoj napredak.</string>
+    <string name="detail_history_title">Povijest</string>
+    <string name="detail_history_empty">Još ništa nije zabilježeno. Spremi trening na početnom zaslonu i pojavit će se ovdje.</string>
+    <string name="detail_no_value">–</string>
+
+    <!-- Starter routine for a fresh install. Each item is "Exercise name|target". -->
+    <string name="sample_day_push">Push</string>
+    <string name="sample_day_pull">Pull</string>
+    <string name="sample_day_legs">Noge</string>
+    <string-array name="sample_exercises_push">
+        <item>Bench press|4x6-8</item>
+        <item>Potisak iznad glave|4x6-8</item>
+        <item>Kosi potisak bučicama|3x8-10</item>
+        <item>Odručenja bučicama|4x12-15</item>
+        <item>Triceps na koloturi|3x12-15</item>
+    </string-array>
+    <string-array name="sample_exercises_pull">
+        <item>Zgibovi|4x6-10</item>
+        <item>Veslanje šipkom|4x8</item>
+        <item>Face pull|3x15</item>
+        <item>Biceps pregib šipkom|3x10-12</item>
+        <item>Hammer pregib|3x10-12</item>
+    </string-array>
+    <string-array name="sample_exercises_legs">
+        <item>Čučanj|4x5-8</item>
+        <item>Rumunjsko mrtvo dizanje|3x8-10</item>
+        <item>Nožni potisak|3x10-12</item>
+        <item>Pregib nogu|3x12</item>
+        <item>Podizanje na prste|4x15</item>
+    </string-array>
+</resources>

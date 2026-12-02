@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.GymTracker" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- DayNight so AppCompat's night mode (the in-app theme picker) also drives the window background. -->
+    <style name="Theme.GymTracker" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorAccent">@color/brand_primary</item>
+    </style>
+
+    <!-- Shown by the system while the process starts; hands over to Theme.GymTracker. -->
+    <style name="Theme.GymTracker.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.GymTracker</item>
+    </style>
 </resources>

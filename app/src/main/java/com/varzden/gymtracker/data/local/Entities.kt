@@ -1,0 +1,66 @@
+package com.varzden.gymtracker.data.local
+
+import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "workout_days")
+data class WorkoutDayEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val position: Int,
+)
+
+@Entity(
+    tableName = "exercises",
+    foreignKeys = [
+        ForeignKey(
+            entity = WorkoutDayEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["dayId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("dayId")],
+)
+data class ExerciseEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val dayId: Long,
+    val name: String,
+    val target: String,
+    val position: Int,
+)
+
+@Entity(
+    tableName = "set_logs",
+    foreignKeys = [
+        ForeignKey(
+            entity = ExerciseEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["exerciseId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("exerciseId"), Index(value = ["exerciseId", "loggedAt"])],
+)
+data class SetLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val exerciseId: Long,
+    val weightKg: Double?,
+    val sets: Int?,
+    val reps: String,
+    val loggedAt: Long,
+)
+
+/** Query result row: an exercise joined with its most recent set log (all log columns null when none exists). */
+data class ExerciseWithLatestLog(
+    @Embedded val exercise: ExerciseEntity,
+    @ColumnInfo(name = "log_id") val logId: Long?,
+    @ColumnInfo(name = "log_weight_kg") val logWeightKg: Double?,
+    @ColumnInfo(name = "log_sets") val logSets: Int?,
+    @ColumnInfo(name = "log_reps") val logReps: String?,
+    @ColumnInfo(name = "log_logged_at") val logLoggedAt: Long?,
+)

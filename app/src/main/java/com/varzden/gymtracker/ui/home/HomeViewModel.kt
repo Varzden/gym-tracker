@@ -1,0 +1,157 @@
+package com.varzden.gymtracker.ui.home
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.varzden.gymtracker.data.repository.WorkoutRepository
+import com.varzden.gymtracker.di.appContainer
+import com.varzden.gymtracker.domain.model.Exercise
+import com.varzden.gymtracker.domain.model.ExerciseSummary
+import com.varzden.gymtracker.domain.model.MoveDirection
+import com.varzden.gymtracker.domain.model.WorkoutDay
+import com.varzden.gymtracker.util.SetEntryParser
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class HomeUiState(
+    val isLoading: Boolean = true,
+    val days: List<WorkoutDay> = emptyList(),
+    val selectedDayId: Long? = null,
+    val exercises: List<ExerciseSummary> = emptyList(),
+    val dialog: HomeDialog? = null,
+) {
+    val selectedDay: WorkoutDay? get() = days.firstOrNull { it.id == selectedDayId }
+}
+
+/** Dialog state lives in the ViewModel so an open dialog survives rotation and theme changes. */
+sealed interface HomeDialog {
+    data object AddDay : HomeDialog
+    data class RenameDay(val day: WorkoutDay) : HomeDialog
+    data class DeleteDay(val day: WorkoutDay) : HomeDialog
+    data object AddExercise : HomeDialog
+    data class EditExercise(val exercise: Exercise) : HomeDialog
+    data class DeleteExercise(val exercise: Exercise) : HomeDialog
+    data object Theme : HomeDialog
+    data object Language : HomeDialog
+}
+
+/** One-off events the UI should react to exactly once, such as showing a snackbar. */
+sealed interface HomeEvent {
+    data object SessionSaved : HomeEvent
+}
+
+class HomeViewModel(
+    private val repository: WorkoutRepository,
+    private val savedStateHandle: SavedStateHandle,
+) : ViewModel() {
+
+    private val selectedDayId: StateFlow<Long?> = savedStateHandle.getStateFlow(KEY_SELECTED_DAY, null)
+    private val dialog = MutableStateFlow<HomeDialog?>(null)
+    private val events = Channel<HomeEvent>(Channel.BUFFERED)
+
+    val uiEvents: Flow<HomeEvent> = events.receiveAsFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val content: Flow<HomeUiState> =
+        combine(repository.observeDays(), selectedDayId) { days, selectedId ->
+            // Fall back to the first day when nothing is selected yet or the selected day was deleted.
+            days to (days.firstOrNull { it.id == selectedId } ?: days.firstOrNull())
+        }.flatMapLatest { (days, day) ->
+            if (day == null) {
+                flowOf(HomeUiState(isLoading = false, days = days))
+            } else {
+                repository.observeExerciseSummaries(day.id).map { exercises ->
+                    HomeUiState(isLoading = false, days = days, selectedDayId = day.id, exercises = exercises)
+                }
+            }
+        }
+
+    val uiState: StateFlow<HomeUiState> = combine(content, dialog) { state, dialog -> state.copy(dialog = dialog) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), HomeUiState())
+
+    fun selectDay(dayId: Long) {
+        savedStateHandle[KEY_SELECTED_DAY] = dayId
+    }
+
+    fun showDialog(dialog: HomeDialog) {
+        this.dialog.value = dialog
+    }
+
+    fun dismissDialog() {
+        dialog.value = null
+    }
+
+    fun addDay(name: String) {
+        dismissDialog()
+        viewModelScope.launch { selectDay(repository.addDay(name)) }
+    }
+
+    fun renameDay(dayId: Long, name: String) {
+        dismissDialog()
+        viewModelScope.launch { repository.renameDay(dayId, name) }
+    }
+
+    fun deleteDay(dayId: Long) {
+        dismissDialog()
+        viewModelScope.launch { repository.deleteDay(dayId) }
+    }
+
+    fun addExercise(name: String, target: String) {
+        dismissDialog()
+        val dayId = uiState.value.selectedDayId ?: return
+        viewModelScope.launch { repository.addExercise(dayId, name, target) }
+    }
+
+    fun updateExercise(exerciseId: Long, name: String, target: String) {
+        dismissDialog()
+        viewModelScope.launch { repository.updateExercise(exerciseId, name, target) }
+    }
+
+    fun deleteExercise(exerciseId: Long) {
+        dismissDialog()
+        viewModelScope.launch { repository.deleteExercise(exerciseId) }
+    }
+
+    fun moveExercise(exerciseId: Long, direction: MoveDirection) {
+        viewModelScope.launch { repository.moveExercise(exerciseId, direction) }
+    }
+
+    /** Saves what the user typed into a card. Empty input is ignored. */
+    fun logSession(exerciseId: Long, weight: String, sets: String, reps: String) {
+        val entry = SetEntryParser.parse(weight, sets, reps)
+        if (entry.isEmpty) return
+        viewModelScope.launch {
+            repository.logSet(exerciseId, entry)
+            events.send(HomeEvent.SessionSaved)
+        }
+    }
+
+    companion object {
+        private const val KEY_SELECTED_DAY = "selected_day_id"
+        private const val STOP_TIMEOUT_MS = 5_000L
+
+        val Factory: ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                HomeViewModel(
+                    repository = appContainer().workoutRepository,
+                    savedStateHandle = createSavedStateHandle(),
+                )
+            }
+        }
+    }
+}

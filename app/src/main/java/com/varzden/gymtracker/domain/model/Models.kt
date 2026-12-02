@@ -1,0 +1,53 @@
+package com.varzden.gymtracker.domain.model
+
+/** A training day such as "Push" or "Legs". Days are shown as tabs on the home screen. */
+data class WorkoutDay(
+    val id: Long,
+    val name: String,
+    val position: Int,
+)
+
+/** An exercise that belongs to one [WorkoutDay]. [target] is free text such as "4x8-10". */
+data class Exercise(
+    val id: Long,
+    val dayId: Long,
+    val name: String,
+    val target: String,
+    val position: Int,
+)
+
+/** One logged training session for an exercise. At most one entry exists per exercise per calendar day. */
+data class SetLog(
+    val id: Long,
+    val exerciseId: Long,
+    val weightKg: Double?,
+    val sets: Int?,
+    val reps: String,
+    val loggedAt: Long,
+)
+
+/** What the home screen needs for one card: the exercise plus its most recent session, if any. */
+data class ExerciseSummary(
+    val exercise: Exercise,
+    val latestLog: SetLog?,
+)
+
+/** The values a user types in when logging a session. */
+data class SetEntry(
+    val weightKg: Double?,
+    val sets: Int?,
+    val reps: String,
+) {
+    val isEmpty: Boolean get() = weightKg == null && sets == null && reps.isBlank()
+}
+
+enum class MoveDirection { UP, DOWN }
+
+enum class ThemeMode {
+    SYSTEM, LIGHT, DARK;
+
+    companion object {
+        fun fromStorage(value: String?): ThemeMode =
+            entries.firstOrNull { it.name == value } ?: SYSTEM
+    }
+}

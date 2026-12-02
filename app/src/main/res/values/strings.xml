@@ -1,3 +1,113 @@
-<resources>
-    <string name="app_name">GymTracker</string>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TypographyDashes: "4x8-10" is a rep range users type themselves; an en dash would be wrong here. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="TypographyDashes">
+    <string name="app_name">Gym Tracker</string>
+
+    <!-- Actions -->
+    <string name="action_add">Add</string>
+    <string name="action_save">Save</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="action_history">History</string>
+    <string name="action_add_exercise">Add exercise</string>
+    <string name="action_add_day">Add workout day</string>
+    <string name="action_rename_day">Rename day</string>
+    <string name="action_delete_day">Delete day</string>
+    <string name="action_create_first_day">Create a workout day</string>
+
+    <!-- Accessibility -->
+    <string name="cd_more_options">More options</string>
+    <string name="cd_exercise_options">Exercise options</string>
+    <string name="cd_save_session">Save session</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_delete_entry">Delete entry</string>
+
+    <!-- Home -->
+    <string name="target_format">Target %1$s</string>
+    <string name="last_session_format">Last: %1$s · %2$s</string>
+    <string name="no_sessions_yet">No sessions logged yet</string>
+    <string name="label_weight_kg">kg</string>
+    <string name="label_sets">Sets</string>
+    <string name="label_reps">Reps</string>
+    <string name="empty_days_title">No workout days yet</string>
+    <string name="empty_days_message">Create a day such as Push, Pull or Legs and add the exercises you do on it.</string>
+    <string name="empty_exercises_title">No exercises yet</string>
+    <string name="empty_exercises_message">Add the exercises you do on this day. Each card lets you log weight, sets and reps.</string>
+    <string name="snackbar_session_saved">Session saved</string>
+    <string name="snackbar_entry_deleted">Entry deleted</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_new_day_title">New workout day</string>
+    <string name="dialog_rename_day_title">Rename day</string>
+    <string name="label_day_name">Day name</string>
+    <string name="hint_day_name">e.g. Push</string>
+    <string name="dialog_new_exercise_title">New exercise</string>
+    <string name="dialog_edit_exercise_title">Edit exercise</string>
+    <string name="label_exercise_name">Exercise name</string>
+    <string name="label_target">Target</string>
+    <string name="hint_target">e.g. 4x8-10</string>
+    <string name="dialog_delete_exercise_title">Delete exercise?</string>
+    <string name="dialog_delete_exercise_message">"%1$s" and its whole history will be removed.</string>
+    <string name="dialog_delete_day_title">Delete day?</string>
+    <string name="dialog_delete_day_message">"%1$s" will be removed together with all of its exercises and history.</string>
+    <string name="dialog_delete_entry_title">Delete entry?</string>
+    <string name="dialog_delete_entry_message">The session from %1$s will be removed.</string>
+
+    <!-- Session formatting -->
+    <string name="format_weight_kg">%1$s kg</string>
+    <string name="format_sets_x_reps">%1$d × %2$s</string>
+    <plurals name="format_sets">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <string name="format_reps">%1$s reps</string>
+
+    <!-- Settings -->
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System default</string>
+    <string name="language_english">English</string>
+    <string name="language_croatian">Hrvatski</string>
+
+    <!-- Exercise detail -->
+    <string name="detail_stat_sessions">Sessions</string>
+    <string name="detail_stat_best">Best</string>
+    <string name="detail_stat_last">Last</string>
+    <string name="detail_chart_title">Weight over time</string>
+    <string name="detail_chart_hint">Log at least two sessions with a weight and your progress will show up here.</string>
+    <string name="detail_history_title">History</string>
+    <string name="detail_history_empty">Nothing logged yet. Save a session from the home screen and it will appear here.</string>
+    <string name="detail_no_value">–</string>
+
+    <!-- Starter routine for a fresh install. Each item is "Exercise name|target". -->
+    <string name="sample_day_push">Push</string>
+    <string name="sample_day_pull">Pull</string>
+    <string name="sample_day_legs">Legs</string>
+    <string-array name="sample_exercises_push">
+        <item>Bench Press|4x6-8</item>
+        <item>Overhead Press|4x6-8</item>
+        <item>Incline Dumbbell Press|3x8-10</item>
+        <item>Lateral Raises|4x12-15</item>
+        <item>Triceps Pushdowns|3x12-15</item>
+    </string-array>
+    <string-array name="sample_exercises_pull">
+        <item>Pull-Ups|4x6-10</item>
+        <item>Barbell Row|4x8</item>
+        <item>Face Pulls|3x15</item>
+        <item>Barbell Curl|3x10-12</item>
+        <item>Hammer Curl|3x10-12</item>
+    </string-array>
+    <string-array name="sample_exercises_legs">
+        <item>Squat|4x5-8</item>
+        <item>Romanian Deadlift|3x8-10</item>
+        <item>Leg Press|3x10-12</item>
+        <item>Leg Curl|3x12</item>
+        <item>Calf Raises|4x15</item>
+    </string-array>
 </resources>

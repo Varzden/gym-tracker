@@ -1,0 +1,252 @@
+package com.varzden.gymtracker.ui.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.varzden.gymtracker.R
+import com.varzden.gymtracker.domain.model.ExerciseSummary
+import com.varzden.gymtracker.util.SetEntryParser
+
+/**
+ * One exercise on the home screen: name, target, the most recent session and three fields
+ * to log today's numbers. The fields are pre-filled with the last session so a repeat
+ * workout is a single tap.
+ */
+@Composable
+fun ExerciseCard(
+    summary: ExerciseSummary,
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onOpen: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    onLog: (weight: String, sets: String, reps: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val exercise = summary.exercise
+    val latest = summary.latestLog
+
+    // Keyed on the latest log so the fields refresh after a session is saved, but survive scrolling.
+    var weight by rememberSaveable(latest?.id, latest?.loggedAt) {
+        mutableStateOf(latest?.weightKg?.let(SetEntryParser::formatWeight).orEmpty())
+    }
+    var sets by rememberSaveable(latest?.id, latest?.loggedAt) {
+        mutableStateOf(latest?.sets?.toString().orEmpty())
+    }
+    var reps by rememberSaveable(latest?.id, latest?.loggedAt) {
+        mutableStateOf(latest?.reps.orEmpty())
+    }
+    val canLog = weight.isNotBlank() || sets.isNotBlank() || reps.isNotBlank()
+
+    fun submit() {
+        if (!canLog) return
+        focusManager.clearFocus()
+        onLog(weight, sets, reps)
+    }
+
+    ElevatedCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.elevatedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 16.dp)) {
+            Row(verticalAlignment = Alignment.Top) {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(onClick = onOpen)
+                        .padding(top = 10.dp, end = 8.dp),
+                ) {
+                    Text(
+                        text = exercise.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (exercise.target.isNotBlank()) {
+                        Text(
+                            text = stringResource(R.string.target_format, exercise.target),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                    Text(
+                        text = latest?.let { log ->
+                            stringResource(R.string.last_session_format, log.summary(context), relativeDay(context, log.loggedAt))
+                        } ?: stringResource(R.string.no_sessions_yet),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+                ExerciseMenu(
+                    canMoveUp = canMoveUp,
+                    canMoveDown = canMoveDown,
+                    onOpen = onOpen,
+                    onEdit = onEdit,
+                    onMoveUp = onMoveUp,
+                    onMoveDown = onMoveDown,
+                    onDelete = onDelete,
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(end = 8.dp),
+            ) {
+                LogField(
+                    value = weight,
+                    onValueChange = { weight = it },
+                    label = stringResource(R.string.label_weight_kg),
+                    placeholder = "80",
+                    keyboardType = KeyboardType.Decimal,
+                    imeAction = ImeAction.Next,
+                    modifier = Modifier.weight(1f),
+                )
+                LogField(
+                    value = sets,
+                    onValueChange = { sets = it },
+                    label = stringResource(R.string.label_sets),
+                    placeholder = "4",
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Next,
+                    modifier = Modifier.weight(0.85f),
+                )
+                LogField(
+                    value = reps,
+                    onValueChange = { reps = it },
+                    label = stringResource(R.string.label_reps),
+                    placeholder = "8-10",
+                    keyboardType = KeyboardType.Text,
+                    imeAction = ImeAction.Done,
+                    onDone = ::submit,
+                    modifier = Modifier.weight(1f),
+                )
+                FilledIconButton(onClick = ::submit, enabled = canLog) {
+                    Icon(Icons.Default.Check, contentDescription = stringResource(R.string.cd_save_session))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LogField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String,
+    keyboardType: KeyboardType,
+    imeAction: ImeAction,
+    modifier: Modifier = Modifier,
+    onDone: (() -> Unit)? = null,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(label) },
+        placeholder = { Text(placeholder) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+        keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }),
+        textStyle = MaterialTheme.typography.bodyLarge,
+        modifier = modifier,
+    )
+}
+
+@Composable
+private fun ExerciseMenu(
+    canMoveUp: Boolean,
+    canMoveDown: Boolean,
+    onOpen: () -> Unit,
+    onEdit: () -> Unit,
+    onMoveUp: () -> Unit,
+    onMoveDown: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_exercise_options))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            MenuItem(R.string.action_history, Icons.Default.History) { expanded = false; onOpen() }
+            MenuItem(R.string.action_edit, Icons.Default.Edit) { expanded = false; onEdit() }
+            MenuItem(R.string.action_move_up, Icons.Default.KeyboardArrowUp, enabled = canMoveUp) { expanded = false; onMoveUp() }
+            MenuItem(R.string.action_move_down, Icons.Default.KeyboardArrowDown, enabled = canMoveDown) { expanded = false; onMoveDown() }
+            HorizontalDivider()
+            MenuItem(R.string.action_delete, Icons.Default.DeleteOutline, tint = MaterialTheme.colorScheme.error) {
+                expanded = false
+                onDelete()
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuItem(
+    textRes: Int,
+    icon: ImageVector,
+    enabled: Boolean = true,
+    tint: Color = Color.Unspecified,
+    onClick: () -> Unit,
+) {
+    val color = if (tint == Color.Unspecified) MaterialTheme.colorScheme.onSurface else tint
+    DropdownMenuItem(
+        text = { Text(stringResource(textRes), color = if (enabled) color else MaterialTheme.colorScheme.onSurfaceVariant) },
+        leadingIcon = { Icon(icon, contentDescription = null, tint = if (enabled) color else MaterialTheme.colorScheme.onSurfaceVariant) },
+        enabled = enabled,
+        onClick = onClick,
+    )
+}

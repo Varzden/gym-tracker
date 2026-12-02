@@ -1,5 +1,0 @@
-- [x] Centralize colors in `ui/theme/Color.kt`
-- [x] Implement `LanguageProvider` with `CompositionLocal`
-- [x] Create consolidated `ExerciseDialog.kt`
-- [x] Update `ExerciseCard.kt` to use theme colors and `LocalLanguage`
-- [x] Refactor `MainActivity.kt` to use new optimizations

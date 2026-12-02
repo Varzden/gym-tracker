@@ -1,0 +1,105 @@
+package com.varzden.gymtracker.data.repository
+
+import androidx.room.withTransaction
+import com.varzden.gymtracker.data.local.ExerciseEntity
+import com.varzden.gymtracker.data.local.GymTrackerDatabase
+import com.varzden.gymtracker.data.local.SetLogEntity
+import com.varzden.gymtracker.data.local.WorkoutDayEntity
+import com.varzden.gymtracker.data.local.toDomain
+import com.varzden.gymtracker.domain.model.Exercise
+import com.varzden.gymtracker.domain.model.ExerciseSummary
+import com.varzden.gymtracker.domain.model.MoveDirection
+import com.varzden.gymtracker.domain.model.SetEntry
+import com.varzden.gymtracker.domain.model.SetLog
+import com.varzden.gymtracker.domain.model.WorkoutDay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import java.time.Instant
+import java.time.ZoneId
+
+class OfflineWorkoutRepository(
+    private val database: GymTrackerDatabase,
+    private val zoneId: () -> ZoneId = { ZoneId.systemDefault() },
+) : WorkoutRepository {
+
+    private val dayDao get() = database.workoutDayDao()
+    private val exerciseDao get() = database.exerciseDao()
+    private val setLogDao get() = database.setLogDao()
+
+    override fun observeDays(): Flow<List<WorkoutDay>> =
+        dayDao.observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeExerciseSummaries(dayId: Long): Flow<List<ExerciseSummary>> =
+        exerciseDao.observeWithLatestLog(dayId).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeExercise(exerciseId: Long): Flow<Exercise?> =
+        exerciseDao.observeById(exerciseId).map { it?.toDomain() }
+
+    override fun observeSetLogs(exerciseId: Long): Flow<List<SetLog>> =
+        setLogDao.observeForExercise(exerciseId).map { rows -> rows.map { it.toDomain() } }
+
+    override suspend fun hasAnyDays(): Boolean = dayDao.count() > 0
+
+    override suspend fun addDay(name: String): Long = database.withTransaction {
+        dayDao.insert(WorkoutDayEntity(name = name.trim(), position = dayDao.maxPosition() + 1))
+    }
+
+    override suspend fun renameDay(dayId: Long, name: String) = dayDao.rename(dayId, name.trim())
+
+    override suspend fun deleteDay(dayId: Long) = dayDao.deleteById(dayId)
+
+    override suspend fun addExercise(dayId: Long, name: String, target: String): Long = database.withTransaction {
+        exerciseDao.insert(
+            ExerciseEntity(
+                dayId = dayId,
+                name = name.trim(),
+                target = target.trim(),
+                position = exerciseDao.maxPosition(dayId) + 1,
+            ),
+        )
+    }
+
+    override suspend fun updateExercise(exerciseId: Long, name: String, target: String) {
+        val existing = exerciseDao.getById(exerciseId) ?: return
+        exerciseDao.update(existing.copy(name = name.trim(), target = target.trim()))
+    }
+
+    override suspend fun moveExercise(exerciseId: Long, direction: MoveDirection) = database.withTransaction {
+        val exercise = exerciseDao.getById(exerciseId) ?: return@withTransaction
+        val ordered = exerciseDao.getForDay(exercise.dayId).toMutableList()
+        val index = ordered.indexOfFirst { it.id == exerciseId }
+        val target = index + if (direction == MoveDirection.UP) -1 else 1
+        if (index == -1 || target !in ordered.indices) return@withTransaction
+        ordered[index] = ordered[target].also { ordered[target] = ordered[index] }
+        exerciseDao.updateAll(ordered.mapIndexed { i, entity -> entity.copy(position = i) })
+    }
+
+    override suspend fun deleteExercise(exerciseId: Long) = exerciseDao.deleteById(exerciseId)
+
+    override suspend fun logSet(exerciseId: Long, entry: SetEntry, loggedAt: Long): Long = database.withTransaction {
+        val zone = zoneId()
+        val day = Instant.ofEpochMilli(loggedAt).atZone(zone).toLocalDate()
+        val dayStart = day.atStartOfDay(zone).toInstant().toEpochMilli()
+        val nextDayStart = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+
+        val existing = setLogDao.getLatestBetween(exerciseId, dayStart, nextDayStart)
+        if (existing != null) {
+            setLogDao.update(
+                existing.copy(weightKg = entry.weightKg, sets = entry.sets, reps = entry.reps.trim(), loggedAt = loggedAt),
+            )
+            existing.id
+        } else {
+            setLogDao.insert(
+                SetLogEntity(
+                    exerciseId = exerciseId,
+                    weightKg = entry.weightKg,
+                    sets = entry.sets,
+                    reps = entry.reps.trim(),
+                    loggedAt = loggedAt,
+                ),
+            )
+        }
+    }
+
+    override suspend fun deleteSetLog(logId: Long) = setLogDao.deleteById(logId)
+}

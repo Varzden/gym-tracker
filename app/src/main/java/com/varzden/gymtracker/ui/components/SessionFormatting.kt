@@ -5,6 +5,9 @@ import android.text.format.DateUtils
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.util.SetEntryParser
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 /** "80 kg · 4 × 8-10", omitting whatever was not recorded. */
 fun SetLog.summary(context: Context): String {
@@ -19,6 +22,10 @@ fun SetLog.summary(context: Context): String {
     }
     return parts.joinToString(" · ")
 }
+
+/** Whether [timeMillis] falls on the current calendar day in the device time zone. */
+fun isToday(timeMillis: Long, now: Long = System.currentTimeMillis(), zone: ZoneId = ZoneId.systemDefault()): Boolean =
+    Instant.ofEpochMilli(timeMillis).atZone(zone).toLocalDate() == Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
 
 /** "Today", "Yesterday", "3 days ago", or a short date once it is more than a week old. */
 fun relativeDay(context: Context, timeMillis: Long, now: Long = System.currentTimeMillis()): String =

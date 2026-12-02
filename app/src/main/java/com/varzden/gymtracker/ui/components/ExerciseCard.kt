@@ -1,6 +1,5 @@
 package com.varzden.gymtracker.ui.components
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +79,7 @@ fun ExerciseCard(
     val focusManager = LocalFocusManager.current
     val exercise = summary.exercise
     val latest = summary.latestLog
-    val isDoneToday = latest != null && DateUtils.isToday(latest.loggedAt)
+    val isDoneToday = latest != null && isToday(latest.loggedAt)
 
     // Keyed on the latest log so the fields refresh whenever it is saved or edited, but survive scrolling.
     var weight by rememberSaveable(latest) {

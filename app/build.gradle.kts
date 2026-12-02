@@ -45,8 +45,12 @@ android {
         compose = true
     }
     testOptions {
-        // ViewModels log failures through android.util.Log, which is a stub on the JVM.
-        unitTests.isReturnDefaultValues = true
+        unitTests {
+            // ViewModels log failures through android.util.Log, which is a stub on the JVM.
+            isReturnDefaultValues = true
+            // Robolectric needs the merged manifest and resources to host Compose screens.
+            isIncludeAndroidResources = true
+        }
     }
 }
 
@@ -78,6 +82,11 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
+    // Compose screen tests run on the JVM through Robolectric, so CI executes them too.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.junit)

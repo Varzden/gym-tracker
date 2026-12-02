@@ -89,7 +89,7 @@ Key decisions:
 | Serialization | kotlinx.serialization (routes, legacy JSON) |
 | App shell | AppCompat (night mode + per-app locales), Core SplashScreen, edge-to-edge, foreground service + notifications |
 | Build | AGP 9, Gradle version catalog, R8 for release |
-| Tests | JUnit 4, kotlinx-coroutines-test, Turbine, AndroidX Test + in-memory Room |
+| Tests | JUnit 4, kotlinx-coroutines-test, Turbine, Compose UI tests on Robolectric, AndroidX Test + in-memory Room |
 | CI | GitHub Actions: build, unit tests, lint |
 
 ## Data model
@@ -109,7 +109,7 @@ restore re-creates rows with fresh ids and the format stays independent of the d
 ## Testing
 
 ```bash
-./gradlew testDebugUnitTest          # JVM: parsers, codec, day suggestion, progress aggregation, rest timer, initializer, ViewModels
+./gradlew testDebugUnitTest          # JVM: parsers, codec, day suggestion, progress aggregation, rest timer, initializer, ViewModels, Compose screens (Robolectric)
 ./gradlew connectedDebugAndroidTest  # device/emulator: Room repository (ordering, cascades, same-day upsert, progress, backup round trip)
 ./gradlew lintDebug
 ```
@@ -117,7 +117,9 @@ restore re-creates rows with fresh ids and the format stays independent of the d
 Unit tests cover the input parser, the 1.x data parser, the backup codec, the day suggestion, the
 progress aggregation, the rest timer (against a virtual clock), the first-run initializer and the
 home, progress and settings ViewModels (fake repository, fake file store, in-memory DataStore,
-fixed clock). The instrumented tests run the real Room database in memory.
+fixed clock). The home and progress screens have Compose UI tests that drive the real composables
+against those fakes on Robolectric, so they run in CI without a device. The instrumented tests run
+the real Room database in memory.
 
 ## Building
 

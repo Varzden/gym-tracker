@@ -35,6 +35,7 @@ sets, nothing you need to scroll past.
 - **Targets.** Keep a free-text target like `4x8-10` next to every exercise.
 - **Reorder, edit, delete** exercises from a card menu.
 - **Settings screen** for the rest timer, theme (light, dark or system, applied app-wide through AppCompat night mode with a matching splash screen), language and backups.
+- **Holds up at large text.** Every screen is laid out for the largest system font size (200%): side-by-side controls stack instead of clipping. Text and control outlines meet WCAG 2.2 AA contrast in both themes, and section titles are exposed as headings to screen readers.
 - **English and Croatian**, switchable in-app via per-app language preferences (also exposed in Android 13+ system settings).
 - **Seamless upgrade from 1.x.** The original SharedPreferences data is imported into the database on first launch.
 - Fully offline, no account, no analytics.
@@ -53,8 +54,8 @@ ui/            Compose screens, ViewModels, UiState
   progress/    ProgressScreen + ViewModel (per-exercise overview, weekly totals)
   exercise/    ExerciseDetailScreen + ViewModel (stats, chart, history edit/delete)
   settings/    SettingsScreen + ViewModel (rest timer, theme, language, backup)
-  components/  ExerciseCard, RestTimerBar, Sparkline, StatTile, dialogs, empty state
-  theme/       Material 3 colour schemes and typography
+  components/  ExerciseCard, RestTimerBar, Sparkline, StatRow, grouped list rows, dialogs, empty state
+  theme/       Material 3 colour schemes, typography, the spacing scale and the icon set
 domain/        WorkoutDay, Exercise, SetLog, ExerciseSummary, SetEntry, ThemeMode;
                suggestDay() picks the day to open on, aggregateProgress() condenses history
 data/
@@ -76,6 +77,8 @@ Key decisions:
 - **Same-day upsert in the repository.** Logging twice on one day edits the existing entry; this keeps history clean without the UI knowing about it.
 - **Type-safe navigation** with `@Serializable` routes and `SavedStateHandle.toRoute()`. The app shell owns the window insets and the bottom bar; screens never apply insets themselves.
 - **One timer, three observers.** `RestTimer` is a plain Kotlin class anchored to an end timestamp and owned by the app container. The home screen, the foreground service and the notification actions all drive the same `StateFlow`, so the countdown survives navigation and the screen turning off.
+- **Design tokens, not literals.** Screens take colours from the Material 3 scheme, type from the type scale, gaps from a `Spacing` scale and icons from one `AppIcons` object (Material Symbols as vector drawables, so only the glyphs in use ship).
+- **One rule for tight layouts.** `isTextCramped()` compares the window width with the font scale; the log fields, stat tiles and progress rows all switch to a stacked layout from that single signal, which covers large fonts and narrow phones alike.
 - **Testability by construction.** The repository is an interface with an in-memory fake; the legacy parser, backup codec, input parser and day suggestion are pure Kotlin; the ViewModels and the timer take a clock as a parameter.
 
 ## Tech stack
@@ -89,7 +92,7 @@ Key decisions:
 | Serialization | kotlinx.serialization (routes, legacy JSON) |
 | App shell | AppCompat (night mode + per-app locales), Core SplashScreen, edge-to-edge, foreground service + notifications |
 | Build | AGP 9, Gradle version catalog, R8 for release |
-| Tests | JUnit 4, kotlinx-coroutines-test, Turbine, Compose UI tests on Robolectric, AndroidX Test + in-memory Room |
+| Tests | JUnit 4, kotlinx-coroutines-test, Turbine, Compose UI tests on Robolectric, Roborazzi screenshot tests, AndroidX Test + in-memory Room |
 | CI | GitHub Actions: build, unit tests, lint |
 
 ## Data model
@@ -110,6 +113,8 @@ restore re-creates rows with fresh ids and the format stays independent of the d
 
 ```bash
 ./gradlew testDebugUnitTest          # JVM: parsers, codec, day suggestion, progress aggregation, rest timer, initializer, ViewModels, Compose screens (Robolectric)
+./gradlew verifyRoborazziDebug       # JVM: compares every screen with the reference screenshots in app/src/test/screenshots
+./gradlew recordRoborazziDebug       # rewrites those references after an intended UI change
 ./gradlew connectedDebugAndroidTest  # device/emulator: Room repository (ordering, cascades, same-day upsert, progress, backup round trip)
 ./gradlew lintDebug
 ```
@@ -120,6 +125,12 @@ home, progress and settings ViewModels (fake repository, fake file store, in-mem
 fixed clock). The home and progress screens have Compose UI tests that drive the real composables
 against those fakes on Robolectric, so they run in CI without a device. The instrumented tests run
 the real Room database in memory.
+
+Screenshot tests render every screen in light, dark and at 200% font size (plus a narrow phone in
+Croatian) and keep the images in [`app/src/test/screenshots`](app/src/test/screenshots), so a
+layout regression shows up as an image diff in review. CI runs them as layout smoke tests; the
+pixel comparison is a local task, because the references are recorded on one OS and font
+rasterisation differs slightly between platforms.
 
 ## Building
 

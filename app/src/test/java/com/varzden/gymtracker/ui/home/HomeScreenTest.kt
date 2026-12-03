@@ -1,10 +1,12 @@
 package com.varzden.gymtracker.ui.home
 
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -15,10 +17,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
+import com.varzden.gymtracker.domain.model.SetEntry
+import com.varzden.gymtracker.domain.model.WeightUnit
 import com.varzden.gymtracker.testing.FakeWorkoutRepository
 import com.varzden.gymtracker.testing.PHONE
 import com.varzden.gymtracker.testing.InMemoryDataStore
 import com.varzden.gymtracker.timer.RestTimer
+import com.varzden.gymtracker.ui.components.LocalWeightUnit
 import com.varzden.gymtracker.ui.theme.GymTrackerTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,13 +61,15 @@ class HomeScreenTest {
         repository.addExercise(pull, "Barbell Row", "4x8")
     }
 
+    private fun homeViewModel() = HomeViewModel(
+        repository = repository,
+        userPreferences = UserPreferencesRepository(InMemoryDataStore()),
+        restTimer = RestTimer(CoroutineScope(SupervisorJob() + Dispatchers.Main)),
+        savedStateHandle = SavedStateHandle(),
+    )
+
     private fun showHome() {
-        val viewModel = HomeViewModel(
-            repository = repository,
-            userPreferences = UserPreferencesRepository(InMemoryDataStore()),
-            restTimer = RestTimer(CoroutineScope(SupervisorJob() + Dispatchers.Main)),
-            savedStateHandle = SavedStateHandle(),
-        )
+        val viewModel = homeViewModel()
         composeRule.setContent {
             GymTrackerTheme {
                 HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
@@ -89,6 +96,34 @@ class HomeScreenTest {
         assertEquals(80.0, log.weightKg)
         assertEquals(4, log.sets)
         assertEquals("8", log.reps)
+    }
+
+    /**
+     * The unit is changed in Settings while this screen waits on the back stack, and its fields come
+     * back from saved state. A number that was pounds must not return under a "kg" label, where one
+     * tap would log it as kilograms.
+     */
+    @Test
+    fun aWeightFieldRestoredAfterTheUnitChangedShowsTheNewUnit() {
+        runBlocking { repository.logSet(benchId, SetEntry(100.0, 3, "5"), System.currentTimeMillis()) }
+        val viewModel = homeViewModel()
+        // Deliberately not Compose state: it changes while the screen is not composed.
+        var unit = WeightUnit.LB
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            GymTrackerTheme {
+                CompositionLocalProvider(LocalWeightUnit provides unit) {
+                    HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+                }
+            }
+        }
+        composeRule.onNode(hasText("220.46") and hasSetTextAction()).assertIsDisplayed()
+
+        unit = WeightUnit.KG
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNode(hasText("100") and hasSetTextAction()).assertIsDisplayed()
+        composeRule.onNode(hasText("220.46") and hasSetTextAction()).assertDoesNotExist()
     }
 
     @Test

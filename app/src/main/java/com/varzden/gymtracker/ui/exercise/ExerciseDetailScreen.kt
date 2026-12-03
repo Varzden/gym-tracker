@@ -49,7 +49,8 @@ import com.varzden.gymtracker.ui.components.Stat
 import com.varzden.gymtracker.ui.components.StatRow
 import com.varzden.gymtracker.ui.components.displayLocale
 import com.varzden.gymtracker.ui.components.formatDate
-import com.varzden.gymtracker.ui.components.formatWeightKg
+import com.varzden.gymtracker.ui.components.LocalWeightUnit
+import com.varzden.gymtracker.ui.components.formatWeight
 import com.varzden.gymtracker.ui.components.summary
 import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
@@ -161,7 +162,9 @@ fun ExerciseDetailScreen(
         SetEntryDialog(
             title = stringResource(R.string.dialog_edit_entry_title),
             subtitle = formatDate(context, log.loggedAt),
-            initialWeight = log.weightKg?.let { SetEntryParser.formatWeight(it, context.displayLocale) }.orEmpty(),
+            initialWeight = log.weightKg
+                ?.let { SetEntryParser.formatWeight(it, context.displayLocale, LocalWeightUnit.current) }
+                .orEmpty(),
             initialSets = log.sets?.toString().orEmpty(),
             initialReps = log.reps,
             onConfirm = viewModel::confirmEditLog,
@@ -186,7 +189,7 @@ private fun weightLabel(weightKg: Double?): String =
     if (weightKg == null) {
         stringResource(R.string.detail_no_value)
     } else {
-        formatWeightKg(LocalContext.current, weightKg)
+        formatWeight(LocalContext.current, weightKg, LocalWeightUnit.current)
     }
 
 @Composable
@@ -238,7 +241,7 @@ private fun HistoryRow(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = log.summary(context).ifBlank { stringResource(R.string.detail_no_value) },
+                    text = log.summary(context, LocalWeightUnit.current).ifBlank { stringResource(R.string.detail_no_value) },
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                 )

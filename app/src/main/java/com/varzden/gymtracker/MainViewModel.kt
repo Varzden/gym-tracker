@@ -10,12 +10,14 @@ import com.varzden.gymtracker.data.AppInitializer
 import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
 import com.varzden.gymtracker.di.appContainer
 import com.varzden.gymtracker.domain.model.ThemeMode
+import com.varzden.gymtracker.domain.model.WeightUnit
 import com.varzden.gymtracker.timer.RestTimer
 import com.varzden.gymtracker.timer.RestTimerState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -39,15 +41,24 @@ class MainViewModel(
 
     val restTimerState: StateFlow<RestTimerState> = restTimer.state
 
+    private val _weightUnit = MutableStateFlow(WeightUnit.KG)
+
+    /** Known before [isReady] turns true, so no screen ever shows weights in the wrong unit first. */
+    val weightUnit: StateFlow<WeightUnit> = _weightUnit.asStateFlow()
+
     init {
         viewModelScope.launch {
             try {
                 initializer.ensureInitialized()
             } catch (error: Exception) {
                 Log.e(TAG, "First-run initialization failed; continuing with whatever data exists", error)
-            } finally {
-                _isReady.value = true
             }
+            userPreferences.weightUnit
+                .catch { emit(WeightUnit.KG) }
+                .collect { unit ->
+                    _weightUnit.value = unit
+                    _isReady.value = true
+                }
         }
     }
 

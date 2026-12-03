@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.ThemeMode
+import com.varzden.gymtracker.domain.model.WeightUnit
 import com.varzden.gymtracker.ui.components.ConfirmDeleteDialog
 import com.varzden.gymtracker.ui.components.RadioOption
 import com.varzden.gymtracker.ui.components.RadioOptionsDialog
@@ -97,6 +98,7 @@ fun SettingsScreen(
         dialog = uiState.dialog,
         themeMode = themeMode,
         restTimerSeconds = uiState.restTimerSeconds,
+        weightUnit = uiState.weightUnit,
         onThemeModeChange = { mode ->
             viewModel.dismissDialog()
             onThemeModeChange(mode)
@@ -151,6 +153,12 @@ private fun SettingsContent(
                 title = stringResource(R.string.settings_rest_timer),
                 summary = restTimerLabel(uiState.restTimerSeconds),
                 onClick = { onShowDialog(SettingsDialog.RestTimer) },
+            )
+            SettingsRow(
+                icon = AppIcons.Weight,
+                title = stringResource(R.string.settings_weight_unit),
+                summary = weightUnitName(uiState.weightUnit),
+                onClick = { onShowDialog(SettingsDialog.Unit) },
             )
 
             SectionHeader(stringResource(R.string.settings_section_appearance), Modifier.padding(horizontal = Spacing.lg))
@@ -217,6 +225,7 @@ private fun SettingsDialogs(
     dialog: SettingsDialog?,
     themeMode: ThemeMode,
     restTimerSeconds: Int,
+    weightUnit: WeightUnit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onRestTimerSecondsChange: (Int) -> Unit,
     viewModel: SettingsViewModel,
@@ -229,6 +238,14 @@ private fun SettingsDialogs(
             options = (listOf(0) + REST_TIMER_CHOICES_SECONDS).map { RadioOption(it, restTimerLabel(it)) },
             selected = restTimerSeconds,
             onSelect = onRestTimerSecondsChange,
+            onDismiss = viewModel::dismissDialog,
+        )
+
+        SettingsDialog.Unit -> RadioOptionsDialog(
+            title = stringResource(R.string.settings_weight_unit),
+            options = WeightUnit.entries.map { RadioOption(it, weightUnitName(it)) },
+            selected = weightUnit,
+            onSelect = viewModel::setWeightUnit,
             onDismiss = viewModel::dismissDialog,
         )
 
@@ -266,6 +283,12 @@ private fun restTimerLabel(seconds: Int): String = when {
     seconds <= 0 -> stringResource(R.string.rest_timer_off)
     seconds % 60 == 0 -> stringResource(R.string.rest_timer_minutes_format, seconds / 60)
     else -> stringResource(R.string.rest_timer_seconds_format, seconds)
+}
+
+@Composable
+private fun weightUnitName(unit: WeightUnit): String = when (unit) {
+    WeightUnit.KG -> stringResource(R.string.weight_unit_kg)
+    WeightUnit.LB -> stringResource(R.string.weight_unit_lb)
 }
 
 @Composable

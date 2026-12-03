@@ -144,10 +144,10 @@ class HomeViewModel(
      * countdown. The card only sends values that passed validation; anything else is ignored.
      */
     fun logEntry(exerciseId: Long, weight: String, sets: String, reps: String) {
-        val validation = SetEntryParser.validate(weight, sets, reps)
-        if (!validation.isValid) return
-        val entry = validation.entry
+        if (!SetEntryParser.validate(weight, sets, reps).isValid) return
         viewModelScope.launch {
+            // The weight was typed in the user's unit; the log keeps kilograms.
+            val entry = SetEntryParser.parse(weight, sets, reps, userPreferences.weightUnit.first())
             repository.logSet(exerciseId, entry)
             val restSeconds = userPreferences.restTimerSeconds.first()
             if (restSeconds > 0) {

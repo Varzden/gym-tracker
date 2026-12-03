@@ -43,7 +43,8 @@ import com.varzden.gymtracker.ui.components.SectionHeader
 import com.varzden.gymtracker.ui.components.Sparkline
 import com.varzden.gymtracker.ui.components.Stat
 import com.varzden.gymtracker.ui.components.StatRow
-import com.varzden.gymtracker.ui.components.formatWeightKg
+import com.varzden.gymtracker.ui.components.LocalWeightUnit
+import com.varzden.gymtracker.ui.components.formatWeight
 import com.varzden.gymtracker.ui.components.isTextCramped
 import com.varzden.gymtracker.ui.components.relativeDay
 import com.varzden.gymtracker.ui.theme.AppIcons
@@ -164,7 +165,7 @@ private fun ProgressRow(
         val best: @Composable (Modifier) -> Unit = { bestModifier ->
             Column(horizontalAlignment = Alignment.End, modifier = bestModifier) {
                 Text(
-                    text = row.bestWeightKg?.let { formatWeightKg(context, it) }
+                    text = row.bestWeightKg?.let { formatWeight(context, it, LocalWeightUnit.current) }
                         ?: stringResource(R.string.detail_no_value),
                     style = MaterialTheme.typography.titleMedium.tabular,
                     color = MaterialTheme.colorScheme.primary,

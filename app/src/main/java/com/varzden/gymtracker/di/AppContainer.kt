@@ -1,6 +1,7 @@
 package com.varzden.gymtracker.di
 
 import android.content.Context
+import androidx.core.app.LocaleManagerCompat
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
@@ -16,6 +17,7 @@ import com.varzden.gymtracker.data.repository.OfflineWorkoutRepository
 import com.varzden.gymtracker.data.repository.WorkoutRepository
 import com.varzden.gymtracker.data.seed.SeedDay
 import com.varzden.gymtracker.data.seed.SeedExercise
+import com.varzden.gymtracker.domain.model.WeightUnit
 import com.varzden.gymtracker.timer.RestTimer
 import com.varzden.gymtracker.timer.RestTimerNotifications
 import com.varzden.gymtracker.timer.RestTimerService
@@ -64,7 +66,14 @@ class DefaultAppContainer(private val context: Context) : AppContainer {
     override val workoutRepository: WorkoutRepository by lazy { OfflineWorkoutRepository(database) }
 
     override val userPreferencesRepository: UserPreferencesRepository by lazy {
-        UserPreferencesRepository(context.userPreferencesDataStore)
+        UserPreferencesRepository(
+            dataStore = context.userPreferencesDataStore,
+            // The region of the device, not the language of the app: someone in the United States
+            // who reads the app in Croatian still lifts in pounds.
+            defaultWeightUnit = {
+                WeightUnit.defaultFor(LocaleManagerCompat.getSystemLocales(context)[0]?.country.orEmpty())
+            },
+        )
     }
 
     override val appInitializer: AppInitializer by lazy {

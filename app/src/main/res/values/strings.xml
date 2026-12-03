@@ -41,6 +41,7 @@
     <string name="done_today_format">Done today · %1$s</string>
     <string name="nothing_logged_yet">Nothing logged yet</string>
     <string name="label_weight_kg">kg</string>
+    <string name="label_weight_lb">lb</string>
     <string name="label_sets">Sets</string>
     <string name="label_reps">Reps</string>
     <string name="empty_days_title">No workout days yet</string>
@@ -81,6 +82,7 @@
 
     <!-- Entry formatting -->
     <string name="format_weight_kg">%1$s kg</string>
+    <string name="format_weight_lb">%1$s lb</string>
     <string name="format_sets_x_reps">%1$d × %2$s</string>
     <plurals name="format_sets">
         <item quantity="one">%1$d set</item>
@@ -110,6 +112,9 @@
     <string name="theme_dark">Dark</string>
     <string name="settings_language">Language</string>
     <string name="settings_rest_timer">Rest timer</string>
+    <string name="settings_weight_unit">Weight unit</string>
+    <string name="weight_unit_kg">Kilograms (kg)</string>
+    <string name="weight_unit_lb">Pounds (lb)</string>
     <string name="rest_timer_off">Off</string>
     <string name="rest_timer_seconds_format">%1$d s</string>
     <string name="rest_timer_minutes_format">%1$d min</string>

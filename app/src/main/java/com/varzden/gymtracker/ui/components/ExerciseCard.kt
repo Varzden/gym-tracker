@@ -48,6 +48,7 @@ import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.ExerciseSummary
 import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
+import com.varzden.gymtracker.domain.model.WeightUnit
 import com.varzden.gymtracker.util.SetEntryParser
 
 /**
@@ -70,22 +71,28 @@ fun ExerciseCard(
 ) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
+    val unit = LocalWeightUnit.current
     val exercise = summary.exercise
     val latest = summary.latestLog
     val isDoneToday = latest != null && isToday(latest.loggedAt)
 
-    // Keyed on the latest log so the fields refresh whenever it is saved or edited, but survive scrolling.
-    var weight by rememberSaveable(latest) {
-        mutableStateOf(latest?.weightKg?.let { SetEntryParser.formatWeight(it, context.displayLocale) }.orEmpty())
+    // The fields start again from the latest log whenever it is saved or edited, and survive scrolling.
+    // The log is part of the saved-state key as well as an input: inputs are only compared while the
+    // card is on screen, so on their own a card coming back from the back stack (after an edit on the
+    // exercise screen, or a change in Settings) would restore what it showed before.
+    val logKey = "${exercise.id}:${latest?.id}:${latest?.weightKg}:${latest?.sets}:${latest?.reps}"
+    // The weight also follows the unit. A number typed as pounds must never return under a "kg" label.
+    var weight by rememberSaveable(latest, unit, key = "weight:$unit:$logKey") {
+        mutableStateOf(latest?.weightKg?.let { SetEntryParser.formatWeight(it, context.displayLocale, unit) }.orEmpty())
     }
-    var sets by rememberSaveable(latest) {
+    var sets by rememberSaveable(latest, key = "sets:$logKey") {
         mutableStateOf(latest?.sets?.toString().orEmpty())
     }
-    var reps by rememberSaveable(latest) {
+    var reps by rememberSaveable(latest, key = "reps:$logKey") {
         mutableStateOf(latest?.reps.orEmpty())
     }
     // Nothing is flagged until a save was tried: an untouched, empty card is not a mistake.
-    var showErrors by rememberSaveable(latest) { mutableStateOf(false) }
+    var showErrors by rememberSaveable(latest, key = "errors:$logKey") { mutableStateOf(false) }
     val validation = SetEntryParser.validate(weight, sets, reps)
     val errorText = if (showErrors) validation.errorText() else null
 
@@ -131,10 +138,10 @@ fun ExerciseCard(
                         isDoneToday = isDoneToday,
                         text = when {
                             latest == null -> stringResource(R.string.nothing_logged_yet)
-                            isDoneToday -> stringResource(R.string.done_today_format, latest.summary(context))
+                            isDoneToday -> stringResource(R.string.done_today_format, latest.summary(context, unit))
                             else -> stringResource(
                                 R.string.last_entry_format,
-                                latest.summary(context),
+                                latest.summary(context, unit),
                                 relativeDay(context, latest.loggedAt),
                             )
                         },
@@ -157,8 +164,8 @@ fun ExerciseCard(
                 LogField(
                     value = weight,
                     onValueChange = { weight = SetEntryParser.filterWeightInput(it) },
-                    label = stringResource(R.string.label_weight_kg),
-                    placeholder = "80",
+                    label = weightUnitLabel(unit),
+                    placeholder = if (unit == WeightUnit.LB) "135" else "80",
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
                     isError = showErrors && (validation.weightInvalid || validation.nothingEntered),

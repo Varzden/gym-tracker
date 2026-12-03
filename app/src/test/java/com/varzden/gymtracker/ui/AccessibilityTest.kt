@@ -66,7 +66,11 @@ class AccessibilityTest {
                 repository.logSet(id, SetEntry(85.0, 3, "6"), loggedAt = 1_700_000_000_000L)
             }
         }
-        val viewModel = ExerciseDetailViewModel(repository, SavedStateHandle(mapOf("exerciseId" to benchId)))
+        val viewModel = ExerciseDetailViewModel(
+            repository,
+            UserPreferencesRepository(InMemoryDataStore()),
+            SavedStateHandle(mapOf("exerciseId" to benchId)),
+        )
         composeRule.setContent {
             GymTrackerTheme { ExerciseDetailScreen(onBack = {}, viewModel = viewModel) }
         }

@@ -4,6 +4,7 @@ import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -15,6 +16,7 @@ import com.varzden.gymtracker.R
 import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
 import com.varzden.gymtracker.domain.model.SetEntry
 import com.varzden.gymtracker.domain.model.ThemeMode
+import com.varzden.gymtracker.domain.model.WeightUnit
 import com.varzden.gymtracker.testing.FakeBackupFiles
 import com.varzden.gymtracker.testing.FakeWorkoutRepository
 import com.varzden.gymtracker.testing.InMemoryDataStore
@@ -23,6 +25,7 @@ import com.varzden.gymtracker.testing.Variant
 import com.varzden.gymtracker.testing.captureVariants
 import com.varzden.gymtracker.timer.RestTimer
 import com.varzden.gymtracker.timer.RestTimerState
+import com.varzden.gymtracker.ui.components.LocalWeightUnit
 import com.varzden.gymtracker.ui.components.RestTimerBar
 import com.varzden.gymtracker.ui.exercise.ExerciseDetailScreen
 import com.varzden.gymtracker.ui.exercise.ExerciseDetailViewModel
@@ -115,7 +118,11 @@ class ScreenshotTest {
     private fun progressViewModel(source: FakeWorkoutRepository = repository) = ProgressViewModel(source, clock)
 
     private fun exerciseDetailViewModel() =
-        ExerciseDetailViewModel(repository, SavedStateHandle(mapOf("exerciseId" to benchId)))
+        ExerciseDetailViewModel(
+            repository,
+            UserPreferencesRepository(InMemoryDataStore()),
+            SavedStateHandle(mapOf("exerciseId" to benchId)),
+        )
 
     private fun settingsViewModel() = SettingsViewModel(
         userPreferences = UserPreferencesRepository(InMemoryDataStore()),
@@ -272,6 +279,26 @@ class ScreenshotTest {
         val viewModel = settingsViewModel()
         composeRule.captureVariants("settings_hr", listOf(Variant.LIGHT)) {
             SettingsScreen(themeMode = ThemeMode.SYSTEM, onThemeModeChange = {}, onBack = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun homeInPounds() {
+        val viewModel = homeViewModel()
+        composeRule.captureVariants("home_lb", listOf(Variant.LIGHT)) {
+            CompositionLocalProvider(LocalWeightUnit provides WeightUnit.LB) {
+                HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+            }
+        }
+    }
+
+    @Test
+    fun exerciseDetailInPounds() {
+        val viewModel = exerciseDetailViewModel()
+        composeRule.captureVariants("exercise_lb", listOf(Variant.LIGHT)) {
+            CompositionLocalProvider(LocalWeightUnit provides WeightUnit.LB) {
+                ExerciseDetailScreen(onBack = {}, viewModel = viewModel)
+            }
         }
     }
 

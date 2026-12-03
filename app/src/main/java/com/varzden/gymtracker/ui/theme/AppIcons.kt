@@ -33,5 +33,6 @@ object AppIcons {
     val Timer: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_timer)
     val Translate: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_translate)
     val TrendingUp: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_trending_up)
+    val Weight: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_weight)
     val Upload: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_upload)
 }

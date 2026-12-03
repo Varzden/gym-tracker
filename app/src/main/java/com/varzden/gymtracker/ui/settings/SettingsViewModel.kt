@@ -14,6 +14,7 @@ import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
 import com.varzden.gymtracker.data.repository.WorkoutRepository
 import com.varzden.gymtracker.di.appContainer
 import com.varzden.gymtracker.domain.model.ThemeMode
+import com.varzden.gymtracker.domain.model.WeightUnit
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,11 +30,13 @@ data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Rest between sets in seconds; 0 means off. */
     val restTimerSeconds: Int = 0,
+    val weightUnit: WeightUnit = WeightUnit.KG,
     val dialog: SettingsDialog? = null,
 )
 
 sealed interface SettingsDialog {
     data object RestTimer : SettingsDialog
+    data object Unit : SettingsDialog
     data object Theme : SettingsDialog
     data object Language : SettingsDialog
 
@@ -64,9 +67,10 @@ class SettingsViewModel(
     val uiState: StateFlow<SettingsUiState> = combine(
         userPreferences.themeMode,
         userPreferences.restTimerSeconds,
+        userPreferences.weightUnit,
         dialog,
-    ) { theme, restSeconds, dialog ->
-        SettingsUiState(themeMode = theme, restTimerSeconds = restSeconds, dialog = dialog)
+    ) { theme, restSeconds, weightUnit, dialog ->
+        SettingsUiState(themeMode = theme, restTimerSeconds = restSeconds, weightUnit = weightUnit, dialog = dialog)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SettingsUiState())
 
     fun showDialog(dialog: SettingsDialog) {
@@ -80,6 +84,12 @@ class SettingsViewModel(
     fun setRestTimerSeconds(seconds: Int) {
         dismissDialog()
         viewModelScope.launch { userPreferences.setRestTimerSeconds(seconds) }
+    }
+
+    /** Changes how weights are typed and shown. The log itself stays in kilograms. */
+    fun setWeightUnit(unit: WeightUnit) {
+        dismissDialog()
+        viewModelScope.launch { userPreferences.setWeightUnit(unit) }
     }
 
     fun exportBackup(location: String) {

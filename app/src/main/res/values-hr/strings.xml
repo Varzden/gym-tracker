@@ -40,6 +40,7 @@
     <string name="done_today_format">Odrađeno danas · %1$s</string>
     <string name="nothing_logged_yet">Još ništa nije zabilježeno</string>
     <string name="label_weight_kg">kg</string>
+    <string name="label_weight_lb">lb</string>
     <string name="label_sets">Serije</string>
     <!-- Abbreviated: the full word does not fit the narrow input field. -->
     <string name="label_reps">Pon.</string>
@@ -81,6 +82,7 @@
 
     <!-- Entry formatting -->
     <string name="format_weight_kg">%1$s kg</string>
+    <string name="format_weight_lb">%1$s lb</string>
     <string name="format_sets_x_reps">%1$d × %2$s</string>
     <plurals name="format_sets">
         <item quantity="one">%1$d serija</item>
@@ -110,6 +112,9 @@
     <string name="theme_dark">Tamna</string>
     <string name="settings_language">Jezik</string>
     <string name="settings_rest_timer">Odmor između serija</string>
+    <string name="settings_weight_unit">Jedinica težine</string>
+    <string name="weight_unit_kg">Kilogrami (kg)</string>
+    <string name="weight_unit_lb">Funte (lb)</string>
     <string name="rest_timer_off">Isključen</string>
     <string name="rest_timer_seconds_format">%1$d s</string>
     <string name="rest_timer_minutes_format">%1$d min</string>

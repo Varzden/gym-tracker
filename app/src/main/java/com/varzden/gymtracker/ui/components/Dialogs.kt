@@ -201,7 +201,7 @@ fun SetEntryDialog(
                     OutlinedTextField(
                         value = weight,
                         onValueChange = { weight = SetEntryParser.filterWeightInput(it) },
-                        label = { Text(stringResource(R.string.label_weight_kg)) },
+                        label = { Text(weightUnitLabel()) },
                         isError = showErrors && (validation.weightInvalid || validation.nothingEntered),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),

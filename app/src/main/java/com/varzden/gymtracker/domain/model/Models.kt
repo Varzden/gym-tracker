@@ -65,6 +65,31 @@ data class ProgressOverview(
 
 enum class MoveDirection { UP, DOWN }
 
+/**
+ * The unit weights are typed and shown in. Storage and backups are always in kilograms, so the
+ * choice can change at any time without touching the log.
+ */
+enum class WeightUnit(private val kilograms: Double) {
+    KG(1.0),
+    LB(0.45359237);
+
+    fun fromKg(weightKg: Double): Double = weightKg / kilograms
+
+    fun toKg(value: Double): Double = value * kilograms
+
+    companion object {
+        /** `null` when nothing was chosen yet. */
+        fun fromStorage(value: String?): WeightUnit? = entries.firstOrNull { it.name == value }
+
+        /** Pounds where they are the everyday unit, kilograms everywhere else. */
+        fun defaultFor(countryCode: String): WeightUnit =
+            if (countryCode.uppercase() in POUND_COUNTRIES) LB else KG
+
+        /** The United States, Liberia and Myanmar: the countries that have not gone metric. */
+        private val POUND_COUNTRIES = setOf("US", "LR", "MM")
+    }
+}
+
 enum class ThemeMode {
     SYSTEM, LIGHT, DARK;
 

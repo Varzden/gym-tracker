@@ -1,5 +1,6 @@
 package com.varzden.gymtracker.util
 
+import com.varzden.gymtracker.domain.model.WeightUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -118,6 +119,36 @@ class SetEntryParserTest {
         listOf(Locale.ENGLISH, CROATIAN).forEach { locale ->
             assertEquals(82.5, SetEntryParser.parseWeight(SetEntryParser.formatWeight(82.5, locale)))
         }
+    }
+
+    @Test
+    fun `a weight typed in pounds is stored in kilograms`() {
+        val entry = SetEntryParser.parse("135", "3", "5", WeightUnit.LB)
+
+        assertEquals(61.2349, entry.weightKg!!, 0.0001)
+        assertEquals(3, entry.sets)
+        assertEquals("5", entry.reps)
+    }
+
+    @Test
+    fun `a weight typed in pounds comes back exactly as typed`() {
+        listOf("135", "45", "2.5", "225", "132.5", "315", "1000").forEach { typed ->
+            val storedKg = SetEntryParser.parse(typed, "", "", WeightUnit.LB).weightKg!!
+            assertEquals(typed, SetEntryParser.formatWeight(storedKg, Locale.ENGLISH, WeightUnit.LB))
+        }
+    }
+
+    @Test
+    fun `kilograms are shown in pounds with at most two decimals`() {
+        assertEquals("132.28", SetEntryParser.formatWeight(60.0, Locale.ENGLISH, WeightUnit.LB))
+        assertEquals("220.46", SetEntryParser.formatWeight(100.0, Locale.ENGLISH, WeightUnit.LB))
+        assertEquals("132,28", SetEntryParser.formatWeight(60.0, CROATIAN, WeightUnit.LB))
+    }
+
+    @Test
+    fun `whether a weight can be saved does not depend on the unit`() {
+        assertTrue(SetEntryParser.validate("135", "", "", WeightUnit.LB).isValid)
+        assertTrue(SetEntryParser.validate("0", "3", "5", WeightUnit.LB).weightInvalid)
     }
 
     private companion object {

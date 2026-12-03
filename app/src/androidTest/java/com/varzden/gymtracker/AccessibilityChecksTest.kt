@@ -39,8 +39,10 @@ class AccessibilityChecksTest {
 
     private fun string(id: Int, vararg args: Any) = composeRule.activity.getString(id, *args)
 
-    private fun waitForText(text: String) {
-        composeRule.waitUntil(TIMEOUT_MS) { composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitForText(text: String, substring: Boolean = false) {
+        composeRule.waitUntil(TIMEOUT_MS) {
+            composeRule.onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     /** A dialog is a second window with its own root; the newest root is the one on top. */
@@ -66,11 +68,12 @@ class AccessibilityChecksTest {
         checkTopWindow()
 
         // Logging an entry: the card switches to its "done today" look.
-        composeRule.onAllNodes(hasText(string(R.string.label_weight_kg)) and hasSetTextAction()).onFirst().performTextInput("60")
+        // The weight field is labelled kg or lb, depending on the region of the device.
+        composeRule.onAllNodes(hasSetTextAction()).onFirst().performTextInput("60")
         composeRule.onAllNodes(hasText(string(R.string.label_sets)) and hasSetTextAction()).onFirst().performTextInput("3")
         composeRule.onAllNodes(hasText(string(R.string.label_reps)) and hasSetTextAction()).onFirst().performTextInput("8")
         composeRule.onAllNodesWithContentDescription(string(R.string.cd_save_entry)).onFirst().performClick()
-        waitForText(string(R.string.done_today_format, "60 kg · 3 × 8"))
+        waitForText(LOGGED, substring = true)
         checkTopWindow()
 
         // The dialog for a new exercise, with its own validation message.
@@ -95,7 +98,7 @@ class AccessibilityChecksTest {
         waitForText(string(R.string.action_undo))
         checkTopWindow()
         composeRule.onNodeWithText(string(R.string.action_undo)).performClick()
-        waitForText("60 kg · 3 × 8")
+        waitForText(LOGGED, substring = true)
         composeRule.onNodeWithContentDescription(string(R.string.cd_back)).performClick()
 
         // Settings and one of its option dialogs.
@@ -110,5 +113,8 @@ class AccessibilityChecksTest {
 
     private companion object {
         const val TIMEOUT_MS = 10_000L
+
+        /** The end of the summary of the entry the test logs, whatever the weight unit. */
+        const val LOGGED = "· 3 × 8"
     }
 }

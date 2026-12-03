@@ -5,6 +5,7 @@ import com.varzden.gymtracker.data.backup.BackupCodec
 import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
 import com.varzden.gymtracker.domain.model.SetEntry
 import com.varzden.gymtracker.domain.model.ThemeMode
+import com.varzden.gymtracker.domain.model.WeightUnit
 import com.varzden.gymtracker.testing.FakeBackupFiles
 import com.varzden.gymtracker.testing.FakeWorkoutRepository
 import com.varzden.gymtracker.testing.InMemoryDataStore
@@ -62,6 +63,19 @@ class SettingsViewModelTest {
         viewModel.setRestTimerSeconds(90)
 
         assertEquals(90, viewModel.uiState.value.restTimerSeconds)
+        assertNull(viewModel.uiState.value.dialog)
+    }
+
+    @Test
+    fun `stores the weight unit choice and closes the dialog`() = runTest(mainDispatcherRule.dispatcher) {
+        val viewModel = viewModel()
+        backgroundScope.launch { viewModel.uiState.collect() }
+        assertEquals(WeightUnit.KG, viewModel.uiState.value.weightUnit)
+
+        viewModel.showDialog(SettingsDialog.Unit)
+        viewModel.setWeightUnit(WeightUnit.LB)
+
+        assertEquals(WeightUnit.LB, viewModel.uiState.value.weightUnit)
         assertNull(viewModel.uiState.value.dialog)
     }
 

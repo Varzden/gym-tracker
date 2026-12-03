@@ -18,7 +18,8 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.varzden.gymtracker.ui.components.formatShortDate
-import com.varzden.gymtracker.ui.components.formatWeightKg
+import com.varzden.gymtracker.ui.components.LocalWeightUnit
+import com.varzden.gymtracker.ui.components.formatWeight
 import kotlin.math.max
 
 /**
@@ -30,6 +31,7 @@ fun WeightProgressChart(points: List<ChartPoint>, modifier: Modifier = Modifier)
     require(points.size >= 2) { "The chart needs at least two points" }
 
     val context = LocalContext.current
+    val unit = LocalWeightUnit.current
     val lineColor = MaterialTheme.colorScheme.primary
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val pointHalo = MaterialTheme.colorScheme.surfaceContainerLow
@@ -38,10 +40,10 @@ fun WeightProgressChart(points: List<ChartPoint>, modifier: Modifier = Modifier)
 
     val minWeight = points.minOf { it.weightKg }
     val maxWeight = points.maxOf { it.weightKg }
-    val labels = remember(points, context) {
+    val labels = remember(points, context, unit) {
         ChartLabels(
-            max = formatWeightKg(context, maxWeight),
-            min = formatWeightKg(context, minWeight),
+            max = formatWeight(context, maxWeight, unit),
+            min = formatWeight(context, minWeight, unit),
             start = formatShortDate(context, points.first().timeMillis),
             end = formatShortDate(context, points.last().timeMillis),
         )

@@ -2,8 +2,12 @@ package com.varzden.gymtracker.ui.components
 
 import android.content.Context
 import android.text.format.DateUtils
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.res.stringResource
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.SetLog
+import com.varzden.gymtracker.domain.model.WeightUnit
 import com.varzden.gymtracker.util.SetEntryParser
 import java.time.Instant
 import java.time.ZoneId
@@ -15,15 +19,33 @@ import java.util.Locale
  */
 val Context.displayLocale: Locale get() = resources.configuration.locales[0]
 
-/** "82.5 kg", or "82,5 kg" where the decimal separator is a comma. */
-fun formatWeightKg(context: Context, weightKg: Double): String =
-    context.getString(R.string.format_weight_kg, SetEntryParser.formatWeight(weightKg, context.displayLocale))
+/**
+ * The unit the user lifts in. Provided once at the top of the app from the stored preference;
+ * screens rendered on their own (previews, tests) get kilograms.
+ */
+val LocalWeightUnit = compositionLocalOf { WeightUnit.KG }
+
+/** A stored weight in the chosen unit: "82.5 kg" or "181.88 lb", with a comma where the region writes one. */
+fun formatWeight(context: Context, weightKg: Double, unit: WeightUnit): String {
+    val number = SetEntryParser.formatWeight(weightKg, context.displayLocale, unit)
+    return when (unit) {
+        WeightUnit.KG -> context.getString(R.string.format_weight_kg, number)
+        WeightUnit.LB -> context.getString(R.string.format_weight_lb, number)
+    }
+}
+
+/** The label of a weight field: "kg" or "lb". */
+@Composable
+fun weightUnitLabel(unit: WeightUnit = LocalWeightUnit.current): String = when (unit) {
+    WeightUnit.KG -> stringResource(R.string.label_weight_kg)
+    WeightUnit.LB -> stringResource(R.string.label_weight_lb)
+}
 
 /** "80 kg · 4 × 8-10", omitting whatever was not recorded. */
-fun SetLog.summary(context: Context): String {
+fun SetLog.summary(context: Context, unit: WeightUnit): String {
     val res = context.resources
     val parts = mutableListOf<String>()
-    weightKg?.let { parts += formatWeightKg(context, it) }
+    weightKg?.let { parts += formatWeight(context, it, unit) }
     val sets = sets
     when {
         sets != null && reps.isNotBlank() -> parts += res.getString(R.string.format_sets_x_reps, sets, reps)

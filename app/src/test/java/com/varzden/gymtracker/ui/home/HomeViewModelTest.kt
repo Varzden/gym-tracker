@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
 import com.varzden.gymtracker.domain.model.MoveDirection
 import com.varzden.gymtracker.domain.model.SetEntry
+import com.varzden.gymtracker.domain.model.WeightUnit
 import com.varzden.gymtracker.testing.FakeWorkoutRepository
 import com.varzden.gymtracker.testing.InMemoryDataStore
 import com.varzden.gymtracker.testing.MainDispatcherRule
@@ -187,6 +188,22 @@ class HomeViewModelTest {
         // The clock is frozen, so the ticker would otherwise spin forever on the test scheduler.
         restTimer.stop()
         assertEquals(RestTimerState.Idle, restTimer.state.value)
+    }
+
+    @Test
+    fun `a weight logged in pounds is stored in kilograms`() = runTest(mainDispatcherRule.dispatcher) {
+        userPreferences.setWeightUnit(WeightUnit.LB)
+        val viewModel = viewModel()
+        backgroundScope.launch { viewModel.uiState.collect() }
+
+        viewModel.uiEvents.test {
+            viewModel.logEntry(benchId, "135", "3", "5")
+            assertEquals(HomeEvent.EntrySaved, awaitItem())
+        }
+
+        val latest = viewModel.uiState.value.exercises.first { it.exercise.id == benchId }.latestLog
+        assertEquals(61.2349, latest?.weightKg ?: 0.0, 0.0001)
+        assertEquals(3, latest?.sets)
     }
 
     @Test

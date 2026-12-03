@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.toRoute
+import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
 import com.varzden.gymtracker.data.repository.WorkoutRepository
 import com.varzden.gymtracker.di.appContainer
 import com.varzden.gymtracker.domain.model.Exercise
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -52,6 +54,7 @@ sealed interface ExerciseDetailEvent {
 
 class ExerciseDetailViewModel(
     private val repository: WorkoutRepository,
+    private val userPreferences: UserPreferencesRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -84,10 +87,10 @@ class ExerciseDetailViewModel(
     fun confirmEditLog(weight: String, sets: String, reps: String) {
         val log = editing.value ?: return
         editing.value = null
-        val validation = SetEntryParser.validate(weight, sets, reps)
-        if (!validation.isValid) return
-        val entry = validation.entry
+        if (!SetEntryParser.validate(weight, sets, reps).isValid) return
         viewModelScope.launch {
+            // The weight was typed in the user's unit; the log keeps kilograms.
+            val entry = SetEntryParser.parse(weight, sets, reps, userPreferences.weightUnit.first())
             repository.updateSetLog(log.id, entry)
             events.send(ExerciseDetailEvent.EntryUpdated)
         }
@@ -118,6 +121,7 @@ class ExerciseDetailViewModel(
             initializer {
                 ExerciseDetailViewModel(
                     repository = appContainer().workoutRepository,
+                    userPreferences = appContainer().userPreferencesRepository,
                     savedStateHandle = createSavedStateHandle(),
                 )
             }

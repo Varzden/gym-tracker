@@ -33,9 +33,10 @@ sets, nothing you need to scroll past.
 - **Progress per exercise.** Workout count, best and last weight, a weight-over-time chart (drawn on a Compose `Canvas`, no charting library) and the full history. Entries can be edited, and deleting one is instant with an Undo instead of a confirmation dialog.
 - **Progress tab.** Every exercise with its best weight and a sparkline of recent entries, grouped by day, plus the number of workouts (days trained) in total and in the last 7 days.
 - **Backup and restore.** Export everything as a JSON file through the system file picker and restore it on any device. Android Auto Backup covers the database as well.
+- **Kilograms or pounds.** The app starts in the unit of the device's region and the setting can be switched at any time: the log is stored in kilograms and converted where it is typed and shown, so nothing is rewritten and backups stay the same.
 - **Targets.** Keep a free-text target like `4x8-10` next to every exercise.
 - **Reorder, edit, delete** exercises from a card menu.
-- **Settings screen** for the rest timer, theme (light, dark or system, applied app-wide through AppCompat night mode with a matching splash screen), language and backups.
+- **Settings screen** for the rest timer, weight unit, theme (light, dark or system, applied app-wide through AppCompat night mode with a matching splash screen), language and backups.
 - **Holds up at large text.** Every screen is laid out for the largest system font size (200%): side-by-side controls stack instead of clipping, and empty states and dialogs scroll when they do not fit. Text and control outlines meet WCAG 2.2 AA contrast in both themes, section titles are exposed as headings to screen readers, and every screen passes the Accessibility Test Framework checks on a device.
 - **English and Croatian**, switchable in-app via per-app language preferences (also exposed in Android 13+ system settings). Weights follow the language: `87.5 kg` in English, `87,5 kg` in Croatian, and both separators are accepted when typing.
 - **Private by construction.** The app does not request the internet permission, so nothing you log can leave the device unless you export it. No account, no ads, no analytics. See the [privacy policy](PRIVACY.md).

@@ -38,8 +38,7 @@ sets, nothing you need to scroll past.
 - **Settings screen** for the rest timer, theme (light, dark or system, applied app-wide through AppCompat night mode with a matching splash screen), language and backups.
 - **Holds up at large text.** Every screen is laid out for the largest system font size (200%): side-by-side controls stack instead of clipping, and empty states and dialogs scroll when they do not fit. Text and control outlines meet WCAG 2.2 AA contrast in both themes, section titles are exposed as headings to screen readers, and every screen passes the Accessibility Test Framework checks on a device.
 - **English and Croatian**, switchable in-app via per-app language preferences (also exposed in Android 13+ system settings). Weights follow the language: `87.5 kg` in English, `87,5 kg` in Croatian, and both separators are accepted when typing.
-- **Seamless upgrade from 1.x.** The original SharedPreferences data is imported into the database on first launch.
-- Fully offline, no account, no analytics.
+- **Private by construction.** The app does not request the internet permission, so nothing you log can leave the device unless you export it. No account, no ads, no analytics. See the [privacy policy](PRIVACY.md).
 
 ## Architecture
 
@@ -95,7 +94,7 @@ Key decisions:
 | App shell | AppCompat (night mode + per-app locales), Core SplashScreen, edge-to-edge, foreground service + notifications |
 | Build | AGP 9, Gradle version catalog, R8 for release |
 | Tests | JUnit 4, kotlinx-coroutines-test, Turbine, Compose UI tests on Robolectric, Roborazzi screenshot tests, AndroidX Test + in-memory Room, Accessibility Test Framework checks |
-| CI | GitHub Actions: build, unit tests, lint |
+| CI | GitHub Actions: debug and release (R8) builds, unit tests, lint, instrumented tests on an emulator |
 
 ## Data model
 
@@ -130,8 +129,8 @@ drive the real composables against those fakes on Robolectric, so they run in CI
 The instrumented tests run the real Room database in memory, and one walks through the real app
 with Compose's accessibility checks switched on (touch target sizes, contrast, missing labels);
 those checks need the platform accessibility tree of API 34+, which Robolectric does not provide.
-Run the instrumented tests on an emulator: Gradle uninstalls the app from the device afterwards,
-together with whatever was logged in it.
+CI runs them on an emulator. Locally, run them on an emulator as well: Gradle uninstalls the debug
+app from the device afterwards, together with whatever was logged in it.
 
 Screenshot tests render every screen in light, dark and at 200% font size, plus the empty states,
 the validation message, a phone in landscape, a narrow phone and every screen in Croatian, and keep
@@ -159,6 +158,9 @@ A release build (`./gradlew bundleRelease`) is shrunk with R8 and signed with th
 `keystore.properties` file in the project root (`storeFile`, `storePassword`, `keyAlias`,
 `keyPassword`). That file and the key are not in the repository; without them the release build is
 signed with the debug key, which is enough to test it but not to publish it.
+
+The Google Play listing (texts, graphics, screenshots) lives in `fastlane/metadata/android`, and
+[`docs/publishing.md`](docs/publishing.md) lists what goes into the Play Console forms.
 
 ## Possible next steps
 

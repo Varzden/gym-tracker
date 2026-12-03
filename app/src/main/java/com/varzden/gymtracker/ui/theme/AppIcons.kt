@@ -26,6 +26,7 @@ object AppIcons {
     val Info: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_info)
     val MoreVert: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_more_vert)
     val Palette: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_palette)
+    val Policy: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_policy)
     val PlaylistAdd: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_playlist_add)
     val Rename: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_drive_file_rename_outline)
     val Settings: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_settings)

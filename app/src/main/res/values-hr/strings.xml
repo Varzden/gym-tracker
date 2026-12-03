@@ -102,6 +102,8 @@
     <string name="settings_export_backup_summary">Spremi sve dane, vježbe i povijest u JSON datoteku</string>
     <string name="settings_restore_backup_summary">Zamijeni sve sadržajem sigurnosne kopije</string>
     <string name="about_version_format">Verzija %1$s</string>
+    <string name="settings_privacy_policy">Pravila privatnosti</string>
+    <string name="settings_privacy_policy_summary">Tvoj dnevnik ostaje na ovom uređaju. Otvara se u pregledniku.</string>
     <string name="settings_theme">Tema</string>
     <string name="theme_system">Kao sustav</string>
     <string name="theme_light">Svijetla</string>

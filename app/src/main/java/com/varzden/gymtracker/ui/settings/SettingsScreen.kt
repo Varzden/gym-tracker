@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -186,6 +187,15 @@ private fun SettingsContent(
                 title = stringResource(R.string.app_name),
                 summary = stringResource(R.string.about_version_format, versionName),
                 onClick = null,
+            )
+            val uriHandler = LocalUriHandler.current
+            val privacyPolicyUrl = stringResource(R.string.privacy_policy_url)
+            SettingsRow(
+                icon = AppIcons.Policy,
+                title = stringResource(R.string.settings_privacy_policy),
+                summary = stringResource(R.string.settings_privacy_policy_summary),
+                // A device without a browser throws here; the row then simply does nothing.
+                onClick = { runCatching { uriHandler.openUri(privacyPolicyUrl) } },
             )
         }
     }

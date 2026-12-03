@@ -23,11 +23,10 @@ Gym Tracker je mali i brz dnevnik za trening snage. Radi jednu stvar: završiš 
 • Izvezi sve u datoteku kad god želiš i vrati na drugom mobitelu.
 
 <b>Sitnice koje znače</b>
+• Kilogrami ili funte. Aplikacija kreće s jedinicom tvoje regije, a možeš je promijeniti kad god želiš.
 • Svijetla i tamna tema.
 • Hrvatski i engleski.
 • Čitljiva i s najvećim fontom sustava, a radi i s čitačem zaslona.
 • Cilj u slobodnom obliku, npr. 4x8-10, uz svaku vježbu.
-
-Težine se bilježe u kilogramima.
 
 Gym Tracker je otvorenog koda: github.com/Varzden/gym-tracker

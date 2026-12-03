@@ -23,11 +23,10 @@ Gym Tracker is a small, fast workout log for strength training. It does one job:
 • Export everything to a file whenever you want and restore it on another phone.
 
 <b>Details that matter</b>
+• Kilograms or pounds. The app starts in the unit of your region and you can switch at any time.
 • Light and dark theme.
 • English and Croatian.
 • Readable at the largest system font size and usable with a screen reader.
 • Free-text targets such as 4x8-10 next to every exercise.
-
-Weights are logged in kilograms.
 
 Gym Tracker is open source: github.com/Varzden/gym-tracker

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,12 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.roborazzi)
+}
+
+// The upload key lives outside the repository; keystore.properties (git-ignored) points at it.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use(::load)
 }
 
 android {
@@ -16,9 +24,7 @@ android {
     }
 
     defaultConfig {
-        // The application id intentionally differs from the Kotlin namespace: it is kept
-        // stable so that existing installs upgrade in place and keep their data.
-        applicationId = "com.example.gymtracker"
+        applicationId = "com.varzden.gymtracker"
         minSdk = 26
         targetSdk = 36
         versionCode = 5
@@ -31,11 +37,29 @@ android {
         localeFilters += listOf("en", "hr")
     }
 
+    signingConfigs {
+        if (!keystoreProperties.isEmpty) {
+            create("release") {
+                storeFile = file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // A development build installs next to the published app instead of replacing it.
+            applicationIdSuffix = ".debug"
+        }
         release {
             optimization {
                 enable = true
             }
+            // Without the upload key (CI, a fresh clone) the release build is still buildable and
+            // installable for testing, signed with the debug key. Google Play rejects such a build.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {

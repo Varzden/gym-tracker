@@ -152,8 +152,13 @@ cd gym-tracker
 adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The application id is still `com.example.gymtracker` on purpose: it keeps existing installs
-(and their data) upgrading in place. The Kotlin namespace is `com.varzden.gymtracker`.
+The application id is `com.varzden.gymtracker`; debug builds add `.debug`, so a development build
+installs next to the published app instead of replacing it.
+
+A release build (`./gradlew bundleRelease`) is shrunk with R8 and signed with the key named in a
+`keystore.properties` file in the project root (`storeFile`, `storePassword`, `keyAlias`,
+`keyPassword`). That file and the key are not in the repository; without them the release build is
+signed with the debug key, which is enough to test it but not to publish it.
 
 ## Possible next steps
 

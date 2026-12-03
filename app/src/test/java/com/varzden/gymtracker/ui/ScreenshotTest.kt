@@ -97,16 +97,28 @@ class ScreenshotTest {
         }
     }
 
+    private fun homeViewModel() = HomeViewModel(
+        repository = repository,
+        userPreferences = UserPreferencesRepository(InMemoryDataStore()),
+        restTimer = RestTimer(CoroutineScope(SupervisorJob() + Dispatchers.Main)),
+        savedStateHandle = SavedStateHandle(),
+        clock = clock,
+    )
+
     @Test
     fun home() {
-        val viewModel = HomeViewModel(
-            repository = repository,
-            userPreferences = UserPreferencesRepository(InMemoryDataStore()),
-            restTimer = RestTimer(CoroutineScope(SupervisorJob() + Dispatchers.Main)),
-            savedStateHandle = SavedStateHandle(),
-            clock = clock,
-        )
+        val viewModel = homeViewModel()
         composeRule.captureVariants("home") {
+            HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+        }
+    }
+
+    /** A narrow phone in Croatian, whose labels are longer: the tightest layout that still fits side by side. */
+    @Test
+    @Config(qualifiers = "hr-w360dp-h640dp-xhdpi")
+    fun homeOnASmallCroatianPhone() {
+        val viewModel = homeViewModel()
+        composeRule.captureVariants("home_small_hr", listOf(Variant.LIGHT)) {
             HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
         }
     }

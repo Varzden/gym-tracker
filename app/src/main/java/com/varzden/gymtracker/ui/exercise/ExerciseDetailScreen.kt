@@ -47,7 +47,8 @@ import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.ui.components.ConfirmDeleteDialog
 import com.varzden.gymtracker.ui.components.SetEntryDialog
-import com.varzden.gymtracker.ui.components.StatTile
+import com.varzden.gymtracker.ui.components.Stat
+import com.varzden.gymtracker.ui.components.StatRow
 import com.varzden.gymtracker.ui.components.formatDate
 import com.varzden.gymtracker.ui.components.summary
 import com.varzden.gymtracker.util.SetEntryParser
@@ -170,23 +171,13 @@ fun ExerciseDetailScreen(
 
 @Composable
 private fun StatsRow(uiState: ExerciseDetailUiState) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        StatTile(
-            label = stringResource(R.string.detail_stat_sessions),
-            value = uiState.sessionCount.toString(),
-            modifier = Modifier.weight(1f),
-        )
-        StatTile(
-            label = stringResource(R.string.detail_stat_best),
-            value = weightLabel(uiState.bestWeightKg),
-            modifier = Modifier.weight(1f),
-        )
-        StatTile(
-            label = stringResource(R.string.detail_stat_last),
-            value = weightLabel(uiState.lastWeightKg),
-            modifier = Modifier.weight(1f),
-        )
-    }
+    StatRow(
+        stats = listOf(
+            Stat(stringResource(R.string.detail_stat_sessions), uiState.sessionCount.toString()),
+            Stat(stringResource(R.string.detail_stat_best), weightLabel(uiState.bestWeightKg)),
+            Stat(stringResource(R.string.detail_stat_last), weightLabel(uiState.lastWeightKg)),
+        ),
+    )
 }
 
 @Composable

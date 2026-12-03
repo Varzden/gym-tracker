@@ -152,11 +152,7 @@ fun ExerciseCard(
 
             Spacer(Modifier.height(12.dp))
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(end = 8.dp),
-            ) {
+            val weightField: @Composable (Modifier) -> Unit = { fieldModifier ->
                 LogField(
                     value = weight,
                     onValueChange = { weight = it },
@@ -164,8 +160,10 @@ fun ExerciseCard(
                     placeholder = "80",
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
-                    modifier = Modifier.weight(1f),
+                    modifier = fieldModifier,
                 )
+            }
+            val setsField: @Composable (Modifier) -> Unit = { fieldModifier ->
                 LogField(
                     value = sets,
                     onValueChange = { sets = it },
@@ -173,8 +171,10 @@ fun ExerciseCard(
                     placeholder = "4",
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Next,
-                    modifier = Modifier.weight(0.85f),
+                    modifier = fieldModifier,
                 )
+            }
+            val repsField: @Composable (Modifier) -> Unit = { fieldModifier ->
                 LogField(
                     value = reps,
                     onValueChange = { reps = it },
@@ -183,9 +183,39 @@ fun ExerciseCard(
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Done,
                     onDone = ::submit,
-                    modifier = Modifier.weight(1f),
+                    modifier = fieldModifier,
                 )
-                SaveButton(isDoneToday = isDoneToday, enabled = canLog, onClick = ::submit)
+            }
+
+            if (isTextCramped()) {
+                // Large font or narrow window: two rows, so every label keeps a full line.
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(end = 8.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        weightField(Modifier.weight(1f))
+                        setsField(Modifier.weight(1f))
+                    }
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        repsField(Modifier.weight(1f))
+                        SaveButton(isDoneToday = isDoneToday, enabled = canLog, onClick = ::submit)
+                    }
+                }
+            } else {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(end = 8.dp),
+                ) {
+                    weightField(Modifier.weight(1f))
+                    setsField(Modifier.weight(0.85f))
+                    repsField(Modifier.weight(1f))
+                    SaveButton(isDoneToday = isDoneToday, enabled = canLog, onClick = ::submit)
+                }
             }
         }
     }

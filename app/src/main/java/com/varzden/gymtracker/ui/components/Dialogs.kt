@@ -165,25 +165,27 @@ fun SetEntryDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val weightField: @Composable (Modifier) -> Unit = { fieldModifier ->
                     OutlinedTextField(
                         value = weight,
                         onValueChange = { weight = it },
                         label = { Text(stringResource(R.string.label_weight_kg)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
-                        modifier = Modifier
-                            .weight(1f)
-                            .focusRequester(weightFocus),
+                        modifier = fieldModifier.focusRequester(weightFocus),
                     )
+                }
+                val setsField: @Composable (Modifier) -> Unit = { fieldModifier ->
                     OutlinedTextField(
                         value = sets,
                         onValueChange = { sets = it },
                         label = { Text(stringResource(R.string.label_sets)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
-                        modifier = Modifier.weight(0.85f),
+                        modifier = fieldModifier,
                     )
+                }
+                val repsField: @Composable (Modifier) -> Unit = { fieldModifier ->
                     OutlinedTextField(
                         value = reps,
                         onValueChange = { reps = it },
@@ -191,8 +193,19 @@ fun SetEntryDialog(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { if (canConfirm) onConfirm(weight, sets, reps) }),
-                        modifier = Modifier.weight(1f),
+                        modifier = fieldModifier,
                     )
+                }
+                if (isTextCramped()) {
+                    weightField(Modifier.fillMaxWidth())
+                    setsField(Modifier.fillMaxWidth())
+                    repsField(Modifier.fillMaxWidth())
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        weightField(Modifier.weight(1f))
+                        setsField(Modifier.weight(0.85f))
+                        repsField(Modifier.weight(1f))
+                    }
                 }
             }
         },

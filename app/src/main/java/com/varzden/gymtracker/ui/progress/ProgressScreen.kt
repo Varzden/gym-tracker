@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,7 +40,9 @@ import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.ExerciseProgress
 import com.varzden.gymtracker.ui.components.EmptyState
 import com.varzden.gymtracker.ui.components.Sparkline
-import com.varzden.gymtracker.ui.components.StatTile
+import com.varzden.gymtracker.ui.components.Stat
+import com.varzden.gymtracker.ui.components.StatRow
+import com.varzden.gymtracker.ui.components.isTextCramped
 import com.varzden.gymtracker.ui.components.relativeDay
 import com.varzden.gymtracker.util.SetEntryParser
 
@@ -88,11 +91,14 @@ private fun ProgressList(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "stats") {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-                StatTile(stringResource(R.string.progress_stat_week), uiState.workoutsThisWeek.toString(), Modifier.weight(1f))
-                StatTile(stringResource(R.string.progress_stat_sessions), uiState.totalSessions.toString(), Modifier.weight(1f))
-                StatTile(stringResource(R.string.progress_stat_exercises), uiState.trackedExercises.toString(), Modifier.weight(1f))
-            }
+            StatRow(
+                stats = listOf(
+                    Stat(stringResource(R.string.progress_stat_week), uiState.workoutsThisWeek.toString()),
+                    Stat(stringResource(R.string.progress_stat_sessions), uiState.totalSessions.toString()),
+                    Stat(stringResource(R.string.progress_stat_exercises), uiState.trackedExercises.toString()),
+                ),
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
         }
         uiState.groupedByDay.forEach { (dayName, rows) ->
             item(key = "day:$dayName") {
@@ -118,52 +124,74 @@ private fun ProgressRow(row: ExerciseProgress, onClick: () -> Unit, modifier: Mo
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .clickable(onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = row.exercise.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = if (row.sessionCount == 0 || row.lastLoggedAt == null) {
-                        stringResource(R.string.no_sessions_yet)
-                    } else {
-                        stringResource(
-                            R.string.progress_sessions_last_format,
-                            pluralStringResource(R.plurals.progress_sessions, row.sessionCount, row.sessionCount),
-                            relativeDay(context, row.lastLoggedAt),
-                        )
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
-            Spacer(Modifier.width(12.dp))
-            Sparkline(
-                values = row.recentWeights,
-                modifier = Modifier
-                    .width(64.dp)
-                    .height(28.dp),
+        val name: @Composable () -> Unit = {
+            Text(
+                text = row.exercise.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.width(12.dp))
+        }
+        val subtitle: @Composable () -> Unit = {
+            Text(
+                text = if (row.sessionCount == 0 || row.lastLoggedAt == null) {
+                    stringResource(R.string.no_sessions_yet)
+                } else {
+                    stringResource(
+                        R.string.progress_sessions_last_format,
+                        pluralStringResource(R.plurals.progress_sessions, row.sessionCount, row.sessionCount),
+                        relativeDay(context, row.lastLoggedAt),
+                    )
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        val best: @Composable (Modifier) -> Unit = { bestModifier ->
             Text(
                 text = row.bestWeightKg?.let { stringResource(R.string.format_weight_kg, SetEntryParser.formatWeight(it)) }
                     ?: stringResource(R.string.detail_no_value),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(width = 72.dp, height = 24.dp),
+                textAlign = TextAlign.End,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                softWrap = false,
+                modifier = bestModifier,
             )
+        }
+        val rowModifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+
+        if (isTextCramped()) {
+            // Large font or narrow window: the trend and the best weight move to their own line.
+            Column(modifier = rowModifier.fillMaxWidth()) {
+                name()
+                subtitle()
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                    Sparkline(values = row.recentWeights, modifier = Modifier.size(SPARKLINE_WIDTH, SPARKLINE_HEIGHT))
+                    Spacer(Modifier.weight(1f))
+                    best(Modifier)
+                }
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = rowModifier) {
+                Column(modifier = Modifier.weight(1f)) {
+                    name()
+                    subtitle()
+                }
+                Spacer(Modifier.width(12.dp))
+                Sparkline(values = row.recentWeights, modifier = Modifier.size(SPARKLINE_WIDTH, SPARKLINE_HEIGHT))
+                Spacer(Modifier.width(12.dp))
+                best(Modifier.widthIn(min = BEST_WEIGHT_MIN_WIDTH))
+            }
         }
     }
 }
+
+private val SPARKLINE_WIDTH = 64.dp
+private val SPARKLINE_HEIGHT = 28.dp
+
+/** Keeps the weights in one right-aligned column without ever limiting their height. */
+private val BEST_WEIGHT_MIN_WIDTH = 72.dp

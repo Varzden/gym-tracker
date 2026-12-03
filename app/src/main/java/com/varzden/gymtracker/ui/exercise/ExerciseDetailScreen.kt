@@ -22,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -40,7 +41,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.SetLog
-import com.varzden.gymtracker.ui.components.ConfirmDeleteDialog
 import com.varzden.gymtracker.ui.components.SetEntryDialog
 import com.varzden.gymtracker.ui.components.GroupPosition
 import com.varzden.gymtracker.ui.components.GroupedRow
@@ -54,6 +54,7 @@ import com.varzden.gymtracker.ui.components.summary
 import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
 import com.varzden.gymtracker.util.SetEntryParser
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,15 +67,26 @@ fun ExerciseDetailScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val entryDeletedMessage = stringResource(R.string.snackbar_entry_deleted)
     val entryUpdatedMessage = stringResource(R.string.snackbar_entry_updated)
+    val undoLabel = stringResource(R.string.action_undo)
 
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
-            val message = when (event) {
-                ExerciseDetailEvent.EntryDeleted -> entryDeletedMessage
-                ExerciseDetailEvent.EntryUpdated -> entryUpdatedMessage
-            }
             snackbarHostState.currentSnackbarData?.dismiss()
-            snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
+            // Each snackbar waits in its own coroutine, so the next event is not held up behind it.
+            launch {
+                when (event) {
+                    is ExerciseDetailEvent.EntryDeleted -> {
+                        val result = snackbarHostState.showSnackbar(
+                            message = entryDeletedMessage,
+                            actionLabel = undoLabel,
+                            duration = SnackbarDuration.Long,
+                        )
+                        if (result == SnackbarResult.ActionPerformed) viewModel.restoreLog(event.log)
+                    }
+                    ExerciseDetailEvent.EntryUpdated ->
+                        snackbarHostState.showSnackbar(entryUpdatedMessage, duration = SnackbarDuration.Short)
+                }
+            }
         }
     }
 
@@ -138,28 +150,21 @@ fun ExerciseDetailScreen(
                     log = log,
                     position = GroupPosition.of(index, uiState.logs.size),
                     onEdit = { viewModel.requestEditLog(log) },
-                    onDelete = { viewModel.requestDeleteLog(log) },
+                    onDelete = { viewModel.deleteLog(log) },
                     modifier = Modifier.animateItem(),
                 )
             }
         }
     }
 
-    when (val dialog = uiState.dialog) {
-        null -> Unit
-        is EntryDialog.Edit -> SetEntryDialog(
+    uiState.editing?.let { log ->
+        SetEntryDialog(
             title = stringResource(R.string.dialog_edit_entry_title),
-            subtitle = formatDate(context, dialog.log.loggedAt),
-            initialWeight = dialog.log.weightKg?.let { SetEntryParser.formatWeight(it, context.displayLocale) }.orEmpty(),
-            initialSets = dialog.log.sets?.toString().orEmpty(),
-            initialReps = dialog.log.reps,
+            subtitle = formatDate(context, log.loggedAt),
+            initialWeight = log.weightKg?.let { SetEntryParser.formatWeight(it, context.displayLocale) }.orEmpty(),
+            initialSets = log.sets?.toString().orEmpty(),
+            initialReps = log.reps,
             onConfirm = viewModel::confirmEditLog,
-            onDismiss = viewModel::dismissDialog,
-        )
-        is EntryDialog.Delete -> ConfirmDeleteDialog(
-            title = stringResource(R.string.dialog_delete_entry_title),
-            message = stringResource(R.string.dialog_delete_entry_message, formatDate(context, dialog.log.loggedAt)),
-            onConfirm = viewModel::confirmDeleteLog,
             onDismiss = viewModel::dismissDialog,
         )
     }
@@ -214,7 +219,7 @@ private fun ProgressCard(points: List<ChartPoint>, modifier: Modifier = Modifier
     }
 }
 
-/** One past entry. Tapping the row edits it; the trailing icon deletes it. */
+/** One past entry. Tapping the row edits it; the trailing icon deletes it, with an undo. */
 @Composable
 private fun HistoryRow(
     log: SetLog,

@@ -22,6 +22,7 @@
     <string name="action_add_thirty_seconds">+30 s</string>
     <string name="action_skip">Preskoči</string>
     <string name="action_dismiss">Zatvori</string>
+    <string name="action_undo">Poništi</string>
     <string name="action_log_workout">Zabilježi trening</string>
 
     <!-- Accessibility -->
@@ -68,8 +69,6 @@
     <string name="dialog_delete_exercise_message">Vježba "%1$s" i cijela njezina povijest bit će uklonjene.</string>
     <string name="dialog_delete_day_title">Izbrisati dan?</string>
     <string name="dialog_delete_day_message">Dan "%1$s" bit će uklonjen zajedno sa svim vježbama i povijesti.</string>
-    <string name="dialog_delete_entry_title">Izbrisati unos?</string>
-    <string name="dialog_delete_entry_message">Unos od %1$s bit će uklonjen.</string>
     <string name="dialog_edit_entry_title">Uredi unos</string>
     <string name="dialog_restore_backup_title">Vratiti sigurnosnu kopiju?</string>
     <string name="dialog_restore_backup_message">Svi trenutni dani, vježbe i povijest bit će zamijenjeni sadržajem datoteke.</string>

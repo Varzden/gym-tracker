@@ -11,6 +11,7 @@ import androidx.navigation.toRoute
 import com.varzden.gymtracker.data.repository.WorkoutRepository
 import com.varzden.gymtracker.di.appContainer
 import com.varzden.gymtracker.domain.model.Exercise
+import com.varzden.gymtracker.domain.model.SetEntry
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.ui.navigation.ExerciseDetailRoute
 import com.varzden.gymtracker.util.SetEntryParser
@@ -26,18 +27,13 @@ import kotlinx.coroutines.launch
 
 data class ChartPoint(val timeMillis: Long, val weightKg: Double)
 
-/** Which history entry a dialog is currently open for, if any. */
-sealed interface EntryDialog {
-    data class Edit(val log: SetLog) : EntryDialog
-    data class Delete(val log: SetLog) : EntryDialog
-}
-
 data class ExerciseDetailUiState(
     val isLoading: Boolean = true,
     val exercise: Exercise? = null,
     /** Newest first. */
     val logs: List<SetLog> = emptyList(),
-    val dialog: EntryDialog? = null,
+    /** The entry whose edit dialog is open, if any. */
+    val editing: SetLog? = null,
 ) {
     val entryCount: Int get() = logs.size
     val bestWeightKg: Double? get() = logs.mapNotNull { it.weightKg }.maxOrNull()
@@ -49,7 +45,8 @@ data class ExerciseDetailUiState(
 }
 
 sealed interface ExerciseDetailEvent {
-    data object EntryDeleted : ExerciseDetailEvent
+    /** Carries the entry that was removed, so the confirmation can offer to bring it back. */
+    data class EntryDeleted(val log: SetLog) : ExerciseDetailEvent
     data object EntryUpdated : ExerciseDetailEvent
 }
 
@@ -59,7 +56,7 @@ class ExerciseDetailViewModel(
 ) : ViewModel() {
 
     private val exerciseId: Long = savedStateHandle.toRoute<ExerciseDetailRoute>().exerciseId
-    private val dialog = MutableStateFlow<EntryDialog?>(null)
+    private val editing = MutableStateFlow<SetLog?>(null)
     private val events = Channel<ExerciseDetailEvent>(Channel.BUFFERED)
 
     val uiEvents: Flow<ExerciseDetailEvent> = events.receiveAsFlow()
@@ -67,21 +64,17 @@ class ExerciseDetailViewModel(
     val uiState: StateFlow<ExerciseDetailUiState> = combine(
         repository.observeExercise(exerciseId),
         repository.observeSetLogs(exerciseId),
-        dialog,
-    ) { exercise, logs, dialog ->
-        ExerciseDetailUiState(isLoading = false, exercise = exercise, logs = logs, dialog = dialog)
+        editing,
+    ) { exercise, logs, editing ->
+        ExerciseDetailUiState(isLoading = false, exercise = exercise, logs = logs, editing = editing)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ExerciseDetailUiState())
 
     fun requestEditLog(log: SetLog) {
-        dialog.value = EntryDialog.Edit(log)
-    }
-
-    fun requestDeleteLog(log: SetLog) {
-        dialog.value = EntryDialog.Delete(log)
+        editing.value = log
     }
 
     fun dismissDialog() {
-        dialog.value = null
+        editing.value = null
     }
 
     /**
@@ -89,8 +82,8 @@ class ExerciseDetailViewModel(
      * that passed validation; anything else leaves the entry untouched.
      */
     fun confirmEditLog(weight: String, sets: String, reps: String) {
-        val log = (dialog.value as? EntryDialog.Edit)?.log ?: return
-        dialog.value = null
+        val log = editing.value ?: return
+        editing.value = null
         val validation = SetEntryParser.validate(weight, sets, reps)
         if (!validation.isValid) return
         val entry = validation.entry
@@ -100,12 +93,21 @@ class ExerciseDetailViewModel(
         }
     }
 
-    fun confirmDeleteLog() {
-        val log = (dialog.value as? EntryDialog.Delete)?.log ?: return
-        dialog.value = null
+    /**
+     * Removes one entry at once, without asking first: it is a single row and [restoreLog]
+     * brings it back, which costs less than a confirmation on every delete.
+     */
+    fun deleteLog(log: SetLog) {
         viewModelScope.launch {
             repository.deleteSetLog(log.id)
-            events.send(ExerciseDetailEvent.EntryDeleted)
+            events.send(ExerciseDetailEvent.EntryDeleted(log))
+        }
+    }
+
+    /** Undoes [deleteLog]: the entry returns with the values and the date it had. */
+    fun restoreLog(log: SetLog) {
+        viewModelScope.launch {
+            repository.logSet(log.exerciseId, SetEntry(log.weightKg, log.sets, log.reps), log.loggedAt)
         }
     }
 

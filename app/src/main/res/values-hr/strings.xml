@@ -22,6 +22,7 @@
     <string name="action_add_thirty_seconds">+30 s</string>
     <string name="action_skip">Preskoči</string>
     <string name="action_ok">U redu</string>
+    <string name="action_log_workout">Zabilježi trening</string>
 
     <!-- Accessibility -->
     <string name="cd_more_options">Više opcija</string>

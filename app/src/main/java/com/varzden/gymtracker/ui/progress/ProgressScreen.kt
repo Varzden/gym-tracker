@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -52,6 +53,7 @@ import com.varzden.gymtracker.util.SetEntryParser
 @Composable
 fun ProgressScreen(
     onOpenExercise: (exerciseId: Long) -> Unit,
+    onOpenWorkout: () -> Unit,
     viewModel: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -74,6 +76,9 @@ fun ProgressScreen(
                 title = stringResource(R.string.progress_empty_title),
                 message = stringResource(R.string.progress_empty_message),
                 modifier = Modifier.padding(innerPadding),
+                action = {
+                    Button(onClick = onOpenWorkout) { Text(stringResource(R.string.action_log_workout)) }
+                },
             )
             else -> ProgressList(uiState, onOpenExercise, Modifier.padding(innerPadding))
         }

@@ -100,11 +100,23 @@ class ScreenshotTest {
     }
 
     /** [selectedDayId] restores a tab the way process death would; null lets the app suggest one. */
-    private fun homeViewModel(selectedDayId: Long? = null) = HomeViewModel(
-        repository = repository,
+    private fun homeViewModel(selectedDayId: Long? = null, source: FakeWorkoutRepository = repository) = HomeViewModel(
+        repository = source,
         userPreferences = UserPreferencesRepository(InMemoryDataStore()),
         restTimer = RestTimer(CoroutineScope(SupervisorJob() + Dispatchers.Main)),
         savedStateHandle = SavedStateHandle(selectedDayId?.let { mapOf("selected_day_id" to it) }.orEmpty()),
+        clock = clock,
+    )
+
+    private fun progressViewModel(source: FakeWorkoutRepository = repository) = ProgressViewModel(source, clock)
+
+    private fun exerciseDetailViewModel() =
+        ExerciseDetailViewModel(repository, SavedStateHandle(mapOf("exerciseId" to benchId)))
+
+    private fun settingsViewModel() = SettingsViewModel(
+        userPreferences = UserPreferencesRepository(InMemoryDataStore()),
+        repository = repository,
+        backupFiles = FakeBackupFiles(),
         clock = clock,
     )
 
@@ -135,31 +147,108 @@ class ScreenshotTest {
         }
     }
 
+    /** A fresh install after the starter routine was deleted: nothing but the invitation to create a day. */
+    @Test
+    fun homeWithoutDays() {
+        val viewModel = homeViewModel(source = FakeWorkoutRepository())
+        composeRule.captureVariants("home_no_days", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
+            HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun homeOnADayWithoutExercises() {
+        val empty = FakeWorkoutRepository()
+        runBlocking { listOf("Push", "Pull", "Legs").forEach { empty.addDay(it) } }
+        val viewModel = homeViewModel(source = empty)
+        composeRule.captureVariants("home_empty_day", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
+            HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+        }
+    }
+
+    /** A phone on its side: little height, so anything that does not scroll gets cut off here first. */
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun homeInLandscape() {
+        val viewModel = homeViewModel()
+        composeRule.captureVariants("home_land", listOf(Variant.LIGHT)) {
+            HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun homeWithoutDaysInLandscape() {
+        val viewModel = homeViewModel(source = FakeWorkoutRepository())
+        composeRule.captureVariants("home_no_days_land", listOf(Variant.LIGHT)) {
+            HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+        }
+    }
+
     @Test
     fun progress() {
-        val viewModel = ProgressViewModel(repository, clock)
+        val viewModel = progressViewModel()
         composeRule.captureVariants("progress") {
-            ProgressScreen(onOpenExercise = {}, viewModel = viewModel)
+            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun progressWithNothingLogged() {
+        val viewModel = progressViewModel(FakeWorkoutRepository())
+        composeRule.captureVariants("progress_empty", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
+            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun progressInLandscape() {
+        val viewModel = progressViewModel()
+        composeRule.captureVariants("progress_land", listOf(Variant.LIGHT)) {
+            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = CROATIAN)
+    fun progressInCroatian() {
+        val viewModel = progressViewModel()
+        composeRule.captureVariants("progress_hr", listOf(Variant.LIGHT)) {
+            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, viewModel = viewModel)
         }
     }
 
     @Test
     fun exerciseDetail() {
-        val viewModel = ExerciseDetailViewModel(repository, SavedStateHandle(mapOf("exerciseId" to benchId)))
+        val viewModel = exerciseDetailViewModel()
         composeRule.captureVariants("exercise") {
             ExerciseDetailScreen(onBack = {}, viewModel = viewModel)
         }
     }
 
     @Test
+    @Config(qualifiers = CROATIAN)
+    fun exerciseDetailInCroatian() {
+        val viewModel = exerciseDetailViewModel()
+        composeRule.captureVariants("exercise_hr", listOf(Variant.LIGHT)) {
+            ExerciseDetailScreen(onBack = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
     fun settings() {
-        val viewModel = SettingsViewModel(
-            userPreferences = UserPreferencesRepository(InMemoryDataStore()),
-            repository = repository,
-            backupFiles = FakeBackupFiles(),
-            clock = clock,
-        )
+        val viewModel = settingsViewModel()
         composeRule.captureVariants("settings", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
+            SettingsScreen(themeMode = ThemeMode.SYSTEM, onThemeModeChange = {}, onBack = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = CROATIAN)
+    fun settingsInCroatian() {
+        val viewModel = settingsViewModel()
+        composeRule.captureVariants("settings_hr", listOf(Variant.LIGHT)) {
             SettingsScreen(themeMode = ThemeMode.SYSTEM, onThemeModeChange = {}, onBack = {}, viewModel = viewModel)
         }
     }
@@ -174,8 +263,11 @@ class ScreenshotTest {
         }
     }
 
+
     private companion object {
         const val DAY = 24 * 60 * 60 * 1000L
+        const val LANDSCAPE = "w891dp-h411dp-land-xxhdpi"
+        const val CROATIAN = "hr-w411dp-h891dp-xxhdpi"
         val NOW: Instant = Instant.parse("2026-12-03T10:00:00Z")
     }
 }

@@ -17,6 +17,7 @@ import com.varzden.gymtracker.testing.PHONE
 import com.varzden.gymtracker.ui.theme.GymTrackerTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -40,6 +41,7 @@ class ProgressScreenTest {
     private val clock: Clock = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC)
     private var benchId = 0L
     private var opened: Long? = null
+    private var workoutOpened = false
 
     @Before
     fun setUp(): Unit = runBlocking {
@@ -54,7 +56,7 @@ class ProgressScreenTest {
         val viewModel = ProgressViewModel(repository, clock)
         composeRule.setContent {
             GymTrackerTheme {
-                ProgressScreen(onOpenExercise = { opened = it }, viewModel = viewModel)
+                ProgressScreen(onOpenExercise = { opened = it }, onOpenWorkout = { workoutOpened = true }, viewModel = viewModel)
             }
         }
     }
@@ -67,6 +69,11 @@ class ProgressScreenTest {
 
         composeRule.onNodeWithText(string(R.string.progress_empty_title)).assertIsDisplayed()
         composeRule.onNodeWithText("Bench Press").assertDoesNotExist()
+
+        // The empty state leads somewhere: straight to the tab where logging happens.
+        composeRule.onNodeWithText(string(R.string.action_log_workout)).performClick()
+
+        assertTrue(workoutOpened)
     }
 
     @Test

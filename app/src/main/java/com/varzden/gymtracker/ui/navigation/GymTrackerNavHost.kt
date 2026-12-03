@@ -67,6 +67,15 @@ private fun NavDestination?.isTopLevel(destination: TopLevelDestination): Boolea
     TopLevelDestination.PROGRESS -> this?.hasRoute<ProgressRoute>() == true
 }
 
+/** Switches tab the way the navigation bar does: one copy of each tab, its state kept. */
+private fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
+    navigate(destination.route) {
+        popUpTo(HomeRoute) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
 /**
  * App shell: the bottom navigation bar with the rest countdown stacked above it, and the NavHost.
  * The shell owns the window insets; screens inside it must not apply them again.
@@ -103,13 +112,7 @@ fun GymTrackerApp(
                             val selected = currentDestination.isTopLevel(destination)
                             NavigationBarItem(
                                 selected = selected,
-                                onClick = {
-                                    navController.navigate(destination.route) {
-                                        popUpTo(HomeRoute) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
+                                onClick = { navController.navigateToTopLevel(destination) },
                                 icon = {
                                     Icon(
                                         painter = painterResource(if (selected) destination.selectedIconRes else destination.iconRes),
@@ -144,6 +147,7 @@ fun GymTrackerApp(
             composable<ProgressRoute> {
                 ProgressScreen(
                     onOpenExercise = { exerciseId -> navController.navigate(ExerciseDetailRoute(exerciseId)) },
+                    onOpenWorkout = { navController.navigateToTopLevel(TopLevelDestination.WORKOUT) },
                 )
             }
             composable<ExerciseDetailRoute> {

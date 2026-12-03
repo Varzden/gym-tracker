@@ -89,8 +89,8 @@ class ProgressScreenTest {
         composeRule.onNode(hasText("Pull") and isHeading()).assertIsDisplayed()
         composeRule.onNodeWithText("Bench Press").assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.format_weight_kg, "85")).assertIsDisplayed()
-        composeRule.onAllNodesWithText(string(R.string.no_sessions_yet)).assertCountEquals(2) // Dips, Barbell Row
-        composeRule.onNodeWithText(string(R.string.progress_stat_sessions)).assertIsDisplayed()
+        composeRule.onAllNodesWithText(string(R.string.nothing_logged_yet)).assertCountEquals(2) // Dips, Barbell Row
+        composeRule.onNodeWithText(string(R.string.progress_stat_workouts)).assertIsDisplayed()
 
         composeRule.onNodeWithText("Bench Press").performClick()
 

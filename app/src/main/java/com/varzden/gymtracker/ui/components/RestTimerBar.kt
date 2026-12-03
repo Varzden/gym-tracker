@@ -141,7 +141,7 @@ private fun FinishedBar(insets: WindowInsets, onDismiss: () -> Unit) {
                 )
             }
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_ok), color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(stringResource(R.string.action_dismiss), color = MaterialTheme.colorScheme.onPrimaryContainer)
             }
         }
     }

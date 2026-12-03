@@ -34,13 +34,13 @@ class DaySuggestionTest {
     }
 
     @Test
-    fun `a day with a session today is a workout in progress and wins`() {
+    fun `a day with an entry today is a workout in progress and wins`() {
         val inProgress = pull.copy(lastTrainedAt = TODAY + 3 * HOUR)
         assertEquals(inProgress, suggestDay(listOf(push, inProgress, legs), TODAY))
     }
 
     @Test
-    fun `a session logged just before midnight does not count as today`() {
+    fun `an entry logged just before midnight does not count as today`() {
         val yesterdayLate = pull.copy(lastTrainedAt = TODAY - 1)
         assertEquals(legs, suggestDay(listOf(push, yesterdayLate, legs), TODAY))
     }

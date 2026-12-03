@@ -39,7 +39,7 @@ class ProgressViewModelTest {
     }
 
     @Test
-    fun `is empty until a session exists`() = runTest(mainDispatcherRule.dispatcher) {
+    fun `is empty until an entry exists`() = runTest(mainDispatcherRule.dispatcher) {
         val viewModel = ProgressViewModel(repository, clock)
         backgroundScope.launch { viewModel.uiState.collect() }
 
@@ -49,7 +49,7 @@ class ProgressViewModelTest {
     }
 
     @Test
-    fun `counts distinct training days in the last seven days and groups rows by day`() = runTest(mainDispatcherRule.dispatcher) {
+    fun `counts training days rather than entries and groups rows by day`() = runTest(mainDispatcherRule.dispatcher) {
         repository.logSet(benchId, SetEntry(80.0, 4, "8"), NOW - 8 * DAY)        // too old for the week count
         repository.logSet(benchId, SetEntry(82.5, 4, "8"), NOW - 6 * DAY)
         repository.logSet(rowId, SetEntry(60.0, 4, "8"), NOW - 6 * DAY + HOUR)   // same day as above
@@ -60,8 +60,8 @@ class ProgressViewModelTest {
 
         val state = viewModel.uiState.value
         assertFalse(state.isEmpty)
-        assertEquals(2, state.workoutsThisWeek)
-        assertEquals(4, state.totalSessions)
+        assertEquals(3, state.totalWorkouts)          // four entries on three days
+        assertEquals(2, state.workoutsLastSevenDays)
         assertEquals(2, state.trackedExercises)
         assertEquals(listOf("Push", "Pull"), state.groupedByDay.map { it.first })
         assertEquals(listOf("Bench Press", "Dips"), state.groupedByDay[0].second.map { it.exercise.name })

@@ -18,14 +18,16 @@ import java.time.LocalDate
 
 data class ProgressUiState(
     val isLoading: Boolean = true,
-    /** Distinct calendar days with at least one session in the last seven days. */
-    val workoutsThisWeek: Int = 0,
-    val totalSessions: Int = 0,
+    /** A workout is a calendar day with at least one entry; this counts all of them. */
+    val totalWorkouts: Int = 0,
+    /** Workouts in the last seven days, today included. */
+    val workoutsLastSevenDays: Int = 0,
+    /** Exercises with at least one entry. */
     val trackedExercises: Int = 0,
     /** In day order, then exercise order. */
     val items: List<ExerciseProgress> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = !isLoading && totalSessions == 0
+    val isEmpty: Boolean get() = !isLoading && totalWorkouts == 0
     val groupedByDay: List<Pair<String, List<ExerciseProgress>>>
         get() = items.groupBy { it.dayName }.map { (day, rows) -> day to rows }
 }
@@ -38,15 +40,13 @@ class ProgressViewModel(
     val uiState: StateFlow<ProgressUiState> = repository.observeProgress()
         .map { overview ->
             val weekStart = LocalDate.now(clock).minusDays(WEEK_DAYS - 1).atStartOfDay(clock.zone).toInstant().toEpochMilli()
-            val daysThisWeek = overview.sessionTimes
-                .filter { it >= weekStart }
-                .map { Instant.ofEpochMilli(it).atZone(clock.zone).toLocalDate() }
-                .toSet()
+            fun trainingDays(times: List<Long>) =
+                times.map { Instant.ofEpochMilli(it).atZone(clock.zone).toLocalDate() }.toSet()
             ProgressUiState(
                 isLoading = false,
-                workoutsThisWeek = daysThisWeek.size,
-                totalSessions = overview.sessionTimes.size,
-                trackedExercises = overview.items.count { it.sessionCount > 0 },
+                totalWorkouts = trainingDays(overview.entryTimes).size,
+                workoutsLastSevenDays = trainingDays(overview.entryTimes.filter { it >= weekStart }).size,
+                trackedExercises = overview.items.count { it.entryCount > 0 },
                 items = overview.items,
             )
         }

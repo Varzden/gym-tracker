@@ -56,7 +56,7 @@ sealed interface HomeDialog {
 
 /** One-off events the UI should react to exactly once, such as showing a snackbar. */
 sealed interface HomeEvent {
-    data object SessionSaved : HomeEvent
+    data object EntrySaved : HomeEvent
 }
 
 class HomeViewModel(
@@ -143,7 +143,7 @@ class HomeViewModel(
      * Saves what the user typed into a card and, if a rest time is configured, starts the
      * countdown. The card only sends values that passed validation; anything else is ignored.
      */
-    fun logSession(exerciseId: Long, weight: String, sets: String, reps: String) {
+    fun logEntry(exerciseId: Long, weight: String, sets: String, reps: String) {
         val validation = SetEntryParser.validate(weight, sets, reps)
         if (!validation.isValid) return
         val entry = validation.entry
@@ -153,7 +153,7 @@ class HomeViewModel(
             if (restSeconds > 0) {
                 restTimer.start(restSeconds * 1000L)
             } else {
-                events.send(HomeEvent.SessionSaved)
+                events.send(HomeEvent.EntrySaved)
             }
         }
     }

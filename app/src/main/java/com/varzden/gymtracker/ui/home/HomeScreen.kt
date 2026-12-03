@@ -65,14 +65,14 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val sessionSavedMessage = stringResource(R.string.snackbar_session_saved)
+    val entrySavedMessage = stringResource(R.string.snackbar_entry_saved)
 
     LaunchedEffect(viewModel) {
         viewModel.uiEvents.collect { event ->
             when (event) {
-                HomeEvent.SessionSaved -> {
+                HomeEvent.EntrySaved -> {
                     snackbarHostState.currentSnackbarData?.dismiss()
-                    snackbarHostState.showSnackbar(sessionSavedMessage, duration = SnackbarDuration.Short)
+                    snackbarHostState.showSnackbar(entrySavedMessage, duration = SnackbarDuration.Short)
                 }
             }
         }
@@ -86,7 +86,7 @@ fun HomeScreen(
         onOpenSettings = onOpenSettings,
         onOpenExercise = onOpenExercise,
         onMoveExercise = viewModel::moveExercise,
-        onLogSession = viewModel::logSession,
+        onLogEntry = viewModel::logEntry,
     )
 
     HomeDialogs(dialog = uiState.dialog, viewModel = viewModel)
@@ -102,7 +102,7 @@ private fun HomeContent(
     onOpenSettings: () -> Unit,
     onOpenExercise: (Long) -> Unit,
     onMoveExercise: (Long, MoveDirection) -> Unit,
-    onLogSession: (exerciseId: Long, weight: String, sets: String, reps: String) -> Unit,
+    onLogEntry: (exerciseId: Long, weight: String, sets: String, reps: String) -> Unit,
 ) {
     val selectedDay = uiState.selectedDay
 
@@ -156,7 +156,7 @@ private fun HomeContent(
                             onOpenExercise = onOpenExercise,
                             onShowDialog = onShowDialog,
                             onMoveExercise = onMoveExercise,
-                            onLogSession = onLogSession,
+                            onLogEntry = onLogEntry,
                         )
                     }
                 }
@@ -201,7 +201,7 @@ private fun ExerciseList(
     onOpenExercise: (Long) -> Unit,
     onShowDialog: (HomeDialog) -> Unit,
     onMoveExercise: (Long, MoveDirection) -> Unit,
-    onLogSession: (exerciseId: Long, weight: String, sets: String, reps: String) -> Unit,
+    onLogEntry: (exerciseId: Long, weight: String, sets: String, reps: String) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -219,7 +219,7 @@ private fun ExerciseList(
                 onDelete = { onShowDialog(HomeDialog.DeleteExercise(exercise)) },
                 onMoveUp = { onMoveExercise(exercise.id, MoveDirection.UP) },
                 onMoveDown = { onMoveExercise(exercise.id, MoveDirection.DOWN) },
-                onLog = { weight, sets, reps -> onLogSession(exercise.id, weight, sets, reps) },
+                onLog = { weight, sets, reps -> onLogEntry(exercise.id, weight, sets, reps) },
                 modifier = Modifier.animateItem(),
             )
         }

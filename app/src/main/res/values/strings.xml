@@ -22,13 +22,13 @@
     <string name="action_restore">Restore</string>
     <string name="action_add_thirty_seconds">+30 s</string>
     <string name="action_skip">Skip</string>
-    <string name="action_ok">OK</string>
+    <string name="action_dismiss">Dismiss</string>
     <string name="action_log_workout">Log a workout</string>
 
     <!-- Accessibility -->
     <string name="cd_more_options">More options</string>
     <string name="cd_exercise_options">Exercise options</string>
-    <string name="cd_save_session">Save session</string>
+    <string name="cd_save_entry">Save entry</string>
     <string name="cd_back">Back</string>
     <string name="cd_delete_entry">Delete entry</string>
     <string name="cd_open_history">open history</string>
@@ -36,9 +36,9 @@
 
     <!-- Home -->
     <string name="target_format">Target %1$s</string>
-    <string name="last_session_format">Last: %1$s · %2$s</string>
+    <string name="last_entry_format">Last: %1$s · %2$s</string>
     <string name="done_today_format">Done today · %1$s</string>
-    <string name="no_sessions_yet">No sessions logged yet</string>
+    <string name="nothing_logged_yet">Nothing logged yet</string>
     <string name="label_weight_kg">kg</string>
     <string name="label_sets">Sets</string>
     <string name="label_reps">Reps</string>
@@ -46,7 +46,7 @@
     <string name="empty_days_message">Create a day such as Push, Pull or Legs and add the exercises you do on it.</string>
     <string name="empty_exercises_title">No exercises yet</string>
     <string name="empty_exercises_message">Add the exercises you do on this day. Each card lets you log weight, sets and reps.</string>
-    <string name="snackbar_session_saved">Session saved</string>
+    <string name="snackbar_entry_saved">Entry saved</string>
     <string name="snackbar_entry_deleted">Entry deleted</string>
     <string name="snackbar_entry_updated">Entry updated</string>
     <string name="snackbar_backup_exported">Backup saved</string>
@@ -69,7 +69,7 @@
     <string name="dialog_delete_day_title">Delete day?</string>
     <string name="dialog_delete_day_message">"%1$s" will be removed together with all of its exercises and history.</string>
     <string name="dialog_delete_entry_title">Delete entry?</string>
-    <string name="dialog_delete_entry_message">The session from %1$s will be removed.</string>
+    <string name="dialog_delete_entry_message">The entry from %1$s will be removed.</string>
     <string name="dialog_edit_entry_title">Edit entry</string>
     <string name="dialog_restore_backup_title">Restore backup?</string>
     <string name="dialog_restore_backup_message">All current days, exercises and history will be replaced with the contents of the file.</string>
@@ -80,7 +80,7 @@
     <string name="error_sets_invalid">Enter at least 1 set</string>
     <string name="error_name_required">Enter a name</string>
 
-    <!-- Session formatting -->
+    <!-- Entry formatting -->
     <string name="format_weight_kg">%1$s kg</string>
     <string name="format_sets_x_reps">%1$d × %2$s</string>
     <plurals name="format_sets">
@@ -123,25 +123,26 @@
 
     <!-- Progress -->
     <string name="progress_title">Progress</string>
-    <string name="progress_stat_week">This week</string>
-    <string name="progress_stat_sessions">Sessions</string>
+    <!-- A workout is a day with at least one entry. -->
+    <string name="progress_stat_workouts">Workouts</string>
+    <string name="progress_stat_recent">Last 7 days</string>
     <string name="progress_stat_exercises">Exercises</string>
-    <plurals name="progress_sessions">
-        <item quantity="one">%1$d session</item>
-        <item quantity="other">%1$d sessions</item>
+    <plurals name="progress_workouts">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
     </plurals>
-    <string name="progress_sessions_last_format">%1$s · %2$s</string>
+    <string name="progress_workouts_last_format">%1$s · %2$s</string>
     <string name="progress_empty_title">Nothing to chart yet</string>
-    <string name="progress_empty_message">Log a few sessions on the Workout tab and every exercise shows up here with its trend.</string>
+    <string name="progress_empty_message">Once you log a workout, every exercise shows up here with its trend.</string>
 
     <!-- Exercise detail -->
-    <string name="detail_stat_sessions">Sessions</string>
+    <string name="detail_stat_workouts">Workouts</string>
     <string name="detail_stat_best">Best</string>
     <string name="detail_stat_last">Last</string>
     <string name="detail_chart_title">Weight over time</string>
-    <string name="detail_chart_hint">Log at least two sessions with a weight and your progress will show up here.</string>
+    <string name="detail_chart_hint">Log a weight on at least two days and your progress will show up here.</string>
     <string name="detail_history_title">History</string>
-    <string name="detail_history_empty">Nothing logged yet. Save a session from the home screen and it will appear here.</string>
+    <string name="detail_history_empty">Nothing logged yet. Save an entry on the Workout tab and it will appear here.</string>
     <string name="detail_no_value">–</string>
 
     <!-- Starter routine for a fresh install. Each item is "Exercise name|target". -->

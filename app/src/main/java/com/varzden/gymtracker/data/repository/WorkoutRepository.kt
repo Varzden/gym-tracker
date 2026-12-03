@@ -10,7 +10,7 @@ import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.domain.model.WorkoutDay
 import kotlinx.coroutines.flow.Flow
 
-/** Single source of truth for workout days, exercises and logged sessions. */
+/** Single source of truth for workout days, exercises and logged entries. */
 interface WorkoutRepository {
     fun observeDays(): Flow<List<WorkoutDay>>
     fun observeExerciseSummaries(dayId: Long): Flow<List<ExerciseSummary>>
@@ -31,7 +31,7 @@ interface WorkoutRepository {
     suspend fun deleteExercise(exerciseId: Long)
 
     /**
-     * Records a session. If the exercise already has an entry on the same calendar day that
+     * Records an entry. If the exercise already has an entry on the same calendar day that
      * entry is updated instead, so correcting a value never produces duplicate history rows.
      */
     suspend fun logSet(exerciseId: Long, entry: SetEntry, loggedAt: Long = System.currentTimeMillis()): Long

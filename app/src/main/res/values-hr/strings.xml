@@ -21,13 +21,13 @@
     <string name="action_restore">Vrati</string>
     <string name="action_add_thirty_seconds">+30 s</string>
     <string name="action_skip">Preskoči</string>
-    <string name="action_ok">U redu</string>
+    <string name="action_dismiss">Zatvori</string>
     <string name="action_log_workout">Zabilježi trening</string>
 
     <!-- Accessibility -->
     <string name="cd_more_options">Više opcija</string>
     <string name="cd_exercise_options">Opcije vježbe</string>
-    <string name="cd_save_session">Spremi trening</string>
+    <string name="cd_save_entry">Spremi unos</string>
     <string name="cd_back">Natrag</string>
     <string name="cd_delete_entry">Izbriši unos</string>
     <string name="cd_open_history">otvori povijest</string>
@@ -35,9 +35,9 @@
 
     <!-- Home -->
     <string name="target_format">Cilj %1$s</string>
-    <string name="last_session_format">Zadnje: %1$s · %2$s</string>
+    <string name="last_entry_format">Zadnje: %1$s · %2$s</string>
     <string name="done_today_format">Odrađeno danas · %1$s</string>
-    <string name="no_sessions_yet">Još nema zabilježenih treninga</string>
+    <string name="nothing_logged_yet">Još ništa nije zabilježeno</string>
     <string name="label_weight_kg">kg</string>
     <string name="label_sets">Serije</string>
     <!-- Abbreviated: the full word does not fit the narrow input field. -->
@@ -46,7 +46,7 @@
     <string name="empty_days_message">Stvori dan poput Push, Pull ili Noge i dodaj vježbe koje taj dan radiš.</string>
     <string name="empty_exercises_title">Još nema vježbi</string>
     <string name="empty_exercises_message">Dodaj vježbe koje radiš ovaj dan. Na svakoj kartici možeš zabilježiti težinu, serije i ponavljanja.</string>
-    <string name="snackbar_session_saved">Trening spremljen</string>
+    <string name="snackbar_entry_saved">Unos spremljen</string>
     <string name="snackbar_entry_deleted">Unos izbrisan</string>
     <string name="snackbar_entry_updated">Unos ažuriran</string>
     <string name="snackbar_backup_exported">Sigurnosna kopija spremljena</string>
@@ -69,7 +69,7 @@
     <string name="dialog_delete_day_title">Izbrisati dan?</string>
     <string name="dialog_delete_day_message">Dan "%1$s" bit će uklonjen zajedno sa svim vježbama i povijesti.</string>
     <string name="dialog_delete_entry_title">Izbrisati unos?</string>
-    <string name="dialog_delete_entry_message">Trening od %1$s bit će uklonjen.</string>
+    <string name="dialog_delete_entry_message">Unos od %1$s bit će uklonjen.</string>
     <string name="dialog_edit_entry_title">Uredi unos</string>
     <string name="dialog_restore_backup_title">Vratiti sigurnosnu kopiju?</string>
     <string name="dialog_restore_backup_message">Svi trenutni dani, vježbe i povijest bit će zamijenjeni sadržajem datoteke.</string>
@@ -80,7 +80,7 @@
     <string name="error_sets_invalid">Upiši barem 1 seriju</string>
     <string name="error_name_required">Upiši naziv</string>
 
-    <!-- Session formatting -->
+    <!-- Entry formatting -->
     <string name="format_weight_kg">%1$s kg</string>
     <string name="format_sets_x_reps">%1$d × %2$s</string>
     <plurals name="format_sets">
@@ -124,26 +124,27 @@
 
     <!-- Progress -->
     <string name="progress_title">Napredak</string>
-    <string name="progress_stat_week">Ovaj tjedan</string>
-    <string name="progress_stat_sessions">Treninzi</string>
+    <!-- A workout is a day with at least one entry. -->
+    <string name="progress_stat_workouts">Treninzi</string>
+    <string name="progress_stat_recent">Zadnjih 7 dana</string>
     <string name="progress_stat_exercises">Vježbe</string>
-    <plurals name="progress_sessions">
+    <plurals name="progress_workouts">
         <item quantity="one">%1$d trening</item>
         <item quantity="few">%1$d treninga</item>
         <item quantity="other">%1$d treninga</item>
     </plurals>
-    <string name="progress_sessions_last_format">%1$s · %2$s</string>
+    <string name="progress_workouts_last_format">%1$s · %2$s</string>
     <string name="progress_empty_title">Još nema što prikazati</string>
-    <string name="progress_empty_message">Zabilježi nekoliko treninga na kartici Trening i ovdje će se pojaviti svaka vježba sa svojim trendom.</string>
+    <string name="progress_empty_message">Kad zabilježiš trening, ovdje će se pojaviti svaka vježba sa svojim trendom.</string>
 
     <!-- Exercise detail -->
-    <string name="detail_stat_sessions">Treninzi</string>
+    <string name="detail_stat_workouts">Treninzi</string>
     <string name="detail_stat_best">Najbolje</string>
     <string name="detail_stat_last">Zadnje</string>
     <string name="detail_chart_title">Težina kroz vrijeme</string>
-    <string name="detail_chart_hint">Zabilježi barem dva treninga s težinom i ovdje će se prikazati tvoj napredak.</string>
+    <string name="detail_chart_hint">Zabilježi težinu barem dva dana i ovdje će se prikazati tvoj napredak.</string>
     <string name="detail_history_title">Povijest</string>
-    <string name="detail_history_empty">Još ništa nije zabilježeno. Spremi trening na početnom zaslonu i pojavit će se ovdje.</string>
+    <string name="detail_history_empty">Još ništa nije zabilježeno. Spremi unos na kartici Trening i pojavit će se ovdje.</string>
     <string name="detail_no_value">–</string>
 
     <!-- Starter routine for a fresh install. Each item is "Exercise name|target". -->

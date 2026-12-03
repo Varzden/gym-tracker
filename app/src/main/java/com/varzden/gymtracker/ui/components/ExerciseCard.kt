@@ -51,9 +51,9 @@ import com.varzden.gymtracker.ui.theme.Spacing
 import com.varzden.gymtracker.util.SetEntryParser
 
 /**
- * One exercise on the home screen: name, target, the most recent session and three fields
- * to log today's numbers. The fields are pre-filled with the last session so a repeat
- * workout is a single tap. Once today's session is saved the card switches to a "done" look.
+ * One exercise on the home screen: name, target, the most recent entry and three fields
+ * to log today's numbers. The fields are pre-filled with the last entry so a repeat
+ * workout is a single tap. Once today's entry is saved the card switches to a "done" look.
  */
 @Composable
 fun ExerciseCard(
@@ -126,13 +126,13 @@ fun ExerciseCard(
                             color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                    SessionStatus(
+                    EntryStatus(
                         isDoneToday = isDoneToday,
                         text = when {
-                            latest == null -> stringResource(R.string.no_sessions_yet)
+                            latest == null -> stringResource(R.string.nothing_logged_yet)
                             isDoneToday -> stringResource(R.string.done_today_format, latest.summary(context))
                             else -> stringResource(
-                                R.string.last_session_format,
+                                R.string.last_entry_format,
                                 latest.summary(context),
                                 relativeDay(context, latest.loggedAt),
                             )
@@ -228,7 +228,7 @@ fun ExerciseCard(
 }
 
 @Composable
-private fun SessionStatus(isDoneToday: Boolean, text: String) {
+private fun EntryStatus(isDoneToday: Boolean, text: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(top = Spacing.xs),
@@ -252,13 +252,13 @@ private fun SessionStatus(isDoneToday: Boolean, text: String) {
 }
 
 /**
- * Filled while a session is still to be logged today; tonal once it has been, since a tap then only edits it.
+ * Filled while an entry is still to be logged today; tonal once it has been, since a tap then only edits it.
  * Never disabled: a tap on an empty card explains what is missing instead of doing nothing.
  */
 @Composable
 private fun SaveButton(isDoneToday: Boolean, onClick: () -> Unit) {
     val icon: @Composable () -> Unit = {
-        Icon(AppIcons.Check, contentDescription = stringResource(R.string.cd_save_session))
+        Icon(AppIcons.Check, contentDescription = stringResource(R.string.cd_save_entry))
     }
     if (isDoneToday) {
         FilledTonalIconButton(onClick = onClick, content = icon)

@@ -81,7 +81,7 @@ class HomeScreenTest {
         composeRule.onAllNodes(hasText(string(R.string.label_weight_kg)) and hasSetTextAction())[0].performTextInput("80")
         composeRule.onAllNodes(hasText(string(R.string.label_sets)) and hasSetTextAction())[0].performTextInput("4")
         composeRule.onAllNodes(hasText(string(R.string.label_reps)) and hasSetTextAction())[0].performTextInput("8")
-        composeRule.onAllNodesWithContentDescription(string(R.string.cd_save_session))[0].performClick()
+        composeRule.onAllNodesWithContentDescription(string(R.string.cd_save_entry))[0].performClick()
 
         composeRule.onNodeWithText(string(R.string.done_today_format, "80 kg · 4 × 8")).assertIsDisplayed()
         val log = repository.currentLogs.single()
@@ -96,7 +96,7 @@ class HomeScreenTest {
         showHome()
 
         composeRule.onNodeWithText(string(R.string.error_entry_empty)).assertDoesNotExist()
-        composeRule.onAllNodesWithContentDescription(string(R.string.cd_save_session))[0].performClick()
+        composeRule.onAllNodesWithContentDescription(string(R.string.cd_save_entry))[0].performClick()
 
         composeRule.onNodeWithText(string(R.string.error_entry_empty)).assertIsDisplayed()
         assertTrue(repository.currentLogs.isEmpty())
@@ -118,7 +118,7 @@ class HomeScreenTest {
         weightField.performTextClearance()
         weightField.performTextInput("0")
         composeRule.onAllNodes(hasText(string(R.string.label_reps)) and hasSetTextAction())[0].performTextInput("8")
-        composeRule.onAllNodesWithContentDescription(string(R.string.cd_save_session))[0].performClick()
+        composeRule.onAllNodesWithContentDescription(string(R.string.cd_save_entry))[0].performClick()
 
         composeRule.onNodeWithText(string(R.string.error_weight_invalid)).assertIsDisplayed()
         assertTrue(repository.currentLogs.isEmpty())

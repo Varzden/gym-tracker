@@ -98,8 +98,8 @@ private fun ProgressList(
         item(key = "stats") {
             StatRow(
                 stats = listOf(
-                    Stat(stringResource(R.string.progress_stat_week), uiState.workoutsThisWeek.toString()),
-                    Stat(stringResource(R.string.progress_stat_sessions), uiState.totalSessions.toString()),
+                    Stat(stringResource(R.string.progress_stat_workouts), uiState.totalWorkouts.toString()),
+                    Stat(stringResource(R.string.progress_stat_recent), uiState.workoutsLastSevenDays.toString()),
                     Stat(stringResource(R.string.progress_stat_exercises), uiState.trackedExercises.toString()),
                 ),
             )
@@ -138,12 +138,12 @@ private fun ProgressRow(
         }
         val subtitle: @Composable () -> Unit = {
             Text(
-                text = if (row.sessionCount == 0 || row.lastLoggedAt == null) {
-                    stringResource(R.string.no_sessions_yet)
+                text = if (row.entryCount == 0 || row.lastLoggedAt == null) {
+                    stringResource(R.string.nothing_logged_yet)
                 } else {
                     stringResource(
-                        R.string.progress_sessions_last_format,
-                        pluralStringResource(R.plurals.progress_sessions, row.sessionCount, row.sessionCount),
+                        R.string.progress_workouts_last_format,
+                        pluralStringResource(R.plurals.progress_workouts, row.entryCount, row.entryCount),
                         relativeDay(context, row.lastLoggedAt),
                     )
                 },

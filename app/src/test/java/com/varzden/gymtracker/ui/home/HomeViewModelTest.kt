@@ -89,7 +89,7 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `opens on the day with a session logged today, even if another day is older`() = runTest(mainDispatcherRule.dispatcher) {
+    fun `opens on the day with an entry logged today, even if another day is older`() = runTest(mainDispatcherRule.dispatcher) {
         repository.logSet(benchId, SetEntry(80.0, 4, "8"), NOW - HOUR)
         repository.logSet(rowId, SetEntry(60.0, 4, "8"), NOW - 5 * DAY)
 
@@ -154,14 +154,14 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `logging a session stores parsed values and emits a SessionSaved event`() = runTest(mainDispatcherRule.dispatcher) {
+    fun `logging an entry stores parsed values and emits an EntrySaved event`() = runTest(mainDispatcherRule.dispatcher) {
         val viewModel = viewModel()
         backgroundScope.launch { viewModel.uiState.collect() }
 
         viewModel.uiEvents.test {
-            viewModel.logSession(benchId, "82,5", "4", " 6-8 ")
+            viewModel.logEntry(benchId, "82,5", "4", " 6-8 ")
 
-            assertEquals(HomeEvent.SessionSaved, awaitItem())
+            assertEquals(HomeEvent.EntrySaved, awaitItem())
             val latest = viewModel.uiState.value.exercises.first { it.exercise.id == benchId }.latestLog
             assertEquals(82.5, latest?.weightKg)
             assertEquals(4, latest?.sets)
@@ -171,13 +171,13 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `logging a session starts the rest timer when one is configured`() = runTest(mainDispatcherRule.dispatcher) {
+    fun `logging an entry starts the rest timer when one is configured`() = runTest(mainDispatcherRule.dispatcher) {
         userPreferences.setRestTimerSeconds(90)
         val viewModel = viewModel()
         backgroundScope.launch { viewModel.uiState.collect() }
 
         viewModel.uiEvents.test {
-            viewModel.logSession(benchId, "80", "4", "8")
+            viewModel.logEntry(benchId, "80", "4", "8")
 
             val timer = restTimer.state.value as RestTimerState.Running
             assertEquals(90_000L, timer.totalMillis)
@@ -194,7 +194,7 @@ class HomeViewModelTest {
         val viewModel = viewModel()
         backgroundScope.launch { viewModel.uiState.collect() }
 
-        viewModel.logSession(benchId, "", " ", "")
+        viewModel.logEntry(benchId, "", " ", "")
 
         assertTrue(repository.currentLogs.isEmpty())
         viewModel.uiEvents.test { expectNoEvents() }

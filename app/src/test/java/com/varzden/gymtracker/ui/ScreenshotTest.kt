@@ -95,9 +95,9 @@ class ScreenshotTest {
         TimeZone.setDefault(previousZone)
     }
 
-    /** One session per (days ago, weight) pair, logged at the same hour as [NOW]. */
-    private suspend fun log(exerciseId: Long, vararg sessions: Pair<Int, Double>) {
-        sessions.forEach { (daysAgo, weight) ->
+    /** One entry per (days ago, weight) pair, logged at the same hour as [NOW]. */
+    private suspend fun log(exerciseId: Long, vararg entries: Pair<Int, Double>) {
+        entries.forEach { (daysAgo, weight) ->
             repository.logSet(exerciseId, SetEntry(weight, 3, "6"), NOW.toEpochMilli() - daysAgo * DAY)
         }
     }
@@ -178,7 +178,7 @@ class ScreenshotTest {
         composeRule.captureVariants(
             name = "home_entry_error",
             prepare = {
-                onNodeWithContentDescription(activity.getString(R.string.cd_save_session)).performClick()
+                onNodeWithContentDescription(activity.getString(R.string.cd_save_entry)).performClick()
             },
         ) {
             HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)

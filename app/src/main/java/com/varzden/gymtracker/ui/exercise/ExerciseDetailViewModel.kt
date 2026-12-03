@@ -39,11 +39,11 @@ data class ExerciseDetailUiState(
     val logs: List<SetLog> = emptyList(),
     val dialog: EntryDialog? = null,
 ) {
-    val sessionCount: Int get() = logs.size
+    val entryCount: Int get() = logs.size
     val bestWeightKg: Double? get() = logs.mapNotNull { it.weightKg }.maxOrNull()
     val lastWeightKg: Double? get() = logs.firstOrNull { it.weightKg != null }?.weightKg
 
-    /** Oldest first, only sessions that recorded a weight. */
+    /** Oldest first, only entries that recorded a weight. */
     val chartPoints: List<ChartPoint>
         get() = logs.asReversed().mapNotNull { log -> log.weightKg?.let { ChartPoint(log.loggedAt, it) } }
 }

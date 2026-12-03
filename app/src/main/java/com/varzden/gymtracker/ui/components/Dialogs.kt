@@ -159,7 +159,7 @@ fun ExerciseDialog(
     )
 }
 
-/** Weight / sets / reps fields for editing one logged session. */
+/** Weight / sets / reps fields for editing one logged entry. */
 @Composable
 fun SetEntryDialog(
     title: String,

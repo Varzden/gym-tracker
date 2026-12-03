@@ -2,7 +2,7 @@ package com.varzden.gymtracker.domain.model
 
 /**
  * A training day such as "Push" or "Legs". Days are shown as tabs on the home screen.
- * [lastTrainedAt] is the newest session logged on any of the day's exercises, or null if none.
+ * [lastTrainedAt] is the newest entry logged on any of the day's exercises, or null if none.
  */
 data class WorkoutDay(
     val id: Long,
@@ -20,7 +20,7 @@ data class Exercise(
     val position: Int,
 )
 
-/** One logged training session for an exercise. At most one entry exists per exercise per calendar day. */
+/** One logged entry: what was done on an exercise on one day. At most one exists per exercise per calendar day. */
 data class SetLog(
     val id: Long,
     val exerciseId: Long,
@@ -30,13 +30,13 @@ data class SetLog(
     val loggedAt: Long,
 )
 
-/** What the home screen needs for one card: the exercise plus its most recent session, if any. */
+/** What the home screen needs for one card: the exercise plus its most recent entry, if any. */
 data class ExerciseSummary(
     val exercise: Exercise,
     val latestLog: SetLog?,
 )
 
-/** The values a user types in when logging a session. */
+/** The values a user types in when logging an entry. */
 data class SetEntry(
     val weightKg: Double?,
     val sets: Int?,
@@ -49,18 +49,18 @@ data class SetEntry(
 data class ExerciseProgress(
     val exercise: Exercise,
     val dayName: String,
-    val sessionCount: Int,
+    val entryCount: Int,
     val bestWeightKg: Double?,
     val lastWeightKg: Double?,
     val lastLoggedAt: Long?,
-    /** Weights of the most recent sessions, oldest first, for a sparkline. */
+    /** Weights of the most recent entries, oldest first, for a sparkline. */
     val recentWeights: List<Double>,
 )
 
-/** Everything the progress tab shows: one row per exercise plus the raw session timestamps for the stats. */
+/** Everything the progress tab shows: one row per exercise plus the raw entry timestamps for the stats. */
 data class ProgressOverview(
     val items: List<ExerciseProgress>,
-    val sessionTimes: List<Long>,
+    val entryTimes: List<Long>,
 )
 
 enum class MoveDirection { UP, DOWN }

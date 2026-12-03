@@ -169,7 +169,7 @@ fun ExerciseDetailScreen(
 private fun StatsRow(uiState: ExerciseDetailUiState) {
     StatRow(
         stats = listOf(
-            Stat(stringResource(R.string.detail_stat_sessions), uiState.sessionCount.toString()),
+            Stat(stringResource(R.string.detail_stat_workouts), uiState.entryCount.toString()),
             Stat(stringResource(R.string.detail_stat_best), weightLabel(uiState.bestWeightKg)),
             Stat(stringResource(R.string.detail_stat_last), weightLabel(uiState.lastWeightKg)),
         ),
@@ -214,7 +214,7 @@ private fun ProgressCard(points: List<ChartPoint>, modifier: Modifier = Modifier
     }
 }
 
-/** One past session. Tapping the row edits it; the trailing icon deletes it. */
+/** One past entry. Tapping the row edits it; the trailing icon deletes it. */
 @Composable
 private fun HistoryRow(
     log: SetLog,

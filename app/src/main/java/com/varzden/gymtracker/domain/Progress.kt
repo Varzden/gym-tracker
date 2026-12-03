@@ -20,12 +20,12 @@ fun aggregateProgress(exercises: List<Pair<Exercise, String>>, logs: List<SetLog
         ExerciseProgress(
             exercise = exercise,
             dayName = dayName,
-            sessionCount = history.size,
+            entryCount = history.size,
             bestWeightKg = weights.maxOrNull(),
             lastWeightKg = weights.lastOrNull(),
             lastLoggedAt = history.lastOrNull()?.loggedAt,
             recentWeights = weights.takeLast(SPARKLINE_POINTS),
         )
     }
-    return ProgressOverview(items = items, sessionTimes = logs.map { it.loggedAt })
+    return ProgressOverview(items = items, entryTimes = logs.map { it.loggedAt })
 }

@@ -184,12 +184,12 @@ class OfflineWorkoutRepositoryTest {
         assertEquals(listOf("Row", "Dips", "Bench Press"), overview.items.map { it.exercise.name })
         assertEquals(listOf("Pull", "Push", "Push"), overview.items.map { it.dayName })
         val benchRow = overview.items.last()
-        assertEquals(2, benchRow.sessionCount)
+        assertEquals(2, benchRow.entryCount)
         assertEquals(85.0, benchRow.bestWeightKg)
         assertEquals(listOf(80.0, 85.0), benchRow.recentWeights)
         assertEquals(DAY_START + 48 * HOUR, benchRow.lastLoggedAt)
         assertNull(overview.items.first().bestWeightKg)
-        assertEquals(3, overview.sessionTimes.size)
+        assertEquals(3, overview.entryTimes.size)
     }
 
     private suspend fun names(dayId: Long) = repository.observeExerciseSummaries(dayId).first().map { it.exercise.name }

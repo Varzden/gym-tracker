@@ -77,11 +77,19 @@ class AccessibilityChecksTest {
         checkTopWindow()
 
         // The dialog for a new exercise, with its own validation message.
-        composeRule.onNodeWithContentDescription(string(R.string.cd_more_options)).performClick()
-        composeRule.onNodeWithText(string(R.string.action_add_exercise)).performClick()
+        composeRule.onNodeWithContentDescription(string(R.string.action_add_exercise)).performClick()
         waitForText(string(R.string.dialog_new_exercise_title))
         composeRule.onNodeWithText(string(R.string.action_add)).performClick()
         waitForText(string(R.string.error_name_required))
+        checkTopWindow()
+        composeRule.onNodeWithText(string(R.string.action_cancel)).performClick()
+
+        // The menu for the days at the end of the tab row, and the dialog for a new day.
+        composeRule.onNodeWithContentDescription(string(R.string.cd_edit_days)).performClick()
+        waitForText(string(R.string.action_rename_day))
+        checkTopWindow()
+        composeRule.onNodeWithText(string(R.string.action_add_day)).performClick()
+        waitForText(string(R.string.dialog_new_day_title))
         checkTopWindow()
         composeRule.onNodeWithText(string(R.string.action_cancel)).performClick()
 

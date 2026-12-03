@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextClearance
@@ -167,6 +168,18 @@ class HomeScreenTest {
         composeRule.onNodeWithText(string(R.string.empty_days_title)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.action_create_first_day)).assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.action_add_exercise), useUnmergedTree = true).assertDoesNotExist()
+        // Nothing to add an exercise to, and no days to edit.
+        composeRule.onNodeWithContentDescription(string(R.string.action_add_exercise)).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(string(R.string.cd_edit_days)).assertDoesNotExist()
+    }
+
+    @Test
+    fun addingAnExerciseAndEditingTheDaysAreInReachWithoutScrolling() {
+        showHome()
+
+        composeRule.onNodeWithContentDescription(string(R.string.action_add_exercise)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(R.string.cd_edit_days)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(R.string.settings_title)).assertIsDisplayed()
     }
 
     @Test

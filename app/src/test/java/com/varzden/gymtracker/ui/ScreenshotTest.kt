@@ -148,6 +148,16 @@ class ScreenshotTest {
         }
     }
 
+    /** More days than fit side by side: the tabs scroll, the button that edits the days stays put. */
+    @Test
+    fun homeWithManyDays() {
+        runBlocking { listOf("Upper body", "Lower body", "Conditioning").forEach { repository.addDay(it) } }
+        val viewModel = homeViewModel()
+        composeRule.captureVariants("home_many_days", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
+            HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+        }
+    }
+
     /** A narrow phone in Croatian, whose labels are longer: the tightest layout that still fits side by side. */
     @Test
     @Config(qualifiers = "hr-w360dp-h640dp-xhdpi")

@@ -27,7 +27,7 @@
     <string name="action_log_workout">Log a workout</string>
 
     <!-- Accessibility -->
-    <string name="cd_more_options">More options</string>
+    <string name="cd_edit_days">Edit workout days</string>
     <string name="cd_exercise_options">Exercise options</string>
     <string name="cd_save_entry">Save entry</string>
     <string name="cd_back">Back</string>

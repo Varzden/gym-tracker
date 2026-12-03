@@ -26,7 +26,7 @@
     <string name="action_log_workout">Zabilježi trening</string>
 
     <!-- Accessibility -->
-    <string name="cd_more_options">Više opcija</string>
+    <string name="cd_edit_days">Uredi dane treninga</string>
     <string name="cd_exercise_options">Opcije vježbe</string>
     <string name="cd_save_entry">Spremi unos</string>
     <string name="cd_back">Natrag</string>

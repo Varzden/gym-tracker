@@ -1,8 +1,10 @@
 package com.varzden.gymtracker.ui.home
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -39,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -113,10 +116,16 @@ private fun HomeContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    // Always in reach, however long the list below is. Settings stays last, where the
+                    // Progress tab has it too.
+                    if (selectedDay != null) {
+                        IconButton(onClick = { onShowDialog(HomeDialog.AddExercise) }) {
+                            Icon(AppIcons.Add, contentDescription = stringResource(R.string.action_add_exercise))
+                        }
+                    }
                     IconButton(onClick = onOpenSettings) {
                         Icon(AppIcons.Settings, contentDescription = stringResource(R.string.settings_title))
                     }
-                    DayMenu(selectedDay = selectedDay, onShowDialog = onShowDialog)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 windowInsets = WindowInsets(0),
@@ -142,7 +151,12 @@ private fun HomeContent(
                     },
                 )
                 else -> {
-                    DayTabs(days = uiState.days, selectedDayId = uiState.selectedDayId, onSelectDay = onSelectDay)
+                    DayTabs(
+                        days = uiState.days,
+                        selectedDay = selectedDay,
+                        onSelectDay = onSelectDay,
+                        onShowDialog = onShowDialog,
+                    )
                     if (uiState.exercises.isEmpty()) {
                         EmptyState(
                             icon = AppIcons.PlaylistAdd,
@@ -169,9 +183,11 @@ private fun HomeContent(
 @Composable
 private fun DayTabs(
     days: List<WorkoutDay>,
-    selectedDayId: Long?,
+    selectedDay: WorkoutDay?,
     onSelectDay: (Long) -> Unit,
+    onShowDialog: (HomeDialog) -> Unit,
 ) {
+    val selectedDayId = selectedDay?.id
     val selectedIndex = days.indexOfFirst { it.id == selectedDayId }.coerceAtLeast(0)
     val tabs: @Composable () -> Unit = {
         days.forEach { day ->
@@ -185,17 +201,33 @@ private fun DayTabs(
             )
         }
     }
-    // Few days fill the width evenly; many days scroll so names stay readable.
-    if (days.size <= MAX_FIXED_TABS) {
-        PrimaryTabRow(selectedTabIndex = selectedIndex, containerColor = Color.Transparent, tabs = tabs)
-    } else {
-        PrimaryScrollableTabRow(
-            selectedTabIndex = selectedIndex,
-            containerColor = Color.Transparent,
-            edgePadding = Spacing.lg,
-            tabs = tabs,
-        )
+    // The days are edited next to the days: the button sits at the end of their row, so it cannot be
+    // mistaken for an app-wide menu. One divider runs under both.
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.weight(1f)) {
+            // Few days fill the width evenly; many days scroll so names stay readable.
+            if (days.size <= MAX_FIXED_TABS) {
+                PrimaryTabRow(
+                    selectedTabIndex = selectedIndex,
+                    containerColor = Color.Transparent,
+                    divider = {},
+                    tabs = tabs,
+                )
+            } else {
+                PrimaryScrollableTabRow(
+                    selectedTabIndex = selectedIndex,
+                    containerColor = Color.Transparent,
+                    edgePadding = Spacing.lg,
+                    divider = {},
+                    tabs = tabs,
+                )
+            }
+        }
+        Box(modifier = Modifier.padding(end = Spacing.xs)) {
+            DayMenu(selectedDay = selectedDay, onShowDialog = onShowDialog)
+        }
     }
+    HorizontalDivider()
 }
 
 @Composable
@@ -239,8 +271,9 @@ private fun ExerciseList(
 }
 
 /**
- * Adding an exercise is rare next to logging one, so it lives at the end of the list (and in the
- * day menu) rather than in a floating button that would sit on top of the cards.
+ * The labelled way to add an exercise, at the end of the list and on an empty day. The plus in the
+ * top bar does the same without scrolling. Not a floating button: it would sit on top of the save
+ * buttons of the cards, and logging, not adding, is what this screen is for.
  */
 @Composable
 private fun AddExerciseButton(filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -256,7 +289,7 @@ private fun AddExerciseButton(filled: Boolean, onClick: () -> Unit, modifier: Mo
     }
 }
 
-/** Overflow menu for the training days themselves; everything else lives on the Settings screen. */
+/** Adding, renaming and deleting training days; it sits at the end of the row of day tabs. */
 @Composable
 private fun DayMenu(
     selectedDay: WorkoutDay?,
@@ -270,23 +303,20 @@ private fun DayMenu(
     }
 
     IconButton(onClick = { expanded = true }) {
-        Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.cd_more_options))
+        Icon(
+            AppIcons.Edit,
+            contentDescription = stringResource(R.string.cd_edit_days),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-        if (selectedDay != null) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.action_add_exercise)) },
-                leadingIcon = { Icon(AppIcons.PlaylistAdd, contentDescription = null) },
-                onClick = { open(HomeDialog.AddExercise) },
-            )
-            HorizontalDivider()
-        }
         DropdownMenuItem(
             text = { Text(stringResource(R.string.action_add_day)) },
             leadingIcon = { Icon(AppIcons.Add, contentDescription = null) },
             onClick = { open(HomeDialog.AddDay) },
         )
         if (selectedDay != null) {
+            HorizontalDivider()
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_rename_day)) },
                 leadingIcon = { Icon(AppIcons.Rename, contentDescription = null) },

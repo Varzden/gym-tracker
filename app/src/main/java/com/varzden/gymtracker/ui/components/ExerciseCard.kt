@@ -76,7 +76,7 @@ fun ExerciseCard(
 
     // Keyed on the latest log so the fields refresh whenever it is saved or edited, but survive scrolling.
     var weight by rememberSaveable(latest) {
-        mutableStateOf(latest?.weightKg?.let(SetEntryParser::formatWeight).orEmpty())
+        mutableStateOf(latest?.weightKg?.let { SetEntryParser.formatWeight(it, context.displayLocale) }.orEmpty())
     }
     var sets by rememberSaveable(latest) {
         mutableStateOf(latest?.sets?.toString().orEmpty())

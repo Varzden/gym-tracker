@@ -14,13 +14,11 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import com.varzden.gymtracker.R
 import com.varzden.gymtracker.ui.components.formatShortDate
-import com.varzden.gymtracker.util.SetEntryParser
+import com.varzden.gymtracker.ui.components.formatWeightKg
 import kotlin.math.max
 
 /**
@@ -40,12 +38,10 @@ fun WeightProgressChart(points: List<ChartPoint>, modifier: Modifier = Modifier)
 
     val minWeight = points.minOf { it.weightKg }
     val maxWeight = points.maxOf { it.weightKg }
-    val maxText = stringResource(R.string.format_weight_kg, SetEntryParser.formatWeight(maxWeight))
-    val minText = stringResource(R.string.format_weight_kg, SetEntryParser.formatWeight(minWeight))
-    val labels = remember(points, context, maxText, minText) {
+    val labels = remember(points, context) {
         ChartLabels(
-            max = maxText,
-            min = minText,
+            max = formatWeightKg(context, maxWeight),
+            min = formatWeightKg(context, minWeight),
             start = formatShortDate(context, points.first().timeMillis),
             end = formatShortDate(context, points.last().timeMillis),
         )

@@ -7,12 +7,23 @@ import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.util.SetEntryParser
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
+
+/**
+ * The locale the screen is shown in. It follows the in-app language choice, which the default
+ * locale of the process does not on every Android version.
+ */
+val Context.displayLocale: Locale get() = resources.configuration.locales[0]
+
+/** "82.5 kg", or "82,5 kg" where the decimal separator is a comma. */
+fun formatWeightKg(context: Context, weightKg: Double): String =
+    context.getString(R.string.format_weight_kg, SetEntryParser.formatWeight(weightKg, context.displayLocale))
 
 /** "80 kg · 4 × 8-10", omitting whatever was not recorded. */
 fun SetLog.summary(context: Context): String {
     val res = context.resources
     val parts = mutableListOf<String>()
-    weightKg?.let { parts += res.getString(R.string.format_weight_kg, SetEntryParser.formatWeight(it)) }
+    weightKg?.let { parts += formatWeightKg(context, it) }
     val sets = sets
     when {
         sets != null && reps.isNotBlank() -> parts += res.getString(R.string.format_sets_x_reps, sets, reps)

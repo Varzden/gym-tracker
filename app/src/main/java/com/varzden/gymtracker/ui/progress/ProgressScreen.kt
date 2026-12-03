@@ -42,11 +42,11 @@ import com.varzden.gymtracker.ui.components.SectionHeader
 import com.varzden.gymtracker.ui.components.Sparkline
 import com.varzden.gymtracker.ui.components.Stat
 import com.varzden.gymtracker.ui.components.StatRow
+import com.varzden.gymtracker.ui.components.formatWeightKg
 import com.varzden.gymtracker.ui.components.isTextCramped
 import com.varzden.gymtracker.ui.components.relativeDay
 import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
-import com.varzden.gymtracker.util.SetEntryParser
 
 /** The progress tab: a few totals and every exercise with its best weight and a trend line. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -154,7 +154,7 @@ private fun ProgressRow(
         }
         val best: @Composable (Modifier) -> Unit = { bestModifier ->
             Text(
-                text = row.bestWeightKg?.let { stringResource(R.string.format_weight_kg, SetEntryParser.formatWeight(it)) }
+                text = row.bestWeightKg?.let { formatWeightKg(context, it) }
                     ?: stringResource(R.string.detail_no_value),
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.primary,

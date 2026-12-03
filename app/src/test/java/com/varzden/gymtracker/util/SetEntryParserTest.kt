@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class SetEntryParserTest {
 
@@ -47,8 +48,28 @@ class SetEntryParserTest {
 
     @Test
     fun `formats whole weights without decimals`() {
-        assertEquals("80", SetEntryParser.formatWeight(80.0))
-        assertEquals("82.5", SetEntryParser.formatWeight(82.5))
-        assertEquals("100", SetEntryParser.formatWeight(100.0))
+        assertEquals("80", SetEntryParser.formatWeight(80.0, Locale.ENGLISH))
+        assertEquals("82.5", SetEntryParser.formatWeight(82.5, Locale.ENGLISH))
+        assertEquals("100", SetEntryParser.formatWeight(100.0, Locale.ENGLISH))
+        assertEquals("1000", SetEntryParser.formatWeight(1000.0, Locale.ENGLISH))
+        assertEquals("21.25", SetEntryParser.formatWeight(21.25, Locale.ENGLISH))
+    }
+
+    @Test
+    fun `formats weights with the decimal separator of the locale`() {
+        assertEquals("82,5", SetEntryParser.formatWeight(82.5, CROATIAN))
+        assertEquals("80", SetEntryParser.formatWeight(80.0, CROATIAN))
+        assertEquals("1000", SetEntryParser.formatWeight(1000.0, CROATIAN))
+    }
+
+    @Test
+    fun `reads back what it formats in either locale`() {
+        listOf(Locale.ENGLISH, CROATIAN).forEach { locale ->
+            assertEquals(82.5, SetEntryParser.parseWeight(SetEntryParser.formatWeight(82.5, locale)))
+        }
+    }
+
+    private companion object {
+        val CROATIAN: Locale = Locale.forLanguageTag("hr")
     }
 }

@@ -47,7 +47,9 @@ import com.varzden.gymtracker.ui.components.GroupedRow
 import com.varzden.gymtracker.ui.components.SectionHeader
 import com.varzden.gymtracker.ui.components.Stat
 import com.varzden.gymtracker.ui.components.StatRow
+import com.varzden.gymtracker.ui.components.displayLocale
 import com.varzden.gymtracker.ui.components.formatDate
+import com.varzden.gymtracker.ui.components.formatWeightKg
 import com.varzden.gymtracker.ui.components.summary
 import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
@@ -148,7 +150,7 @@ fun ExerciseDetailScreen(
         is EntryDialog.Edit -> SetEntryDialog(
             title = stringResource(R.string.dialog_edit_entry_title),
             subtitle = formatDate(context, dialog.log.loggedAt),
-            initialWeight = dialog.log.weightKg?.let(SetEntryParser::formatWeight).orEmpty(),
+            initialWeight = dialog.log.weightKg?.let { SetEntryParser.formatWeight(it, context.displayLocale) }.orEmpty(),
             initialSets = dialog.log.sets?.toString().orEmpty(),
             initialReps = dialog.log.reps,
             onConfirm = viewModel::confirmEditLog,
@@ -179,7 +181,7 @@ private fun weightLabel(weightKg: Double?): String =
     if (weightKg == null) {
         stringResource(R.string.detail_no_value)
     } else {
-        stringResource(R.string.format_weight_kg, SetEntryParser.formatWeight(weightKg))
+        formatWeightKg(LocalContext.current, weightKg)
     }
 
 @Composable

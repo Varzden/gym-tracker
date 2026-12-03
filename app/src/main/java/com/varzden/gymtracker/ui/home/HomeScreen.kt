@@ -20,6 +20,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -116,10 +117,11 @@ private fun HomeContent(
             TopAppBar(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
-                    // Always in reach, however long the list below is. Settings stays last, where the
-                    // Progress tab has it too.
+                    // Always in reach, however long the list below is. Tonal, so that it reads as a
+                    // button without taking the accent from the save buttons. Settings stays last,
+                    // where the Progress tab has it too.
                     if (selectedDay != null) {
-                        IconButton(onClick = { onShowDialog(HomeDialog.AddExercise) }) {
+                        FilledTonalIconButton(onClick = { onShowDialog(HomeDialog.AddExercise) }) {
                             Icon(AppIcons.Add, contentDescription = stringResource(R.string.action_add_exercise))
                         }
                     }

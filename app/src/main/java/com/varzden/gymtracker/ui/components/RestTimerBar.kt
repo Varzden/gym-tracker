@@ -32,6 +32,7 @@ import com.varzden.gymtracker.R
 import com.varzden.gymtracker.timer.RestTimerState
 import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
+import com.varzden.gymtracker.ui.theme.tabular
 import java.util.Locale
 
 /**
@@ -101,7 +102,7 @@ private fun RunningBar(state: RestTimerState.Running, insets: WindowInsets, onEx
                     )
                     Text(
                         text = formatRemaining(state.remainingSeconds),
-                        style = MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineSmall.tabular,
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 }

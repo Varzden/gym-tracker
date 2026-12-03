@@ -5,9 +5,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.varzden.gymtracker.R
@@ -178,7 +179,9 @@ class ScreenshotTest {
         composeRule.captureVariants(
             name = "home_entry_error",
             prepare = {
-                onNodeWithContentDescription(activity.getString(R.string.cd_save_entry)).performClick()
+                // The click action rather than a touch: a touch leaves a ripple that fades over several frames.
+                onNodeWithContentDescription(activity.getString(R.string.cd_save_entry))
+                    .performSemanticsAction(SemanticsActions.OnClick)
             },
         ) {
             HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)

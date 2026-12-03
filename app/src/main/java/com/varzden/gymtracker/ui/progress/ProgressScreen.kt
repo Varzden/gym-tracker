@@ -47,6 +47,7 @@ import com.varzden.gymtracker.ui.components.isTextCramped
 import com.varzden.gymtracker.ui.components.relativeDay
 import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
+import com.varzden.gymtracker.ui.theme.tabular
 
 /** The progress tab: a few totals and every exercise with its best weight and a trend line. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -156,7 +157,7 @@ private fun ProgressRow(
             Text(
                 text = row.bestWeightKg?.let { formatWeightKg(context, it) }
                     ?: stringResource(R.string.detail_no_value),
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleMedium.tabular,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.End,
                 maxLines = 1,

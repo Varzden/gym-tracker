@@ -1,6 +1,7 @@
 package com.varzden.gymtracker.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -12,3 +13,9 @@ val Typography = Typography(
     titleMedium = Default.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp),
     labelLarge = Default.labelLarge.copy(fontWeight = FontWeight.SemiBold),
 )
+
+/**
+ * The same style with digits of equal width. For numbers that tick or sit in a column (the rest
+ * countdown, weights, counts), so they neither jitter nor misalign on fonts with proportional digits.
+ */
+val TextStyle.tabular: TextStyle get() = copy(fontFeatureSettings = "tnum")

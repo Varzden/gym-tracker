@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import com.varzden.gymtracker.ui.theme.Spacing
+import com.varzden.gymtracker.ui.theme.tabular
 
 /** A headline number and what it counts. */
 data class Stat(val label: String, val value: String)
@@ -47,7 +48,7 @@ fun StatRow(stats: List<Stat>, modifier: Modifier = Modifier) {
                         )
                         Text(
                             text = stat.value,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleLarge.tabular,
                             color = MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.End,
                             modifier = Modifier.padding(start = Spacing.md),
@@ -73,7 +74,7 @@ private fun StatTile(stat: Stat, modifier: Modifier = Modifier) {
         Column(modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.md)) {
             Text(
                 text = stat.value,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.tabular,
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(

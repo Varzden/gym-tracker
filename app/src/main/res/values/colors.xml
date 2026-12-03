@@ -2,7 +2,8 @@
 <resources>
     <color name="window_background">#F2F4EC</color>
     <color name="brand_primary">#4A6300</color>
-    <color name="splash_background">#121212</color>
-    <!-- Launcher icon background; same near-black as the splash so the hand-over is seamless. -->
+    <!-- The splash matches the window that follows it, so a light-theme start does not flash dark first. -->
+    <color name="splash_background">#F2F4EC</color>
+    <!-- Launcher icon background, and the disc behind the mark on the splash: lime needs the dark to read. -->
     <color name="icon_background">#121212</color>
 </resources>

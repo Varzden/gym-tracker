@@ -45,6 +45,13 @@ data class SetEntry(
     val isEmpty: Boolean get() = weightKg == null && sets == null && reps.isBlank()
 }
 
+/** What the user weighed on one day, in kilograms. At most one exists per calendar day. */
+data class BodyWeight(
+    val id: Long,
+    val weightKg: Double,
+    val loggedAt: Long,
+)
+
 /** One row of the progress overview: an exercise with its history condensed into a few numbers. */
 data class ExerciseProgress(
     val exercise: Exercise,

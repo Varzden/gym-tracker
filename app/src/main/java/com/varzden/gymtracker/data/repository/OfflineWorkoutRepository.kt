@@ -1,14 +1,18 @@
 package com.varzden.gymtracker.data.repository
 
 import androidx.room.withTransaction
+import com.varzden.gymtracker.data.backup.BackupBodyWeight
+import com.varzden.gymtracker.data.backup.BackupContent
 import com.varzden.gymtracker.data.backup.BackupDay
 import com.varzden.gymtracker.data.backup.BackupExercise
 import com.varzden.gymtracker.data.backup.BackupLog
+import com.varzden.gymtracker.data.local.BodyWeightEntity
 import com.varzden.gymtracker.data.local.ExerciseEntity
 import com.varzden.gymtracker.data.local.GymTrackerDatabase
 import com.varzden.gymtracker.data.local.SetLogEntity
 import com.varzden.gymtracker.data.local.WorkoutDayEntity
 import com.varzden.gymtracker.data.local.toDomain
+import com.varzden.gymtracker.domain.model.BodyWeight
 import com.varzden.gymtracker.domain.model.Exercise
 import com.varzden.gymtracker.domain.model.ExerciseSummary
 import com.varzden.gymtracker.domain.model.MoveDirection
@@ -31,6 +35,7 @@ class OfflineWorkoutRepository(
     private val dayDao get() = database.workoutDayDao()
     private val exerciseDao get() = database.exerciseDao()
     private val setLogDao get() = database.setLogDao()
+    private val bodyWeightDao get() = database.bodyWeightDao()
 
     override fun observeDays(): Flow<List<WorkoutDay>> =
         dayDao.observeAll().map { rows -> rows.map { it.toDomain() } }
@@ -90,11 +95,16 @@ class OfflineWorkoutRepository(
 
     override suspend fun deleteExercise(exerciseId: Long) = exerciseDao.deleteById(exerciseId)
 
-    override suspend fun logSet(exerciseId: Long, entry: SetEntry, loggedAt: Long): Long = database.withTransaction {
+    /** The calendar day [timeMillis] falls on, as the first millisecond of it and of the day after. */
+    private fun dayBounds(timeMillis: Long): Pair<Long, Long> {
         val zone = zoneId()
-        val day = Instant.ofEpochMilli(loggedAt).atZone(zone).toLocalDate()
-        val dayStart = day.atStartOfDay(zone).toInstant().toEpochMilli()
-        val nextDayStart = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val day = Instant.ofEpochMilli(timeMillis).atZone(zone).toLocalDate()
+        return day.atStartOfDay(zone).toInstant().toEpochMilli() to
+            day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
+    }
+
+    override suspend fun logSet(exerciseId: Long, entry: SetEntry, loggedAt: Long): Long = database.withTransaction {
+        val (dayStart, nextDayStart) = dayBounds(loggedAt)
 
         val existing = setLogDao.getLatestBetween(exerciseId, dayStart, nextDayStart)
         if (existing != null) {
@@ -122,10 +132,31 @@ class OfflineWorkoutRepository(
 
     override suspend fun deleteSetLog(logId: Long) = setLogDao.deleteById(logId)
 
-    override suspend fun snapshot(): List<BackupDay> = database.withTransaction {
+    override fun observeBodyWeights(): Flow<List<BodyWeight>> =
+        bodyWeightDao.observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    override suspend fun logBodyWeight(weightKg: Double, loggedAt: Long): Long = database.withTransaction {
+        val (dayStart, nextDayStart) = dayBounds(loggedAt)
+        val existing = bodyWeightDao.getLatestBetween(dayStart, nextDayStart)
+        if (existing != null) {
+            bodyWeightDao.update(existing.copy(weightKg = weightKg, loggedAt = loggedAt))
+            existing.id
+        } else {
+            bodyWeightDao.insert(BodyWeightEntity(weightKg = weightKg, loggedAt = loggedAt))
+        }
+    }
+
+    override suspend fun updateBodyWeight(id: Long, weightKg: Double) {
+        val existing = bodyWeightDao.getById(id) ?: return
+        bodyWeightDao.update(existing.copy(weightKg = weightKg))
+    }
+
+    override suspend fun deleteBodyWeight(id: Long) = bodyWeightDao.deleteById(id)
+
+    override suspend fun snapshot(): BackupContent = database.withTransaction {
         val exercisesByDay = exerciseDao.getAll().groupBy { it.dayId }
         val logsByExercise = setLogDao.getAll().groupBy { it.exerciseId }
-        dayDao.getAll().map { day ->
+        val days = dayDao.getAll().map { day ->
             BackupDay(
                 name = day.name,
                 exercises = exercisesByDay[day.id].orEmpty().map { exercise ->
@@ -139,11 +170,19 @@ class OfflineWorkoutRepository(
                 },
             )
         }
+        BackupContent(
+            days = days,
+            bodyWeights = bodyWeightDao.getAll().map { BackupBodyWeight(weightKg = it.weightKg, loggedAt = it.loggedAt) },
+        )
     }
 
-    override suspend fun restore(days: List<BackupDay>) = database.withTransaction {
+    override suspend fun restore(content: BackupContent) = database.withTransaction {
         dayDao.deleteAll()
-        days.forEachIndexed { dayIndex, day ->
+        bodyWeightDao.deleteAll()
+        bodyWeightDao.insertAll(
+            content.bodyWeights.map { BodyWeightEntity(weightKg = it.weightKg, loggedAt = it.loggedAt) },
+        )
+        content.days.forEachIndexed { dayIndex, day ->
             val dayId = dayDao.insert(WorkoutDayEntity(name = day.name.trim(), position = dayIndex))
             day.exercises.forEachIndexed { exerciseIndex, exercise ->
                 val exerciseId = exerciseDao.insert(

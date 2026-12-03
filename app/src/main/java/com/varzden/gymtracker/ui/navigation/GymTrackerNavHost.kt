@@ -31,6 +31,7 @@ import androidx.navigation.compose.rememberNavController
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.ThemeMode
 import com.varzden.gymtracker.timer.RestTimerState
+import com.varzden.gymtracker.ui.bodyweight.BodyWeightScreen
 import com.varzden.gymtracker.ui.components.RestTimerBar
 import com.varzden.gymtracker.ui.exercise.ExerciseDetailScreen
 import com.varzden.gymtracker.ui.home.HomeScreen
@@ -49,6 +50,9 @@ object SettingsRoute
 
 @Serializable
 data class ExerciseDetailRoute(val exerciseId: Long)
+
+@Serializable
+object BodyWeightRoute
 
 /** Top-level destinations shown in the bottom navigation bar. */
 /** [selectedIconRes] is the filled variant where the glyph has one; a line icon has no fill to switch to. */
@@ -147,12 +151,16 @@ fun GymTrackerApp(
             composable<ProgressRoute> {
                 ProgressScreen(
                     onOpenExercise = { exerciseId -> navController.navigate(ExerciseDetailRoute(exerciseId)) },
+                    onOpenBodyWeight = { navController.navigate(BodyWeightRoute) },
                     onOpenWorkout = { navController.navigateToTopLevel(TopLevelDestination.WORKOUT) },
                     onOpenSettings = { navController.navigate(SettingsRoute) },
                 )
             }
             composable<ExerciseDetailRoute> {
                 ExerciseDetailScreen(onBack = { navController.popBackStack() })
+            }
+            composable<BodyWeightRoute> {
+                BodyWeightScreen(onBack = { navController.popBackStack() })
             }
             composable<SettingsRoute> {
                 SettingsScreen(

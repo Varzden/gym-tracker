@@ -7,13 +7,17 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.varzden.gymtracker.R
+import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
 import com.varzden.gymtracker.domain.model.SetEntry
 import com.varzden.gymtracker.testing.FakeWorkoutRepository
+import com.varzden.gymtracker.testing.InMemoryDataStore
 import com.varzden.gymtracker.testing.PHONE
+import com.varzden.gymtracker.ui.bodyweight.BodyWeightViewModel
 import com.varzden.gymtracker.ui.theme.GymTrackerTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -42,6 +46,7 @@ class ProgressScreenTest {
     private var benchId = 0L
     private var opened: Long? = null
     private var workoutOpened = false
+    private var bodyWeightOpened = false
 
     @Before
     fun setUp(): Unit = runBlocking {
@@ -54,13 +59,16 @@ class ProgressScreenTest {
 
     private fun showProgress() {
         val viewModel = ProgressViewModel(repository, clock)
+        val bodyWeightViewModel = BodyWeightViewModel(repository, UserPreferencesRepository(InMemoryDataStore()), clock)
         composeRule.setContent {
             GymTrackerTheme {
                 ProgressScreen(
                     onOpenExercise = { opened = it },
+                    onOpenBodyWeight = { bodyWeightOpened = true },
                     onOpenWorkout = { workoutOpened = true },
                     onOpenSettings = {},
                     viewModel = viewModel,
+                    bodyWeightViewModel = bodyWeightViewModel,
                 )
             }
         }
@@ -96,12 +104,40 @@ class ProgressScreenTest {
         // The weight on a row is the best one and is labelled as such, in the same item for a screen reader.
         composeRule.onNode(hasText(string(R.string.format_weight_kg, "85")) and hasText(string(R.string.stat_best)))
             .assertIsDisplayed()
-        composeRule.onAllNodesWithText(string(R.string.nothing_logged_yet)).assertCountEquals(2) // Dips, Barbell Row
+        composeRule.onAllNodesWithText(string(R.string.nothing_logged_yet)).assertCountEquals(3) // Dips, Barbell Row, and the body weight
         composeRule.onNodeWithText(string(R.string.progress_stat_workouts)).assertIsDisplayed()
 
         composeRule.onNodeWithText("Bench Press").performClick()
 
         assertEquals(benchId, opened)
+    }
+
+    @Test
+    fun bodyWeightCanBeLoggedBeforeAnyWorkoutExists() {
+        showProgress()
+
+        // The empty state for workouts and the body weight row share the screen.
+        composeRule.onNodeWithText(string(R.string.progress_empty_title)).assertIsDisplayed()
+        composeRule.onNode(hasText(string(R.string.body_weight_title)) and isHeading()).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.nothing_logged_yet)).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription(string(R.string.action_log_body_weight)).assertIsDisplayed()
+    }
+
+    @Test
+    fun showsTheLatestBodyWeightAndOpensItsHistoryOnTap() {
+        runBlocking {
+            repository.logBodyWeight(83.0, NOW - 7 * DAY)
+            repository.logBodyWeight(82.4, NOW - DAY)
+            repository.logSet(benchId, SetEntry(80.0, 4, "8"), NOW - DAY)
+        }
+        showProgress()
+
+        composeRule.onNodeWithText(string(R.string.format_weight_kg, "82.4")).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.format_weight_kg, "83")).assertDoesNotExist()
+
+        composeRule.onNodeWithText(string(R.string.format_weight_kg, "82.4")).performClick()
+
+        assertTrue(bodyWeightOpened)
     }
 
     private companion object {

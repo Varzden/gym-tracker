@@ -254,6 +254,66 @@ fun SetEntryDialog(
     )
 }
 
+/** A single weight field, in the user's unit: logs the body weight or corrects a reading. */
+@Composable
+fun WeightInputDialog(
+    title: String,
+    subtitle: String,
+    initialWeight: String,
+    onConfirm: (weight: String) -> Unit,
+    onDismiss: () -> Unit,
+    placeholder: String? = null,
+) {
+    var weight by rememberSaveable { mutableStateOf(initialWeight) }
+    var showError by rememberSaveable { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+    val weightInvalid = showError && SetEntryParser.parseWeight(weight) == null
+
+    fun confirm() {
+        if (SetEntryParser.parseWeight(weight) == null) showError = true else onConfirm(weight)
+    }
+
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = weight,
+                    onValueChange = { weight = SetEntryParser.filterWeightInput(it) },
+                    label = { Text(weightUnitLabel()) },
+                    placeholder = placeholder?.let { { Text(it) } },
+                    isError = weightInvalid,
+                    supportingText = if (weightInvalid) {
+                        { FieldError(stringResource(R.string.error_weight_invalid)) }
+                    } else {
+                        null
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { confirm() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = ::confirm) { Text(stringResource(R.string.action_save)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
+
 /** The line under a name field once a save was tried without a name; nothing before that. */
 @Composable
 private fun nameRequiredText(show: Boolean): (@Composable () -> Unit)? =

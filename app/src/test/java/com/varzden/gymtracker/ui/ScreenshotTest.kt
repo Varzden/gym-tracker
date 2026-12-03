@@ -29,6 +29,8 @@ import com.varzden.gymtracker.ui.components.LocalWeightUnit
 import com.varzden.gymtracker.ui.components.RestTimerBar
 import com.varzden.gymtracker.ui.exercise.ExerciseDetailScreen
 import com.varzden.gymtracker.ui.exercise.ExerciseDetailViewModel
+import com.varzden.gymtracker.ui.bodyweight.BodyWeightScreen
+import com.varzden.gymtracker.ui.bodyweight.BodyWeightViewModel
 import com.varzden.gymtracker.ui.home.HomeScreen
 import com.varzden.gymtracker.ui.home.HomeViewModel
 import com.varzden.gymtracker.ui.progress.ProgressScreen
@@ -92,6 +94,10 @@ class ScreenshotTest {
         log(repository.addExercise(pull, "Weighted Pull-Ups", "4x5-8"), 9 to 5.0, 3 to 7.5)
         log(repository.addExercise(pull, "Barbell Row", "4x8"), 16 to 60.0, 9 to 62.5, 3 to 65.0)
         log(repository.addExercise(legs, "Back Squat", "5x5"), 11 to 100.0, 4 to 105.0)
+
+        listOf(42 to 84.2, 35 to 83.8, 28 to 83.9, 21 to 83.1, 14 to 82.6, 7 to 82.4, 0 to 82.0).forEach { (daysAgo, kg) ->
+            repository.logBodyWeight(kg, NOW.toEpochMilli() - daysAgo * DAY)
+        }
     }
 
     @After
@@ -116,6 +122,9 @@ class ScreenshotTest {
     )
 
     private fun progressViewModel(source: FakeWorkoutRepository = repository) = ProgressViewModel(source, clock)
+
+    private fun bodyWeightViewModel(source: FakeWorkoutRepository = repository) =
+        BodyWeightViewModel(source, UserPreferencesRepository(InMemoryDataStore()), clock)
 
     private fun exerciseDetailViewModel() =
         ExerciseDetailViewModel(
@@ -227,16 +236,33 @@ class ScreenshotTest {
     @Test
     fun progress() {
         val viewModel = progressViewModel()
+        val bodyWeight = bodyWeightViewModel()
         composeRule.captureVariants("progress") {
-            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, onOpenSettings = {}, viewModel = viewModel)
+            ProgressScreen(
+                onOpenExercise = {},
+                onOpenBodyWeight = {},
+                onOpenWorkout = {},
+                onOpenSettings = {},
+                viewModel = viewModel,
+                bodyWeightViewModel = bodyWeight,
+            )
         }
     }
 
     @Test
     fun progressWithNothingLogged() {
-        val viewModel = progressViewModel(FakeWorkoutRepository())
+        val nothing = FakeWorkoutRepository()
+        val viewModel = progressViewModel(nothing)
+        val bodyWeight = bodyWeightViewModel(nothing)
         composeRule.captureVariants("progress_empty", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
-            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, onOpenSettings = {}, viewModel = viewModel)
+            ProgressScreen(
+                onOpenExercise = {},
+                onOpenBodyWeight = {},
+                onOpenWorkout = {},
+                onOpenSettings = {},
+                viewModel = viewModel,
+                bodyWeightViewModel = bodyWeight,
+            )
         }
     }
 
@@ -244,8 +270,16 @@ class ScreenshotTest {
     @Config(qualifiers = LANDSCAPE)
     fun progressInLandscape() {
         val viewModel = progressViewModel()
+        val bodyWeight = bodyWeightViewModel()
         composeRule.captureVariants("progress_land", listOf(Variant.LIGHT)) {
-            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, onOpenSettings = {}, viewModel = viewModel)
+            ProgressScreen(
+                onOpenExercise = {},
+                onOpenBodyWeight = {},
+                onOpenWorkout = {},
+                onOpenSettings = {},
+                viewModel = viewModel,
+                bodyWeightViewModel = bodyWeight,
+            )
         }
     }
 
@@ -253,8 +287,51 @@ class ScreenshotTest {
     @Config(qualifiers = CROATIAN)
     fun progressInCroatian() {
         val viewModel = progressViewModel()
+        val bodyWeight = bodyWeightViewModel()
         composeRule.captureVariants("progress_hr", listOf(Variant.LIGHT)) {
-            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, onOpenSettings = {}, viewModel = viewModel)
+            ProgressScreen(
+                onOpenExercise = {},
+                onOpenBodyWeight = {},
+                onOpenWorkout = {},
+                onOpenSettings = {},
+                viewModel = viewModel,
+                bodyWeightViewModel = bodyWeight,
+            )
+        }
+    }
+
+    @Test
+    fun bodyWeight() {
+        val viewModel = bodyWeightViewModel()
+        composeRule.captureVariants("body_weight") {
+            BodyWeightScreen(onBack = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun bodyWeightWithNothingLogged() {
+        val viewModel = bodyWeightViewModel(FakeWorkoutRepository())
+        composeRule.captureVariants("body_weight_empty", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
+            BodyWeightScreen(onBack = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = CROATIAN)
+    fun bodyWeightInCroatian() {
+        val viewModel = bodyWeightViewModel()
+        composeRule.captureVariants("body_weight_hr", listOf(Variant.LIGHT)) {
+            BodyWeightScreen(onBack = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun bodyWeightInPounds() {
+        val viewModel = bodyWeightViewModel()
+        composeRule.captureVariants("body_weight_lb", listOf(Variant.LIGHT)) {
+            CompositionLocalProvider(LocalWeightUnit provides WeightUnit.LB) {
+                BodyWeightScreen(onBack = {}, viewModel = viewModel)
+            }
         }
     }
 

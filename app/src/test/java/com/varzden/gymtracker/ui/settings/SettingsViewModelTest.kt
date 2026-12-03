@@ -82,12 +82,14 @@ class SettingsViewModelTest {
     @Test
     fun `export writes a backup that restore reads back, replacing current data`() = runTest(mainDispatcherRule.dispatcher) {
         repository.logSet(benchId, SetEntry(80.0, 4, "8"), NOW - DAY)
+        repository.logBodyWeight(82.4, NOW - DAY)
         val viewModel = viewModel()
         backgroundScope.launch { viewModel.uiState.collect() }
 
         viewModel.uiEvents.test {
             viewModel.exportBackup("content://backup.json")
             assertEquals(SettingsEvent.BackupExported, awaitItem())
+            assertEquals(82.4, BackupCodec.decode(backupFiles.files.getValue("content://backup.json")).bodyWeights.single().weightKg, 0.0)
 
             val backup = BackupCodec.decode(backupFiles.files.getValue("content://backup.json"))
             assertEquals(NOW, backup.exportedAt)
@@ -97,6 +99,7 @@ class SettingsViewModelTest {
             // Mess with the data, then restore: everything from before should be back.
             repository.addDay("Legs")
             repository.deleteExercise(benchId)
+            repository.logBodyWeight(90.0, NOW)
             viewModel.showDialog(SettingsDialog.RestoreBackup("content://backup.json"))
             viewModel.restoreBackup("content://backup.json")
 
@@ -105,6 +108,7 @@ class SettingsViewModelTest {
             assertEquals(listOf("Push", "Pull"), repository.currentDays.map { it.name })
             assertEquals(listOf("Bench Press", "Overhead Press"), repository.currentExercises.map { it.name })
             assertEquals(80.0, repository.currentLogs.single().weightKg)
+            assertEquals(listOf(82.4), repository.currentBodyWeights.map { it.weightKg })
         }
     }
 

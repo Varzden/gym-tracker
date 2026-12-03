@@ -24,6 +24,7 @@
     <string name="action_dismiss">Zatvori</string>
     <string name="action_undo">Poništi</string>
     <string name="action_log_workout">Zabilježi trening</string>
+    <string name="action_log_body_weight">Upiši tjelesnu težinu</string>
 
     <!-- Accessibility -->
     <string name="cd_edit_days">Uredi dane treninga</string>
@@ -51,6 +52,7 @@
     <string name="snackbar_entry_saved">Unos spremljen</string>
     <string name="snackbar_entry_deleted">Unos izbrisan</string>
     <string name="snackbar_entry_updated">Unos ažuriran</string>
+    <string name="snackbar_body_weight_saved">Tjelesna težina spremljena</string>
     <string name="snackbar_backup_exported">Sigurnosna kopija spremljena</string>
     <string name="snackbar_backup_restored">Sigurnosna kopija vraćena</string>
     <string name="snackbar_backup_invalid">Ova datoteka nije sigurnosna kopija Gym Trackera</string>
@@ -72,7 +74,7 @@
     <string name="dialog_delete_day_message">Dan "%1$s" bit će uklonjen zajedno sa svim vježbama i povijesti.</string>
     <string name="dialog_edit_entry_title">Uredi unos</string>
     <string name="dialog_restore_backup_title">Vratiti sigurnosnu kopiju?</string>
-    <string name="dialog_restore_backup_message">Svi trenutni dani, vježbe i povijest bit će zamijenjeni sadržajem datoteke.</string>
+    <string name="dialog_restore_backup_message">Svi trenutni dani, vježbe, povijest i unosi tjelesne težine bit će zamijenjeni sadržajem datoteke.</string>
 
     <!-- Validation: what is wrong and how to fix it, shown under the field -->
     <string name="error_entry_empty">Upiši težinu, serije ili ponavljanja</string>
@@ -101,7 +103,7 @@
     <string name="settings_section_appearance">Izgled</string>
     <string name="settings_section_data">Podaci</string>
     <string name="settings_section_about">O aplikaciji</string>
-    <string name="settings_export_backup_summary">Spremi sve dane, vježbe i povijest u JSON datoteku</string>
+    <string name="settings_export_backup_summary">Spremi sve što je zabilježeno u JSON datoteku</string>
     <string name="settings_restore_backup_summary">Zamijeni sve sadržajem sigurnosne kopije</string>
     <string name="about_version_format">Verzija %1$s</string>
     <string name="settings_privacy_policy">Pravila privatnosti</string>
@@ -152,6 +154,14 @@
     <string name="detail_history_title">Povijest</string>
     <string name="detail_history_empty">Još ništa nije zabilježeno. Spremi unos na kartici Trening i pojavit će se ovdje.</string>
     <string name="detail_no_value">–</string>
+
+    <!-- Body weight -->
+    <string name="body_weight_title">Tjelesna težina</string>
+    <string name="body_weight_stat_change">Promjena</string>
+    <string name="body_weight_stat_entries">Unosi</string>
+    <string name="body_weight_chart_hint">Upiši težinu barem dva dana i ovdje će se prikazati trend.</string>
+    <string name="body_weight_empty_title">Još nema tjelesne težine</string>
+    <string name="body_weight_empty_message">Povremeno upiši težinu i prati kako se mijenja kroz vrijeme.</string>
 
     <!-- Starter routine for a fresh install. Each item is "Exercise name|target". -->
     <string name="sample_day_push">Push</string>

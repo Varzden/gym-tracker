@@ -25,6 +25,7 @@
     <string name="action_dismiss">Dismiss</string>
     <string name="action_undo">Undo</string>
     <string name="action_log_workout">Log a workout</string>
+    <string name="action_log_body_weight">Log body weight</string>
 
     <!-- Accessibility -->
     <string name="cd_edit_days">Edit workout days</string>
@@ -51,6 +52,7 @@
     <string name="snackbar_entry_saved">Entry saved</string>
     <string name="snackbar_entry_deleted">Entry deleted</string>
     <string name="snackbar_entry_updated">Entry updated</string>
+    <string name="snackbar_body_weight_saved">Body weight saved</string>
     <string name="snackbar_backup_exported">Backup saved</string>
     <string name="snackbar_backup_restored">Backup restored</string>
     <string name="snackbar_backup_invalid">This file is not a Gym Tracker backup</string>
@@ -72,7 +74,7 @@
     <string name="dialog_delete_day_message">"%1$s" will be removed together with all of its exercises and history.</string>
     <string name="dialog_edit_entry_title">Edit entry</string>
     <string name="dialog_restore_backup_title">Restore backup?</string>
-    <string name="dialog_restore_backup_message">All current days, exercises and history will be replaced with the contents of the file.</string>
+    <string name="dialog_restore_backup_message">All current days, exercises, history and body weight entries will be replaced with the contents of the file.</string>
 
     <!-- Validation: what is wrong and how to fix it, shown under the field -->
     <string name="error_entry_empty">Enter a weight, sets or reps</string>
@@ -100,7 +102,7 @@
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_data">Data</string>
     <string name="settings_section_about">About</string>
-    <string name="settings_export_backup_summary">Save all days, exercises and history to a JSON file</string>
+    <string name="settings_export_backup_summary">Save everything you have logged to a JSON file</string>
     <string name="settings_restore_backup_summary">Replace everything with the contents of a backup file</string>
     <string name="about_version_format">Version %1$s</string>
     <string name="settings_privacy_policy">Privacy policy</string>
@@ -151,6 +153,14 @@
     <string name="detail_history_title">History</string>
     <string name="detail_history_empty">Nothing logged yet. Save an entry on the Workout tab and it will appear here.</string>
     <string name="detail_no_value">–</string>
+
+    <!-- Body weight -->
+    <string name="body_weight_title">Body weight</string>
+    <string name="body_weight_stat_change">Change</string>
+    <string name="body_weight_stat_entries">Entries</string>
+    <string name="body_weight_chart_hint">Log your weight on at least two days and the trend will show up here.</string>
+    <string name="body_weight_empty_title">No body weight yet</string>
+    <string name="body_weight_empty_message">Log your weight now and then and see how it changes over time.</string>
 
     <!-- Starter routine for a fresh install. Each item is "Exercise name|target". -->
     <string name="sample_day_push">Push</string>

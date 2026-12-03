@@ -141,3 +141,40 @@ interface SetLogDao {
     @Query("DELETE FROM set_logs WHERE id = :id")
     suspend fun deleteById(id: Long)
 }
+
+@Dao
+interface BodyWeightDao {
+    @Query("SELECT * FROM body_weights ORDER BY loggedAt DESC, id DESC")
+    fun observeAll(): Flow<List<BodyWeightEntity>>
+
+    @Query("SELECT * FROM body_weights ORDER BY loggedAt ASC, id ASC")
+    suspend fun getAll(): List<BodyWeightEntity>
+
+    @Query("SELECT * FROM body_weights WHERE id = :id")
+    suspend fun getById(id: Long): BodyWeightEntity?
+
+    @Query(
+        """
+        SELECT * FROM body_weights
+        WHERE loggedAt >= :fromInclusive AND loggedAt < :toExclusive
+        ORDER BY loggedAt DESC, id DESC
+        LIMIT 1
+        """,
+    )
+    suspend fun getLatestBetween(fromInclusive: Long, toExclusive: Long): BodyWeightEntity?
+
+    @Insert
+    suspend fun insert(reading: BodyWeightEntity): Long
+
+    @Insert
+    suspend fun insertAll(readings: List<BodyWeightEntity>)
+
+    @Update
+    suspend fun update(reading: BodyWeightEntity)
+
+    @Query("DELETE FROM body_weights WHERE id = :id")
+    suspend fun deleteById(id: Long)
+
+    @Query("DELETE FROM body_weights")
+    suspend fun deleteAll()
+}

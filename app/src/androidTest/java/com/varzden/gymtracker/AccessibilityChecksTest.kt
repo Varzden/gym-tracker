@@ -98,6 +98,23 @@ class AccessibilityChecksTest {
         waitForText(string(R.string.progress_stat_workouts))
         checkTopWindow()
 
+        // Body weight: the dialog with its validation message, a saved reading, then the history.
+        composeRule.onNodeWithContentDescription(string(R.string.action_log_body_weight)).performClick()
+        waitForText(string(R.string.action_save))
+        checkTopWindow()
+        composeRule.onNodeWithText(string(R.string.action_save)).performClick()
+        waitForText(string(R.string.error_weight_invalid))
+        checkTopWindow()
+        composeRule.onNode(hasSetTextAction()).performTextInput("77")
+        composeRule.onNodeWithText(string(R.string.action_save)).performClick()
+        waitForText(string(R.string.snackbar_body_weight_saved))
+        checkTopWindow()
+        composeRule.onNodeWithText("77", substring = true).performClick()
+        waitForText(string(R.string.body_weight_stat_change))
+        checkTopWindow()
+        composeRule.onNodeWithContentDescription(string(R.string.cd_back)).performClick()
+        waitForText(string(R.string.progress_stat_workouts))
+
         // Exercise detail, then deleting the entry: the snackbar with Undo.
         composeRule.onNodeWithText(firstExercise).performClick()
         waitForText(string(R.string.detail_history_title))

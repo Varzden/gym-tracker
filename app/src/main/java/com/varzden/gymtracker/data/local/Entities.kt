@@ -55,6 +55,14 @@ data class SetLogEntity(
     val loggedAt: Long,
 )
 
+/** One body-weight reading. The repository keeps at most one per calendar day. */
+@Entity(tableName = "body_weights", indices = [Index("loggedAt")])
+data class BodyWeightEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val weightKg: Double,
+    val loggedAt: Long,
+)
+
 /** Query result row: a day plus the timestamp of the newest entry on any of its exercises. */
 data class WorkoutDayWithLastTrained(
     @Embedded val day: WorkoutDayEntity,

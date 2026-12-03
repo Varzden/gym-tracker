@@ -26,12 +26,16 @@ val Context.displayLocale: Locale get() = resources.configuration.locales[0]
 val LocalWeightUnit = compositionLocalOf { WeightUnit.KG }
 
 /** A stored weight in the chosen unit: "82.5 kg" or "181.88 lb", with a comma where the region writes one. */
-fun formatWeight(context: Context, weightKg: Double, unit: WeightUnit): String {
-    val number = SetEntryParser.formatWeight(weightKg, context.displayLocale, unit)
-    return when (unit) {
-        WeightUnit.KG -> context.getString(R.string.format_weight_kg, number)
-        WeightUnit.LB -> context.getString(R.string.format_weight_lb, number)
-    }
+fun formatWeight(context: Context, weightKg: Double, unit: WeightUnit): String =
+    withUnit(context, SetEntryParser.formatWeight(weightKg, context.displayLocale, unit), unit)
+
+/** How much a weight went up or down, in the chosen unit: "+1.5 kg", "−0.8 kg" or "0 kg". */
+fun formatWeightChange(context: Context, deltaKg: Double, unit: WeightUnit): String =
+    withUnit(context, SetEntryParser.formatWeightChange(deltaKg, context.displayLocale, unit), unit)
+
+private fun withUnit(context: Context, number: String, unit: WeightUnit): String = when (unit) {
+    WeightUnit.KG -> context.getString(R.string.format_weight_kg, number)
+    WeightUnit.LB -> context.getString(R.string.format_weight_lb, number)
 }
 
 /** The label of a weight field: "kg" or "lb". */

@@ -24,6 +24,7 @@ object AppIcons {
     val FitnessCenter: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_fitness_center)
     val History: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_history)
     val Info: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_info)
+    val MonitorWeight: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_monitor_weight)
     val MoreVert: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_more_vert)
     val Palette: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_palette)
     val Policy: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_policy)

@@ -5,6 +5,7 @@ import com.varzden.gymtracker.domain.model.WeightUnit
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
+import kotlin.math.abs
 
 /**
  * What the weight / sets / reps fields hold, checked. A field left blank is fine, as long as
@@ -74,6 +75,19 @@ object SetEntryParser {
         val symbols = DecimalFormatSymbols(Locale.ROOT)
         if (DecimalFormatSymbols.getInstance(locale).decimalSeparator == ',') symbols.decimalSeparator = ','
         return DecimalFormat(WEIGHT_PATTERN, symbols).format(unit.fromKg(weightKg))
+    }
+
+    /**
+     * A difference between two weights with its sign, in [unit]: "+1.5", "−0.8", or a plain "0"
+     * when it rounds to nothing.
+     */
+    fun formatWeightChange(deltaKg: Double, locale: Locale, unit: WeightUnit = WeightUnit.KG): String {
+        val size = formatWeight(abs(deltaKg), locale, unit)
+        return when {
+            size == "0" -> size
+            deltaKg > 0 -> "+$size"
+            else -> "−$size"
+        }
     }
 
     /** Room for "1000.25". */

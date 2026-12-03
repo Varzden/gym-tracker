@@ -1,9 +1,12 @@
 package com.varzden.gymtracker.testing
 
+import com.varzden.gymtracker.data.backup.BackupBodyWeight
+import com.varzden.gymtracker.data.backup.BackupContent
 import com.varzden.gymtracker.data.backup.BackupDay
 import com.varzden.gymtracker.data.backup.BackupExercise
 import com.varzden.gymtracker.data.backup.BackupLog
 import com.varzden.gymtracker.data.repository.WorkoutRepository
+import com.varzden.gymtracker.domain.model.BodyWeight
 import com.varzden.gymtracker.domain.model.Exercise
 import com.varzden.gymtracker.domain.model.ExerciseSummary
 import com.varzden.gymtracker.domain.model.MoveDirection
@@ -24,11 +27,15 @@ class FakeWorkoutRepository : WorkoutRepository {
     private val days = MutableStateFlow<List<WorkoutDay>>(emptyList())
     private val exercises = MutableStateFlow<List<Exercise>>(emptyList())
     private val logs = MutableStateFlow<List<SetLog>>(emptyList())
+    private val bodyWeights = MutableStateFlow<List<BodyWeight>>(emptyList())
     private var nextId = 1L
 
     val currentDays: List<WorkoutDay> get() = days.value.sortedBy { it.position }
     val currentExercises: List<Exercise> get() = exercises.value
     val currentLogs: List<SetLog> get() = logs.value
+
+    /** Newest first, as the repository hands them out. */
+    val currentBodyWeights: List<BodyWeight> get() = bodyWeights.value.sortedByDescending { it.loggedAt }
 
     override fun observeDays(): Flow<List<WorkoutDay>> =
         combine(days, exercises, logs) { dayList, exerciseList, logList ->
@@ -128,7 +135,37 @@ class FakeWorkoutRepository : WorkoutRepository {
         logs.update { list -> list.filter { it.id != logId } }
     }
 
-    override suspend fun snapshot(): List<BackupDay> = currentDays.map { day ->
+    override fun observeBodyWeights(): Flow<List<BodyWeight>> =
+        bodyWeights.map { list -> list.sortedByDescending { it.loggedAt } }
+
+    /** One reading per calendar day, counted in UTC: the tests run on fixed clocks in that zone. */
+    override suspend fun logBodyWeight(weightKg: Double, loggedAt: Long): Long {
+        val sameDay = bodyWeights.value.firstOrNull { it.loggedAt / DAY_MILLIS == loggedAt / DAY_MILLIS }
+        if (sameDay != null) {
+            bodyWeights.update { list ->
+                list.map { if (it.id == sameDay.id) it.copy(weightKg = weightKg, loggedAt = loggedAt) else it }
+            }
+            return sameDay.id
+        }
+        val id = nextId++
+        bodyWeights.update { it + BodyWeight(id, weightKg, loggedAt) }
+        return id
+    }
+
+    override suspend fun updateBodyWeight(id: Long, weightKg: Double) {
+        bodyWeights.update { list -> list.map { if (it.id == id) it.copy(weightKg = weightKg) else it } }
+    }
+
+    override suspend fun deleteBodyWeight(id: Long) {
+        bodyWeights.update { list -> list.filter { it.id != id } }
+    }
+
+    override suspend fun snapshot(): BackupContent = BackupContent(
+        days = snapshotDays(),
+        bodyWeights = bodyWeights.value.sortedBy { it.loggedAt }.map { BackupBodyWeight(it.weightKg, it.loggedAt) },
+    )
+
+    private fun snapshotDays(): List<BackupDay> = currentDays.map { day ->
         BackupDay(
             name = day.name,
             exercises = exercises.value.filter { it.dayId == day.id }.sortedBy { it.position }.map { exercise ->
@@ -143,16 +180,21 @@ class FakeWorkoutRepository : WorkoutRepository {
         )
     }
 
-    override suspend fun restore(days: List<BackupDay>) {
-        this.days.value = emptyList()
+    override suspend fun restore(content: BackupContent) {
+        days.value = emptyList()
         exercises.value = emptyList()
         logs.value = emptyList()
-        days.forEach { day ->
+        bodyWeights.value = content.bodyWeights.map { BodyWeight(nextId++, it.weightKg, it.loggedAt) }
+        content.days.forEach { day ->
             val dayId = addDay(day.name)
             day.exercises.forEach { exercise ->
                 val exerciseId = addExercise(dayId, exercise.name, exercise.target)
                 exercise.logs.forEach { log -> logSet(exerciseId, SetEntry(log.weightKg, log.sets, log.reps), log.loggedAt) }
             }
         }
+    }
+
+    private companion object {
+        const val DAY_MILLIS = 24 * 60 * 60 * 1000L
     }
 }

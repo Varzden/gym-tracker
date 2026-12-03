@@ -95,7 +95,7 @@ class SettingsViewModel(
     fun exportBackup(location: String) {
         viewModelScope.launch {
             val event = try {
-                val backup = BackupFile(exportedAt = clock.millis(), days = repository.snapshot())
+                val backup = BackupFile.of(repository.snapshot(), exportedAt = clock.millis())
                 backupFiles.write(location, BackupCodec.encode(backup))
                 SettingsEvent.BackupExported
             } catch (error: Exception) {
@@ -111,7 +111,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             val event = try {
                 val backup = BackupCodec.decode(backupFiles.read(location))
-                repository.restore(backup.days)
+                repository.restore(backup.content)
                 SettingsEvent.BackupRestored
             } catch (error: InvalidBackupException) {
                 Log.w(TAG, "Backup file rejected", error)

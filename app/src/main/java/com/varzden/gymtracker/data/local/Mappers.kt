@@ -1,5 +1,6 @@
 package com.varzden.gymtracker.data.local
 
+import com.varzden.gymtracker.domain.model.BodyWeight
 import com.varzden.gymtracker.domain.model.Exercise
 import com.varzden.gymtracker.domain.model.ExerciseSummary
 import com.varzden.gymtracker.domain.model.SetLog
@@ -18,6 +19,8 @@ fun SetLogEntity.toDomain() = SetLog(
     reps = reps,
     loggedAt = loggedAt,
 )
+
+fun BodyWeightEntity.toDomain() = BodyWeight(id = id, weightKg = weightKg, loggedAt = loggedAt)
 
 fun ExerciseWithLatestLog.toDomain(): ExerciseSummary {
     val latest = logId?.let { id ->

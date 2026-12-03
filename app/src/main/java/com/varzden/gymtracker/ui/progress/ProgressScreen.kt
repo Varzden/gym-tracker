@@ -20,11 +20,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,6 +41,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.ExerciseProgress
+import com.varzden.gymtracker.ui.bodyweight.BodyWeightDialogs
+import com.varzden.gymtracker.ui.bodyweight.BodyWeightEvent
+import com.varzden.gymtracker.ui.bodyweight.BodyWeightSummary
+import com.varzden.gymtracker.ui.bodyweight.BodyWeightViewModel
 import com.varzden.gymtracker.ui.components.EmptyState
 import com.varzden.gymtracker.ui.components.GroupPosition
 import com.varzden.gymtracker.ui.components.GroupedRow
@@ -50,17 +59,36 @@ import com.varzden.gymtracker.ui.components.relativeDay
 import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
 import com.varzden.gymtracker.ui.theme.tabular
+import kotlinx.coroutines.launch
 
-/** The progress tab: a few totals and every exercise with its best weight and a trend line. */
+/**
+ * The progress tab: a few totals, the body weight, and every exercise with its best weight and a
+ * trend line. Body weight has its own view model, shared with its history screen.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProgressScreen(
     onOpenExercise: (exerciseId: Long) -> Unit,
+    onOpenBodyWeight: () -> Unit,
     onOpenWorkout: () -> Unit,
     onOpenSettings: () -> Unit,
     viewModel: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
+    bodyWeightViewModel: BodyWeightViewModel = viewModel(factory = BodyWeightViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val bodyWeight by bodyWeightViewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val bodyWeightSavedMessage = stringResource(R.string.snackbar_body_weight_saved)
+
+    LaunchedEffect(bodyWeightViewModel) {
+        bodyWeightViewModel.uiEvents.collect { event ->
+            // Only logging happens on this screen; editing and deleting live in the history.
+            if (event == BodyWeightEvent.Saved) {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                launch { snackbarHostState.showSnackbar(bodyWeightSavedMessage, duration = SnackbarDuration.Short) }
+            }
+        }
+    }
 
     // Window insets are handled by the app shell; see GymTrackerApp.
     Scaffold(
@@ -77,26 +105,50 @@ fun ProgressScreen(
                 windowInsets = WindowInsets(0),
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
-        when {
-            uiState.isLoading -> Unit
-            uiState.isEmpty -> EmptyState(
-                icon = AppIcons.TrendingUp,
-                title = stringResource(R.string.progress_empty_title),
-                message = stringResource(R.string.progress_empty_message),
-                modifier = Modifier.padding(innerPadding),
-                action = {
-                    Button(onClick = onOpenWorkout) { Text(stringResource(R.string.action_log_workout)) }
-                },
+        val bodyWeightSection: @Composable () -> Unit = {
+            SectionHeader(stringResource(R.string.body_weight_title))
+            BodyWeightSummary(
+                uiState = bodyWeight,
+                onOpen = onOpenBodyWeight,
+                onLog = bodyWeightViewModel::showLogDialog,
             )
-            else -> ProgressList(uiState, onOpenExercise, Modifier.padding(innerPadding))
+        }
+        when {
+            uiState.isLoading || bodyWeight.isLoading -> Unit
+            // No workout yet: the body weight can be logged all the same, above the empty state.
+            uiState.isEmpty -> Column(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .fillMaxSize(),
+            ) {
+                Column(modifier = Modifier.padding(horizontal = Spacing.lg)) { bodyWeightSection() }
+                EmptyState(
+                    icon = AppIcons.TrendingUp,
+                    title = stringResource(R.string.progress_empty_title),
+                    message = stringResource(R.string.progress_empty_message),
+                    modifier = Modifier.weight(1f),
+                    action = {
+                        Button(onClick = onOpenWorkout) { Text(stringResource(R.string.action_log_workout)) }
+                    },
+                )
+            }
+            else -> ProgressList(uiState, bodyWeightSection, onOpenExercise, Modifier.padding(innerPadding))
         }
     }
+
+    BodyWeightDialogs(
+        uiState = bodyWeight,
+        onConfirm = bodyWeightViewModel::confirm,
+        onDismiss = bodyWeightViewModel::dismissDialog,
+    )
 }
 
 @Composable
 private fun ProgressList(
     uiState: ProgressUiState,
+    bodyWeightSection: @Composable () -> Unit,
     onOpenExercise: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -113,6 +165,7 @@ private fun ProgressList(
                 ),
             )
         }
+        item(key = "body_weight") { Column { bodyWeightSection() } }
         uiState.groupedByDay.forEach { (dayName, rows) ->
             item(key = "day:$dayName") { SectionHeader(dayName) }
             itemsIndexed(rows, key = { _, row -> row.exercise.id }) { index, row ->

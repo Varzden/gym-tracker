@@ -1,7 +1,15 @@
 package com.varzden.gymtracker.ui.exercise
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -14,13 +22,47 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
+import com.varzden.gymtracker.R
 import com.varzden.gymtracker.ui.components.formatShortDate
 import com.varzden.gymtracker.ui.components.LocalWeightUnit
 import com.varzden.gymtracker.ui.components.formatWeight
+import com.varzden.gymtracker.ui.theme.Spacing
 import kotlin.math.max
+
+/** The chart in its card, or [hint] while there are fewer than two points to connect. */
+@Composable
+fun WeightChartCard(points: List<ChartPoint>, hint: String, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(modifier = Modifier.padding(Spacing.lg)) {
+            Text(
+                text = stringResource(R.string.detail_chart_title),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Spacer(Modifier.height(Spacing.md))
+            if (points.size >= 2) {
+                WeightProgressChart(
+                    points = points,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(CHART_HEIGHT),
+                )
+            } else {
+                Text(
+                    text = hint,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
 
 /**
  * A small line chart of weight over time, drawn directly on a Canvas so the app has no charting
@@ -122,6 +164,8 @@ fun WeightProgressChart(points: List<ChartPoint>, modifier: Modifier = Modifier)
 private data class ChartLabels(val max: String, val min: String, val start: String, val end: String)
 
 private const val MAX_DOTS = 40
+
+private val CHART_HEIGHT = 180.dp
 
 private val DOT_RADIUS = 4.dp
 private val HALO_WIDTH = 1.5.dp

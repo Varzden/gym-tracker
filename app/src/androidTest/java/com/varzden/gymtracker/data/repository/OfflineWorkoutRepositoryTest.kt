@@ -141,6 +141,33 @@ class OfflineWorkoutRepositoryTest {
     }
 
     @Test
+    fun bodyWeightKeepsOneReadingPerDayNewestFirst() = runTest {
+        val first = repository.logBodyWeight(84.0, DAY_START + 7 * HOUR)
+        // Later the same day: a correction, not a second reading.
+        val corrected = repository.logBodyWeight(83.6, DAY_START + 20 * HOUR)
+        repository.logBodyWeight(83.1, DAY_START + 24 * HOUR)
+
+        assertEquals(first, corrected)
+        val readings = repository.observeBodyWeights().first()
+        assertEquals(listOf(83.1, 83.6), readings.map { it.weightKg })
+        assertEquals(DAY_START + 20 * HOUR, readings.last().loggedAt)
+    }
+
+    @Test
+    fun bodyWeightReadingsCanBeEditedAndDeleted() = runTest {
+        val id = repository.logBodyWeight(84.0, DAY_START)
+        repository.logBodyWeight(83.0, DAY_START + 24 * HOUR)
+
+        repository.updateBodyWeight(id, 84.5)
+        val edited = repository.observeBodyWeights().first().last()
+        assertEquals(84.5, edited.weightKg, 0.0)
+        assertEquals(DAY_START, edited.loggedAt)
+
+        repository.deleteBodyWeight(id)
+        assertEquals(listOf(83.0), repository.observeBodyWeights().first().map { it.weightKg })
+    }
+
+    @Test
     fun snapshotAndRestoreRoundTripAndReplaceExistingData() = runTest {
         val push = repository.addDay("Push")
         val pull = repository.addDay("Pull")
@@ -149,15 +176,22 @@ class OfflineWorkoutRepositoryTest {
         repository.addExercise(pull, "Row", "4x8")
         repository.logSet(bench, SetEntry(80.0, 4, "8"), DAY_START)
         repository.logSet(bench, SetEntry(82.5, 4, "6"), DAY_START + 48 * HOUR)
+        repository.logBodyWeight(84.0, DAY_START)
+        repository.logBodyWeight(83.5, DAY_START + 48 * HOUR)
 
         val snapshot = repository.snapshot()
-        assertEquals(listOf("Push", "Pull"), snapshot.map { it.name })
-        assertEquals(listOf("Bench Press", "Dips"), snapshot[0].exercises.map { it.name })
-        assertEquals(listOf(80.0, 82.5), snapshot[0].exercises[0].logs.map { it.weightKg })
+        assertEquals(listOf("Push", "Pull"), snapshot.days.map { it.name })
+        assertEquals(listOf("Bench Press", "Dips"), snapshot.days[0].exercises.map { it.name })
+        assertEquals(listOf(80.0, 82.5), snapshot.days[0].exercises[0].logs.map { it.weightKg })
+        assertEquals(listOf(84.0, 83.5), snapshot.bodyWeights.map { it.weightKg })
 
         repository.addDay("Legs")
         repository.deleteExercise(bench)
+        repository.logBodyWeight(90.0, DAY_START + 96 * HOUR)
         repository.restore(snapshot)
+
+        assertEquals(listOf(83.5, 84.0), repository.observeBodyWeights().first().map { it.weightKg })
+        assertEquals(DAY_START, repository.observeBodyWeights().first().last().loggedAt)
 
         assertEquals(listOf("Push", "Pull"), repository.observeDays().first().map { it.name })
         val restoredPush = repository.observeDays().first().first { it.name == "Push" }

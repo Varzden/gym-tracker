@@ -151,6 +151,16 @@ class SetEntryParserTest {
         assertTrue(SetEntryParser.validate("0", "3", "5", WeightUnit.LB).weightInvalid)
     }
 
+    @Test
+    fun `a change in weight carries its sign, and none when it rounds to nothing`() {
+        assertEquals("+1.5", SetEntryParser.formatWeightChange(1.5, Locale.ENGLISH))
+        assertEquals("−0.8", SetEntryParser.formatWeightChange(-0.8, Locale.ENGLISH))
+        assertEquals("−0,8", SetEntryParser.formatWeightChange(-0.8, CROATIAN))
+        assertEquals("0", SetEntryParser.formatWeightChange(0.0, Locale.ENGLISH))
+        assertEquals("0", SetEntryParser.formatWeightChange(-0.001, Locale.ENGLISH))
+        assertEquals("+2.2", SetEntryParser.formatWeightChange(1.0, Locale.ENGLISH, WeightUnit.LB))
+    }
+
     private companion object {
         val CROATIAN: Locale = Locale.forLanguageTag("hr")
     }

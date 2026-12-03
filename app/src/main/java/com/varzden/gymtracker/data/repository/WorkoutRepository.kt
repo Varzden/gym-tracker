@@ -1,6 +1,7 @@
 package com.varzden.gymtracker.data.repository
 
-import com.varzden.gymtracker.data.backup.BackupDay
+import com.varzden.gymtracker.data.backup.BackupContent
+import com.varzden.gymtracker.domain.model.BodyWeight
 import com.varzden.gymtracker.domain.model.Exercise
 import com.varzden.gymtracker.domain.model.ExerciseSummary
 import com.varzden.gymtracker.domain.model.MoveDirection
@@ -10,7 +11,7 @@ import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.domain.model.WorkoutDay
 import kotlinx.coroutines.flow.Flow
 
-/** Single source of truth for workout days, exercises and logged entries. */
+/** Single source of truth for workout days, exercises, logged entries and body weight. */
 interface WorkoutRepository {
     fun observeDays(): Flow<List<WorkoutDay>>
     fun observeExerciseSummaries(dayId: Long): Flow<List<ExerciseSummary>>
@@ -40,9 +41,22 @@ interface WorkoutRepository {
     suspend fun updateSetLog(logId: Long, entry: SetEntry)
     suspend fun deleteSetLog(logId: Long)
 
-    /** Everything the user has entered, in a form suitable for a backup file. */
-    suspend fun snapshot(): List<BackupDay>
+    /** Every body-weight reading, newest first. */
+    fun observeBodyWeights(): Flow<List<BodyWeight>>
 
-    /** Replaces all days, exercises and history with the given snapshot, atomically. */
-    suspend fun restore(days: List<BackupDay>)
+    /**
+     * Records the body weight. A reading that already exists on the same calendar day is
+     * replaced, so weighing in twice or correcting a typo never leaves two readings for one day.
+     */
+    suspend fun logBodyWeight(weightKg: Double, loggedAt: Long = System.currentTimeMillis()): Long
+
+    /** Changes the value of an existing reading; its date is kept. */
+    suspend fun updateBodyWeight(id: Long, weightKg: Double)
+    suspend fun deleteBodyWeight(id: Long)
+
+    /** Everything the user has entered, in a form suitable for a backup file. */
+    suspend fun snapshot(): BackupContent
+
+    /** Replaces all days, exercises, history and body-weight readings with the given snapshot, atomically. */
+    suspend fun restore(content: BackupContent)
 }

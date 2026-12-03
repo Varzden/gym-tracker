@@ -1,0 +1,33 @@
+Gym Tracker je mali i brz dnevnik za trening snage. Radi jednu stvar: završiš seriju, dodirneš jednom i zapisano je.
+
+<b>Napravljen za vrijeme između serija</b>
+• Dani treninga su kartice: Push / Pull / Legs, gornji / donji dio ili kako god dijeliš trening.
+• Svaka vježba već ima upisano ono što si napravio prošli put. Isto kao zadnji put? Jedan dodir.
+• Napravio si više? Promijeni težinu, serije ili ponavljanja i spremi.
+• Vježba koju si danas zabilježio označena je kao odrađena, pa uvijek vidiš što je ostalo.
+• Aplikacija se otvara na danu koji najdulje nisi trenirao, pa je prava kartica već otvorena.
+
+<b>Odmor između serija</b>
+• Odbrojavanje od 1 do 3 minute koje kreće kad spremiš unos, ako ga uključiš.
+• Radi i kad je zaslon zaključan te zavibrira kad odmor završi.
+• Dodaj 30 sekundi ili preskoči, iz aplikacije ili iz obavijesti.
+
+<b>Prati napredak</b>
+• Graf težine kroz vrijeme za svaku vježbu.
+• Najbolja i zadnja težina, broj treninga i cijela povijest koju možeš uređivati.
+• Pregled svih vježbi i broj dana koje si trenirao, ukupno i u zadnjih tjedan dana.
+
+<b>Tvoji podaci ostaju tvoji</b>
+• Radi potpuno bez interneta. Aplikacija uopće nema dopuštenje za pristup internetu.
+• Bez računa, bez reklama, bez analitike.
+• Izvezi sve u datoteku kad god želiš i vrati na drugom mobitelu.
+
+<b>Sitnice koje znače</b>
+• Svijetla i tamna tema.
+• Hrvatski i engleski.
+• Čitljiva i s najvećim fontom sustava, a radi i s čitačem zaslona.
+• Cilj u slobodnom obliku, npr. 4x8-10, uz svaku vježbu.
+
+Težine se bilježe u kilogramima.
+
+Gym Tracker je otvorenog koda: github.com/Varzden/gym-tracker

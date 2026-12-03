@@ -1,0 +1,33 @@
+Gym Tracker is a small, fast workout log for strength training. It does one job: you finish a set, you tap once, and it is written down.
+
+<b>Built for the time between sets</b>
+• Your training days are tabs: Push / Pull / Legs, Upper / Lower, or whatever your split is.
+• Every exercise card is pre-filled with what you did last time. Same again? One tap.
+• Did more? Change the weight, sets or reps and save.
+• A card you have logged today is marked as done, so you always see what is left.
+• The app opens on the day you trained least recently, so the right tab is already there.
+
+<b>Rest timer</b>
+• Optional countdown of 1 to 3 minutes that starts when you save.
+• Keeps running with the screen locked and vibrates when the rest is over.
+• Add 30 seconds or skip, from the app or from the notification.
+
+<b>See your progress</b>
+• A chart of the weight on every exercise over time.
+• Best and latest weight, number of workouts, full history you can edit.
+• An overview of all exercises with how many days you trained, in total and in the last week.
+
+<b>Your data stays yours</b>
+• Works fully offline. The app has no internet permission at all.
+• No account, no ads, no analytics.
+• Export everything to a file whenever you want and restore it on another phone.
+
+<b>Details that matter</b>
+• Light and dark theme.
+• English and Croatian.
+• Readable at the largest system font size and usable with a screen reader.
+• Free-text targets such as 4x8-10 next to every exercise.
+
+Weights are logged in kilograms.
+
+Gym Tracker is open source: github.com/Varzden/gym-tracker

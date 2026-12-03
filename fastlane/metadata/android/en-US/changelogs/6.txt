@@ -1,0 +1,5 @@
+First release on Google Play.
+• One-tap logging with cards pre-filled from your last entry
+• Rest timer that keeps running with the screen locked
+• Progress chart and history for every exercise
+• Backup to a file and restore

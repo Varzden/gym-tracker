@@ -20,12 +20,12 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
@@ -287,7 +287,8 @@ private fun AddExerciseButton(filled: Boolean, onClick: () -> Unit, modifier: Mo
     if (filled) {
         Button(onClick = onClick, modifier = modifier, content = content)
     } else {
-        OutlinedButton(onClick = onClick, modifier = modifier, content = content)
+        // Tonal, like the plus in the top bar: easy to find at the end of the list, without the accent.
+        FilledTonalButton(onClick = onClick, modifier = modifier, content = content)
     }
 }
 

@@ -3,27 +3,34 @@ package com.varzden.gymtracker.ui.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DriveFileRenameOutline
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
@@ -123,15 +130,6 @@ private fun HomeContent(
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            if (selectedDay != null) {
-                ExtendedFloatingActionButton(
-                    onClick = { onShowDialog(HomeDialog.AddExercise) },
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.action_add_exercise)) },
-                )
-            }
-        },
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -154,9 +152,10 @@ private fun HomeContent(
                     DayTabs(days = uiState.days, selectedDayId = uiState.selectedDayId, onSelectDay = onSelectDay)
                     if (uiState.exercises.isEmpty()) {
                         EmptyState(
-                            icon = Icons.Default.PlaylistAdd,
+                            icon = Icons.AutoMirrored.Filled.PlaylistAdd,
                             title = stringResource(R.string.empty_exercises_title),
                             message = stringResource(R.string.empty_exercises_message),
+                            action = { AddExerciseButton(filled = true, onClick = { onShowDialog(HomeDialog.AddExercise) }) },
                         )
                     } else {
                         ExerciseList(
@@ -213,7 +212,7 @@ private fun ExerciseList(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         itemsIndexed(uiState.exercises, key = { _, summary -> summary.exercise.id }) { index, summary ->
@@ -231,6 +230,33 @@ private fun ExerciseList(
                 modifier = Modifier.animateItem(),
             )
         }
+        item(key = "add_exercise") {
+            AddExerciseButton(
+                filled = false,
+                onClick = { onShowDialog(HomeDialog.AddExercise) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateItem(),
+            )
+        }
+    }
+}
+
+/**
+ * Adding an exercise is rare next to logging one, so it lives at the end of the list (and in the
+ * day menu) rather than in a floating button that would sit on top of the cards.
+ */
+@Composable
+private fun AddExerciseButton(filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val content: @Composable RowScope.() -> Unit = {
+        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+        Text(stringResource(R.string.action_add_exercise))
+    }
+    if (filled) {
+        Button(onClick = onClick, modifier = modifier, content = content)
+    } else {
+        OutlinedButton(onClick = onClick, modifier = modifier, content = content)
     }
 }
 
@@ -251,6 +277,14 @@ private fun DayMenu(
         Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_more_options))
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        if (selectedDay != null) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_add_exercise)) },
+                leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
+                onClick = { open(HomeDialog.AddExercise) },
+            )
+            HorizontalDivider()
+        }
         DropdownMenuItem(
             text = { Text(stringResource(R.string.action_add_day)) },
             leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },

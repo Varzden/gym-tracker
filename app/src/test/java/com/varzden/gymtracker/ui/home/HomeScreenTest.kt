@@ -99,6 +99,19 @@ class HomeScreenTest {
     }
 
     @Test
+    fun addingAnExerciseIsOfferedAtTheEndOfTheListAndOnAnEmptyDay() {
+        runBlocking { repository.addDay("Legs") }
+        showHome()
+
+        composeRule.onNodeWithText(string(R.string.action_add_exercise), useUnmergedTree = true).assertIsDisplayed()
+
+        composeRule.onNodeWithText("Legs").performClick()
+
+        composeRule.onNodeWithText(string(R.string.empty_exercises_title)).assertIsDisplayed()
+        composeRule.onNodeWithText(string(R.string.action_add_exercise), useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
     fun switchingTheDayTabShowsThatDaysExercises() {
         showHome()
         composeRule.onNodeWithText("Bench Press").assertIsDisplayed()

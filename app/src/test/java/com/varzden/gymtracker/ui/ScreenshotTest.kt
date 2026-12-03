@@ -63,6 +63,7 @@ class ScreenshotTest {
     private val clock: Clock = Clock.fixed(NOW, ZoneOffset.UTC)
     private val previousZone: TimeZone = TimeZone.getDefault()
     private var benchId = 0L
+    private var legsId = 0L
 
     @Before
     fun setUp(): Unit = runBlocking {
@@ -73,6 +74,7 @@ class ScreenshotTest {
         val push = repository.addDay("Push")
         val pull = repository.addDay("Pull")
         val legs = repository.addDay("Legs")
+        legsId = legs
 
         benchId = repository.addExercise(push, "Bench Press", "4x6-8")
         log(benchId, 38 to 70.0, 31 to 72.5, 24 to 75.0, 19 to 77.5, 15 to 80.0, 10 to 82.5, 5 to 85.0, 2 to 85.0, 0 to 87.5)
@@ -97,11 +99,12 @@ class ScreenshotTest {
         }
     }
 
-    private fun homeViewModel() = HomeViewModel(
+    /** [selectedDayId] restores a tab the way process death would; null lets the app suggest one. */
+    private fun homeViewModel(selectedDayId: Long? = null) = HomeViewModel(
         repository = repository,
         userPreferences = UserPreferencesRepository(InMemoryDataStore()),
         restTimer = RestTimer(CoroutineScope(SupervisorJob() + Dispatchers.Main)),
-        savedStateHandle = SavedStateHandle(),
+        savedStateHandle = SavedStateHandle(selectedDayId?.let { mapOf("selected_day_id" to it) }.orEmpty()),
         clock = clock,
     )
 
@@ -109,6 +112,15 @@ class ScreenshotTest {
     fun home() {
         val viewModel = homeViewModel()
         composeRule.captureVariants("home") {
+            HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+        }
+    }
+
+    /** A day short enough to show where the list ends: with the button that adds an exercise. */
+    @Test
+    fun homeEndOfList() {
+        val viewModel = homeViewModel(selectedDayId = legsId)
+        composeRule.captureVariants("home_end", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
             HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
         }
     }

@@ -123,7 +123,8 @@ fun ExerciseCard(
                         Text(
                             text = stringResource(R.string.target_format, exercise.target),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            // Neutral on purpose: on a card the accent colour means "done today".
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     EntryStatus(

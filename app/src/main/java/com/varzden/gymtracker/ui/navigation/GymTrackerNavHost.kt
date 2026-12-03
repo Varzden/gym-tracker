@@ -148,6 +148,7 @@ fun GymTrackerApp(
                 ProgressScreen(
                     onOpenExercise = { exerciseId -> navController.navigate(ExerciseDetailRoute(exerciseId)) },
                     onOpenWorkout = { navController.navigateToTopLevel(TopLevelDestination.WORKOUT) },
+                    onOpenSettings = { navController.navigate(SettingsRoute) },
                 )
             }
             composable<ExerciseDetailRoute> {

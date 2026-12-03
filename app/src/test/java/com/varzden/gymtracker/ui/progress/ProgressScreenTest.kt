@@ -56,7 +56,12 @@ class ProgressScreenTest {
         val viewModel = ProgressViewModel(repository, clock)
         composeRule.setContent {
             GymTrackerTheme {
-                ProgressScreen(onOpenExercise = { opened = it }, onOpenWorkout = { workoutOpened = true }, viewModel = viewModel)
+                ProgressScreen(
+                    onOpenExercise = { opened = it },
+                    onOpenWorkout = { workoutOpened = true },
+                    onOpenSettings = {},
+                    viewModel = viewModel,
+                )
             }
         }
     }
@@ -88,7 +93,9 @@ class ProgressScreenTest {
         composeRule.onNode(hasText("Push") and isHeading()).assertIsDisplayed()
         composeRule.onNode(hasText("Pull") and isHeading()).assertIsDisplayed()
         composeRule.onNodeWithText("Bench Press").assertIsDisplayed()
-        composeRule.onNodeWithText(string(R.string.format_weight_kg, "85")).assertIsDisplayed()
+        // The weight on a row is the best one and is labelled as such, in the same item for a screen reader.
+        composeRule.onNode(hasText(string(R.string.format_weight_kg, "85")) and hasText(string(R.string.stat_best)))
+            .assertIsDisplayed()
         composeRule.onAllNodesWithText(string(R.string.nothing_logged_yet)).assertCountEquals(2) // Dips, Barbell Row
         composeRule.onNodeWithText(string(R.string.progress_stat_workouts)).assertIsDisplayed()
 

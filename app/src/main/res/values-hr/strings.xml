@@ -138,7 +138,7 @@
 
     <!-- Exercise detail -->
     <string name="detail_stat_workouts">Treninzi</string>
-    <string name="detail_stat_best">Najbolje</string>
+    <string name="stat_best">Najbolje</string>
     <string name="detail_stat_last">Zadnje</string>
     <string name="detail_chart_title">Težina kroz vrijeme</string>
     <string name="detail_chart_hint">Zabilježi težinu barem dva dana i ovdje će se prikazati tvoj napredak.</string>

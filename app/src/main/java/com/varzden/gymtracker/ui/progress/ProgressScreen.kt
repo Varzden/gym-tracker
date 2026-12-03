@@ -16,6 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,6 +56,7 @@ import com.varzden.gymtracker.ui.theme.tabular
 fun ProgressScreen(
     onOpenExercise: (exerciseId: Long) -> Unit,
     onOpenWorkout: () -> Unit,
+    onOpenSettings: () -> Unit,
     viewModel: ProgressViewModel = viewModel(factory = ProgressViewModel.Factory),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -65,6 +67,11 @@ fun ProgressScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.progress_title)) },
+                actions = {
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(AppIcons.Settings, contentDescription = stringResource(R.string.settings_title))
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                 windowInsets = WindowInsets(0),
             )
@@ -153,17 +160,26 @@ private fun ProgressRow(
                 modifier = Modifier.padding(top = Spacing.xs),
             )
         }
+        // The number is the best weight, not the latest one, and says so.
         val best: @Composable (Modifier) -> Unit = { bestModifier ->
-            Text(
-                text = row.bestWeightKg?.let { formatWeightKg(context, it) }
-                    ?: stringResource(R.string.detail_no_value),
-                style = MaterialTheme.typography.titleMedium.tabular,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.End,
-                maxLines = 1,
-                softWrap = false,
-                modifier = bestModifier,
-            )
+            Column(horizontalAlignment = Alignment.End, modifier = bestModifier) {
+                Text(
+                    text = row.bestWeightKg?.let { formatWeightKg(context, it) }
+                        ?: stringResource(R.string.detail_no_value),
+                    style = MaterialTheme.typography.titleMedium.tabular,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+                if (row.bestWeightKg != null) {
+                    Text(
+                        text = stringResource(R.string.stat_best),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = Spacing.xs),
+                    )
+                }
+            }
         }
         val rowModifier = Modifier
             .clickable(onClickLabel = openHistory, onClick = onClick)
@@ -198,5 +214,5 @@ private fun ProgressRow(
 private val SPARKLINE_WIDTH = 64.dp
 private val SPARKLINE_HEIGHT = 28.dp
 
-/** Keeps the weights in one right-aligned column without ever limiting their height. */
+/** Keeps the weights in one end-aligned column without ever limiting their height. */
 private val BEST_WEIGHT_MIN_WIDTH = 72.dp

@@ -136,7 +136,7 @@
 
     <!-- Exercise detail -->
     <string name="detail_stat_workouts">Workouts</string>
-    <string name="detail_stat_best">Best</string>
+    <string name="stat_best">Best</string>
     <string name="detail_stat_last">Last</string>
     <string name="detail_chart_title">Weight over time</string>
     <string name="detail_chart_hint">Log a weight on at least two days and your progress will show up here.</string>

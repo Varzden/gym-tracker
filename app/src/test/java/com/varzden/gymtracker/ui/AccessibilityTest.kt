@@ -73,6 +73,6 @@ class AccessibilityTest {
 
         composeRule.onNode(hasText(string(R.string.detail_history_title)) and isHeading()).assertExists()
         // Label and value are merged, so TalkBack says "85 kg, Best" instead of two unrelated stops.
-        composeRule.onNode(hasText(string(R.string.detail_stat_best)) and hasText("85 kg")).assertExists()
+        composeRule.onNode(hasText(string(R.string.stat_best)) and hasText("85 kg")).assertExists()
     }
 }

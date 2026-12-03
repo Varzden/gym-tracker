@@ -211,7 +211,7 @@ class ScreenshotTest {
     fun progress() {
         val viewModel = progressViewModel()
         composeRule.captureVariants("progress") {
-            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, viewModel = viewModel)
+            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, onOpenSettings = {}, viewModel = viewModel)
         }
     }
 
@@ -219,7 +219,7 @@ class ScreenshotTest {
     fun progressWithNothingLogged() {
         val viewModel = progressViewModel(FakeWorkoutRepository())
         composeRule.captureVariants("progress_empty", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
-            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, viewModel = viewModel)
+            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, onOpenSettings = {}, viewModel = viewModel)
         }
     }
 
@@ -228,7 +228,7 @@ class ScreenshotTest {
     fun progressInLandscape() {
         val viewModel = progressViewModel()
         composeRule.captureVariants("progress_land", listOf(Variant.LIGHT)) {
-            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, viewModel = viewModel)
+            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, onOpenSettings = {}, viewModel = viewModel)
         }
     }
 
@@ -237,7 +237,7 @@ class ScreenshotTest {
     fun progressInCroatian() {
         val viewModel = progressViewModel()
         composeRule.captureVariants("progress_hr", listOf(Variant.LIGHT)) {
-            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, viewModel = viewModel)
+            ProgressScreen(onOpenExercise = {}, onOpenWorkout = {}, onOpenSettings = {}, viewModel = viewModel)
         }
     }
 

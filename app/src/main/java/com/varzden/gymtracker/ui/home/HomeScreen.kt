@@ -179,6 +179,9 @@ private fun DayTabs(
                 selected = day.id == selectedDayId,
                 onClick = { onSelectDay(day.id) },
                 text = { Text(day.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                // Without this every tab takes the accent colour and only the underline marks the selected one.
+                selectedContentColor = MaterialTheme.colorScheme.primary,
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

@@ -112,7 +112,7 @@ fun ExerciseDetailScreen(
                             Text(
                                 text = stringResource(R.string.target_format, target),
                                 style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -175,7 +175,7 @@ private fun StatsRow(uiState: ExerciseDetailUiState) {
     StatRow(
         stats = listOf(
             Stat(stringResource(R.string.detail_stat_workouts), uiState.entryCount.toString()),
-            Stat(stringResource(R.string.detail_stat_best), weightLabel(uiState.bestWeightKg)),
+            Stat(stringResource(R.string.stat_best), weightLabel(uiState.bestWeightKg)),
             Stat(stringResource(R.string.detail_stat_last), weightLabel(uiState.lastWeightKg)),
         ),
     )

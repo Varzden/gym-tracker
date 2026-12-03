@@ -14,15 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -55,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.ExerciseSummary
+import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
 import com.varzden.gymtracker.util.SetEntryParser
 
@@ -230,7 +222,7 @@ private fun SessionStatus(isDoneToday: Boolean, text: String) {
     ) {
         if (isDoneToday) {
             Icon(
-                imageVector = Icons.Default.CheckCircle,
+                imageVector = AppIcons.CheckCircle,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(STATUS_ICON_SIZE),
@@ -250,7 +242,7 @@ private fun SessionStatus(isDoneToday: Boolean, text: String) {
 @Composable
 private fun SaveButton(isDoneToday: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val icon: @Composable () -> Unit = {
-        Icon(Icons.Default.Check, contentDescription = stringResource(R.string.cd_save_session))
+        Icon(AppIcons.Check, contentDescription = stringResource(R.string.cd_save_session))
     }
     if (isDoneToday) {
         FilledTonalIconButton(onClick = onClick, enabled = enabled, content = icon)
@@ -297,15 +289,15 @@ private fun ExerciseMenu(
 
     Box {
         IconButton(onClick = { expanded = true }) {
-            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_exercise_options))
+            Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.cd_exercise_options))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            MenuItem(R.string.action_history, Icons.Default.History) { expanded = false; onOpen() }
-            MenuItem(R.string.action_edit, Icons.Default.Edit) { expanded = false; onEdit() }
-            MenuItem(R.string.action_move_up, Icons.Default.KeyboardArrowUp, enabled = canMoveUp) { expanded = false; onMoveUp() }
-            MenuItem(R.string.action_move_down, Icons.Default.KeyboardArrowDown, enabled = canMoveDown) { expanded = false; onMoveDown() }
+            MenuItem(R.string.action_history, AppIcons.History) { expanded = false; onOpen() }
+            MenuItem(R.string.action_edit, AppIcons.Edit) { expanded = false; onEdit() }
+            MenuItem(R.string.action_move_up, AppIcons.ArrowUp, enabled = canMoveUp) { expanded = false; onMoveUp() }
+            MenuItem(R.string.action_move_down, AppIcons.ArrowDown, enabled = canMoveDown) { expanded = false; onMoveDown() }
             HorizontalDivider()
-            MenuItem(R.string.action_delete, Icons.Default.DeleteOutline, tint = MaterialTheme.colorScheme.error) {
+            MenuItem(R.string.action_delete, AppIcons.Delete, tint = MaterialTheme.colorScheme.error) {
                 expanded = false
                 onDelete()
             }

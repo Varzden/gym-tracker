@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -45,6 +43,7 @@ import com.varzden.gymtracker.ui.components.Stat
 import com.varzden.gymtracker.ui.components.StatRow
 import com.varzden.gymtracker.ui.components.isTextCramped
 import com.varzden.gymtracker.ui.components.relativeDay
+import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
 import com.varzden.gymtracker.util.SetEntryParser
 
@@ -71,7 +70,7 @@ fun ProgressScreen(
         when {
             uiState.isLoading -> Unit
             uiState.isEmpty -> EmptyState(
-                icon = Icons.AutoMirrored.Filled.TrendingUp,
+                icon = AppIcons.TrendingUp,
                 title = stringResource(R.string.progress_empty_title),
                 message = stringResource(R.string.progress_empty_message),
                 modifier = Modifier.padding(innerPadding),

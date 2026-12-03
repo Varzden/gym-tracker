@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.timer.RestTimerState
+import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
 import java.util.Locale
 
@@ -90,7 +88,7 @@ private fun RunningBar(state: RestTimerState.Running, insets: WindowInsets, onEx
                 modifier = Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm),
             ) {
                 Icon(
-                    imageVector = Icons.Default.Timer,
+                    imageVector = AppIcons.Timer,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -125,7 +123,7 @@ private fun FinishedBar(insets: WindowInsets, onDismiss: () -> Unit) {
                 .padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.md),
         ) {
             Icon(
-                imageVector = Icons.Default.CheckCircle,
+                imageVector = AppIcons.CheckCircle,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )

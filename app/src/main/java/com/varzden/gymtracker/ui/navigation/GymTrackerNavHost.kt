@@ -1,5 +1,7 @@
 package com.varzden.gymtracker.ui.navigation
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -9,9 +11,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -20,7 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -52,9 +51,15 @@ object SettingsRoute
 data class ExerciseDetailRoute(val exerciseId: Long)
 
 /** Top-level destinations shown in the bottom navigation bar. */
-private enum class TopLevelDestination(val route: Any, val labelRes: Int, val icon: ImageVector) {
-    WORKOUT(HomeRoute, R.string.nav_workout, Icons.Default.FitnessCenter),
-    PROGRESS(ProgressRoute, R.string.nav_progress, Icons.AutoMirrored.Filled.TrendingUp),
+/** [selectedIconRes] is the filled variant where the glyph has one; a line icon has no fill to switch to. */
+private enum class TopLevelDestination(
+    val route: Any,
+    @param:StringRes val labelRes: Int,
+    @param:DrawableRes val iconRes: Int,
+    @param:DrawableRes val selectedIconRes: Int,
+) {
+    WORKOUT(HomeRoute, R.string.nav_workout, R.drawable.ic_fitness_center, R.drawable.ic_fitness_center_filled),
+    PROGRESS(ProgressRoute, R.string.nav_progress, R.drawable.ic_trending_up, R.drawable.ic_trending_up),
 }
 
 private fun NavDestination?.isTopLevel(destination: TopLevelDestination): Boolean = when (destination) {
@@ -95,8 +100,9 @@ fun GymTrackerApp(
                 if (showNavigationBar) {
                     NavigationBar {
                         TopLevelDestination.entries.forEach { destination ->
+                            val selected = currentDestination.isTopLevel(destination)
                             NavigationBarItem(
-                                selected = currentDestination.isTopLevel(destination),
+                                selected = selected,
                                 onClick = {
                                     navController.navigate(destination.route) {
                                         popUpTo(HomeRoute) { saveState = true }
@@ -104,7 +110,12 @@ fun GymTrackerApp(
                                         restoreState = true
                                     }
                                 },
-                                icon = { Icon(destination.icon, contentDescription = null) },
+                                icon = {
+                                    Icon(
+                                        painter = painterResource(if (selected) destination.selectedIconRes else destination.iconRes),
+                                        contentDescription = null,
+                                    )
+                                },
                                 label = { Text(stringResource(destination.labelRes)) },
                             )
                         }

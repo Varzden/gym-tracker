@@ -13,14 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DeleteOutline
-import androidx.compose.material.icons.filled.DriveFileRenameOutline
-import androidx.compose.material.icons.filled.FitnessCenter
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -61,6 +53,7 @@ import com.varzden.gymtracker.ui.components.EmptyState
 import com.varzden.gymtracker.ui.components.ExerciseCard
 import com.varzden.gymtracker.ui.components.ExerciseDialog
 import com.varzden.gymtracker.ui.components.TextInputDialog
+import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
 
 /** The workout tab: training days as tabs and one card per exercise to log today's numbers. */
@@ -121,7 +114,7 @@ private fun HomeContent(
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
                     IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.settings_title))
+                        Icon(AppIcons.Settings, contentDescription = stringResource(R.string.settings_title))
                     }
                     DayMenu(selectedDay = selectedDay, onShowDialog = onShowDialog)
                 },
@@ -139,7 +132,7 @@ private fun HomeContent(
             when {
                 uiState.isLoading -> Unit
                 uiState.days.isEmpty() -> EmptyState(
-                    icon = Icons.Default.FitnessCenter,
+                    icon = AppIcons.FitnessCenter,
                     title = stringResource(R.string.empty_days_title),
                     message = stringResource(R.string.empty_days_message),
                     action = {
@@ -152,7 +145,7 @@ private fun HomeContent(
                     DayTabs(days = uiState.days, selectedDayId = uiState.selectedDayId, onSelectDay = onSelectDay)
                     if (uiState.exercises.isEmpty()) {
                         EmptyState(
-                            icon = Icons.AutoMirrored.Filled.PlaylistAdd,
+                            icon = AppIcons.PlaylistAdd,
                             title = stringResource(R.string.empty_exercises_title),
                             message = stringResource(R.string.empty_exercises_message),
                             action = { AddExerciseButton(filled = true, onClick = { onShowDialog(HomeDialog.AddExercise) }) },
@@ -249,7 +242,7 @@ private fun ExerciseList(
 @Composable
 private fun AddExerciseButton(filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val content: @Composable RowScope.() -> Unit = {
-        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+        Icon(AppIcons.Add, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
         Spacer(Modifier.width(ButtonDefaults.IconSpacing))
         Text(stringResource(R.string.action_add_exercise))
     }
@@ -274,31 +267,31 @@ private fun DayMenu(
     }
 
     IconButton(onClick = { expanded = true }) {
-        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_more_options))
+        Icon(AppIcons.MoreVert, contentDescription = stringResource(R.string.cd_more_options))
     }
     DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
         if (selectedDay != null) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_add_exercise)) },
-                leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistAdd, contentDescription = null) },
+                leadingIcon = { Icon(AppIcons.PlaylistAdd, contentDescription = null) },
                 onClick = { open(HomeDialog.AddExercise) },
             )
             HorizontalDivider()
         }
         DropdownMenuItem(
             text = { Text(stringResource(R.string.action_add_day)) },
-            leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) },
+            leadingIcon = { Icon(AppIcons.Add, contentDescription = null) },
             onClick = { open(HomeDialog.AddDay) },
         )
         if (selectedDay != null) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_rename_day)) },
-                leadingIcon = { Icon(Icons.Default.DriveFileRenameOutline, contentDescription = null) },
+                leadingIcon = { Icon(AppIcons.Rename, contentDescription = null) },
                 onClick = { open(HomeDialog.RenameDay(selectedDay)) },
             )
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.action_delete_day)) },
-                leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null) },
+                leadingIcon = { Icon(AppIcons.Delete, contentDescription = null) },
                 onClick = { open(HomeDialog.DeleteDay(selectedDay)) },
             )
         }

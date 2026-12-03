@@ -12,14 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +42,7 @@ import com.varzden.gymtracker.ui.components.ConfirmDeleteDialog
 import com.varzden.gymtracker.ui.components.RadioOption
 import com.varzden.gymtracker.ui.components.RadioOptionsDialog
 import com.varzden.gymtracker.ui.components.SectionHeader
+import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
 import java.time.LocalDate
 
@@ -136,7 +129,7 @@ private fun SettingsContent(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
+                        Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -153,7 +146,7 @@ private fun SettingsContent(
         ) {
             SectionHeader(stringResource(R.string.settings_section_workout), Modifier.padding(horizontal = Spacing.lg))
             SettingsRow(
-                icon = Icons.Default.Timer,
+                icon = AppIcons.Timer,
                 title = stringResource(R.string.settings_rest_timer),
                 summary = restTimerLabel(uiState.restTimerSeconds),
                 onClick = { onShowDialog(SettingsDialog.RestTimer) },
@@ -161,13 +154,13 @@ private fun SettingsContent(
 
             SectionHeader(stringResource(R.string.settings_section_appearance), Modifier.padding(horizontal = Spacing.lg))
             SettingsRow(
-                icon = Icons.Default.Palette,
+                icon = AppIcons.Palette,
                 title = stringResource(R.string.settings_theme),
                 summary = themeLabel(uiState.themeMode),
                 onClick = { onShowDialog(SettingsDialog.Theme) },
             )
             SettingsRow(
-                icon = Icons.Default.Translate,
+                icon = AppIcons.Translate,
                 title = stringResource(R.string.settings_language),
                 summary = languageLabel(AppLanguage.current()),
                 onClick = { onShowDialog(SettingsDialog.Language) },
@@ -175,13 +168,13 @@ private fun SettingsContent(
 
             SectionHeader(stringResource(R.string.settings_section_data), Modifier.padding(horizontal = Spacing.lg))
             SettingsRow(
-                icon = Icons.Default.Upload,
+                icon = AppIcons.Upload,
                 title = stringResource(R.string.action_export_backup),
                 summary = stringResource(R.string.settings_export_backup_summary),
                 onClick = onExportBackup,
             )
             SettingsRow(
-                icon = Icons.Default.Download,
+                icon = AppIcons.Download,
                 title = stringResource(R.string.action_restore_backup),
                 summary = stringResource(R.string.settings_restore_backup_summary),
                 onClick = onRestoreBackup,
@@ -189,7 +182,7 @@ private fun SettingsContent(
 
             SectionHeader(stringResource(R.string.settings_section_about), Modifier.padding(horizontal = Spacing.lg))
             SettingsRow(
-                icon = Icons.Default.Info,
+                icon = AppIcons.Info,
                 title = stringResource(R.string.app_name),
                 summary = stringResource(R.string.about_version_format, versionName),
                 onClick = null,

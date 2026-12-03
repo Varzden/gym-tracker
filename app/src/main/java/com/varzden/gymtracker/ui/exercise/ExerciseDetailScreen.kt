@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,6 +49,7 @@ import com.varzden.gymtracker.ui.components.Stat
 import com.varzden.gymtracker.ui.components.StatRow
 import com.varzden.gymtracker.ui.components.formatDate
 import com.varzden.gymtracker.ui.components.summary
+import com.varzden.gymtracker.ui.theme.AppIcons
 import com.varzden.gymtracker.ui.theme.Spacing
 import com.varzden.gymtracker.util.SetEntryParser
 
@@ -107,7 +105,7 @@ fun ExerciseDetailScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.cd_back))
+                        Icon(AppIcons.ArrowBack, contentDescription = stringResource(R.string.cd_back))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -245,7 +243,7 @@ private fun HistoryRow(
             }
             IconButton(onClick = onDelete) {
                 Icon(
-                    imageVector = Icons.Default.DeleteOutline,
+                    imageVector = AppIcons.Delete,
                     contentDescription = stringResource(R.string.cd_delete_entry),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -35,8 +35,12 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.ui.theme.Spacing
+import com.varzden.gymtracker.util.SetEntryParser
 
-/** Single-field dialog used for adding and renaming workout days. */
+/**
+ * Single-field dialog used for adding and renaming workout days. The confirm button stays
+ * enabled; confirming without a name says what is missing under the field.
+ */
 @Composable
 fun TextInputDialog(
     title: String,
@@ -48,8 +52,13 @@ fun TextInputDialog(
     placeholder: String? = null,
 ) {
     var value by rememberSaveable { mutableStateOf(initialValue) }
+    var showError by rememberSaveable { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
-    val canConfirm = value.isNotBlank()
+    val nameMissing = showError && value.isBlank()
+
+    fun confirm() {
+        if (value.isBlank()) showError = true else onConfirm(value.trim())
+    }
 
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
@@ -62,19 +71,21 @@ fun TextInputDialog(
                 onValueChange = { value = it },
                 label = { Text(label) },
                 placeholder = placeholder?.let { { Text(it) } },
+                isError = nameMissing,
+                supportingText = nameRequiredText(nameMissing),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.Sentences,
                     imeAction = ImeAction.Done,
                 ),
-                keyboardActions = KeyboardActions(onDone = { if (canConfirm) onConfirm(value.trim()) }),
+                keyboardActions = KeyboardActions(onDone = { confirm() }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(value.trim()) }, enabled = canConfirm) { Text(confirmText) }
+            TextButton(onClick = ::confirm) { Text(confirmText) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
@@ -94,8 +105,13 @@ fun ExerciseDialog(
 ) {
     var name by rememberSaveable { mutableStateOf(initialName) }
     var target by rememberSaveable { mutableStateOf(initialTarget) }
+    var showError by rememberSaveable { mutableStateOf(false) }
     val nameFocus = remember { FocusRequester() }
-    val canConfirm = name.isNotBlank()
+    val nameMissing = showError && name.isBlank()
+
+    fun confirm() {
+        if (name.isBlank()) showError = true else onConfirm(name.trim(), target.trim())
+    }
 
     LaunchedEffect(Unit) { nameFocus.requestFocus() }
 
@@ -111,6 +127,8 @@ fun ExerciseDialog(
                     value = name,
                     onValueChange = { name = it },
                     label = { Text(stringResource(R.string.label_exercise_name)) },
+                    isError = nameMissing,
+                    supportingText = nameRequiredText(nameMissing),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.Words,
@@ -127,13 +145,13 @@ fun ExerciseDialog(
                     placeholder = { Text(stringResource(R.string.hint_target)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { if (canConfirm) onConfirm(name.trim(), target.trim()) }),
+                    keyboardActions = KeyboardActions(onDone = { confirm() }),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(name.trim(), target.trim()) }, enabled = canConfirm) { Text(confirmText) }
+            TextButton(onClick = ::confirm) { Text(confirmText) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
@@ -155,8 +173,14 @@ fun SetEntryDialog(
     var weight by rememberSaveable { mutableStateOf(initialWeight) }
     var sets by rememberSaveable { mutableStateOf(initialSets) }
     var reps by rememberSaveable { mutableStateOf(initialReps) }
+    var showErrors by rememberSaveable { mutableStateOf(false) }
     val weightFocus = remember { FocusRequester() }
-    val canConfirm = weight.isNotBlank() || sets.isNotBlank() || reps.isNotBlank()
+    val validation = SetEntryParser.validate(weight, sets, reps)
+    val errorText = if (showErrors) validation.errorText() else null
+
+    fun confirm() {
+        if (validation.isValid) onConfirm(weight, sets, reps) else showErrors = true
+    }
 
     LaunchedEffect(Unit) { weightFocus.requestFocus() }
 
@@ -176,8 +200,9 @@ fun SetEntryDialog(
                 val weightField: @Composable (Modifier) -> Unit = { fieldModifier ->
                     OutlinedTextField(
                         value = weight,
-                        onValueChange = { weight = it },
+                        onValueChange = { weight = SetEntryParser.filterWeightInput(it) },
                         label = { Text(stringResource(R.string.label_weight_kg)) },
+                        isError = showErrors && (validation.weightInvalid || validation.nothingEntered),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                         modifier = fieldModifier.focusRequester(weightFocus),
@@ -186,8 +211,9 @@ fun SetEntryDialog(
                 val setsField: @Composable (Modifier) -> Unit = { fieldModifier ->
                     OutlinedTextField(
                         value = sets,
-                        onValueChange = { sets = it },
+                        onValueChange = { sets = SetEntryParser.filterSetsInput(it) },
                         label = { Text(stringResource(R.string.label_sets)) },
+                        isError = showErrors && (validation.setsInvalid || validation.nothingEntered),
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                         modifier = fieldModifier,
@@ -198,9 +224,10 @@ fun SetEntryDialog(
                         value = reps,
                         onValueChange = { reps = it },
                         label = { Text(stringResource(R.string.label_reps)) },
+                        isError = showErrors && validation.nothingEntered,
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { if (canConfirm) onConfirm(weight, sets, reps) }),
+                        keyboardActions = KeyboardActions(onDone = { confirm() }),
                         modifier = fieldModifier,
                     )
                 }
@@ -215,18 +242,26 @@ fun SetEntryDialog(
                         repsField(Modifier.weight(1f))
                     }
                 }
+                if (errorText != null) FieldError(errorText)
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(weight, sets, reps) }, enabled = canConfirm) {
-                Text(stringResource(R.string.action_save))
-            }
+            TextButton(onClick = ::confirm) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
+
+/** The line under a name field once a save was tried without a name; nothing before that. */
+@Composable
+private fun nameRequiredText(show: Boolean): (@Composable () -> Unit)? =
+    if (show) {
+        { FieldError(stringResource(R.string.error_name_required)) }
+    } else {
+        null
+    }
 
 /** Destructive confirmation; the confirm button is rendered in the error color. */
 @Composable

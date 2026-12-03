@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.varzden.gymtracker.R
 import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
 import com.varzden.gymtracker.domain.model.SetEntry
 import com.varzden.gymtracker.domain.model.ThemeMode
@@ -162,6 +165,22 @@ class ScreenshotTest {
         runBlocking { listOf("Push", "Pull", "Legs").forEach { empty.addDay(it) } }
         val viewModel = homeViewModel(source = empty)
         composeRule.captureVariants("home_empty_day", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
+            HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+        }
+    }
+
+    /** Saving a card with nothing in it: the fields and one line under them say what is missing. */
+    @Test
+    fun homeAfterSavingAnEmptyCard() {
+        val fresh = FakeWorkoutRepository()
+        runBlocking { fresh.addExercise(fresh.addDay("Push"), "Lateral Raises", "4x12-15") }
+        val viewModel = homeViewModel(source = fresh)
+        composeRule.captureVariants(
+            name = "home_entry_error",
+            prepare = {
+                onNodeWithContentDescription(activity.getString(R.string.cd_save_session)).performClick()
+            },
+        ) {
             HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
         }
     }

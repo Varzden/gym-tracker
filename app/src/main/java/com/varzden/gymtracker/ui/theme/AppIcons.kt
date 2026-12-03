@@ -19,6 +19,7 @@ object AppIcons {
     val CheckCircle: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_check_circle_filled)
     val Delete: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_delete)
     val Download: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_download)
+    val Error: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_error)
     val Edit: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_edit)
     val FitnessCenter: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_fitness_center)
     val History: ImageVector @Composable get() = ImageVector.vectorResource(R.drawable.ic_history)

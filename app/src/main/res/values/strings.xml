@@ -74,6 +74,12 @@
     <string name="dialog_restore_backup_title">Restore backup?</string>
     <string name="dialog_restore_backup_message">All current days, exercises and history will be replaced with the contents of the file.</string>
 
+    <!-- Validation: what is wrong and how to fix it, shown under the field -->
+    <string name="error_entry_empty">Enter a weight, sets or reps</string>
+    <string name="error_weight_invalid">Enter a weight above 0</string>
+    <string name="error_sets_invalid">Enter at least 1 set</string>
+    <string name="error_name_required">Enter a name</string>
+
     <!-- Session formatting -->
     <string name="format_weight_kg">%1$s kg</string>
     <string name="format_sets_x_reps">%1$d × %2$s</string>

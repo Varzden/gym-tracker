@@ -5,8 +5,52 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 
+/**
+ * What the weight / sets / reps fields hold, checked. A field left blank is fine, as long as
+ * something was entered; a field that holds something unusable (a weight of 0, a lone comma) is not.
+ */
+data class SetEntryValidation(
+    val entry: SetEntry,
+    val weightInvalid: Boolean,
+    val setsInvalid: Boolean,
+) {
+    /** All three fields were left blank. */
+    val nothingEntered: Boolean get() = entry.isEmpty && !weightInvalid && !setsInvalid
+    val isValid: Boolean get() = !entry.isEmpty && !weightInvalid && !setsInvalid
+}
+
 /** Turns the free text typed into the weight / sets / reps fields into a [SetEntry]. */
 object SetEntryParser {
+
+    /** Parses the three fields and says which of them cannot be saved as typed. */
+    fun validate(weight: String, sets: String, reps: String): SetEntryValidation {
+        val entry = parse(weight, sets, reps)
+        return SetEntryValidation(
+            entry = entry,
+            weightInvalid = weight.isNotBlank() && entry.weightKg == null,
+            setsInvalid = sets.isNotBlank() && entry.sets == null,
+        )
+    }
+
+    /** What a weight field keeps of what was typed or pasted: digits and one decimal separator. */
+    fun filterWeightInput(raw: String): String {
+        val kept = StringBuilder()
+        var hasSeparator = false
+        for (char in raw) {
+            if (kept.length == MAX_WEIGHT_LENGTH) break
+            when {
+                char in '0'..'9' -> kept.append(char)
+                (char == '.' || char == ',') && !hasSeparator -> {
+                    hasSeparator = true
+                    kept.append(char)
+                }
+            }
+        }
+        return kept.toString()
+    }
+
+    /** What a sets field keeps of what was typed or pasted: digits only. */
+    fun filterSetsInput(raw: String): String = raw.filter { it in '0'..'9' }.take(MAX_SETS_LENGTH)
 
     fun parse(weight: String, sets: String, reps: String): SetEntry = SetEntry(
         weightKg = parseWeight(weight),
@@ -30,6 +74,10 @@ object SetEntryParser {
         if (DecimalFormatSymbols.getInstance(locale).decimalSeparator == ',') symbols.decimalSeparator = ','
         return DecimalFormat(WEIGHT_PATTERN, symbols).format(weightKg)
     }
+
+    /** Room for "1000.25". */
+    private const val MAX_WEIGHT_LENGTH = 7
+    private const val MAX_SETS_LENGTH = 3
 
     /** No grouping separator and at most two decimals, which covers 1.25 kg plates. */
     private const val WEIGHT_PATTERN = "0.##"

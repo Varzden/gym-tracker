@@ -84,10 +84,17 @@ fun ExerciseCard(
     var reps by rememberSaveable(latest) {
         mutableStateOf(latest?.reps.orEmpty())
     }
-    val canLog = weight.isNotBlank() || sets.isNotBlank() || reps.isNotBlank()
+    // Nothing is flagged until a save was tried: an untouched, empty card is not a mistake.
+    var showErrors by rememberSaveable(latest) { mutableStateOf(false) }
+    val validation = SetEntryParser.validate(weight, sets, reps)
+    val errorText = if (showErrors) validation.errorText() else null
 
     fun submit() {
-        if (!canLog) return
+        if (!validation.isValid) {
+            showErrors = true
+            return
+        }
+        showErrors = false
         focusManager.clearFocus()
         onLog(weight, sets, reps)
     }
@@ -148,22 +155,24 @@ fun ExerciseCard(
             val weightField: @Composable (Modifier) -> Unit = { fieldModifier ->
                 LogField(
                     value = weight,
-                    onValueChange = { weight = it },
+                    onValueChange = { weight = SetEntryParser.filterWeightInput(it) },
                     label = stringResource(R.string.label_weight_kg),
                     placeholder = "80",
                     keyboardType = KeyboardType.Decimal,
                     imeAction = ImeAction.Next,
+                    isError = showErrors && (validation.weightInvalid || validation.nothingEntered),
                     modifier = fieldModifier,
                 )
             }
             val setsField: @Composable (Modifier) -> Unit = { fieldModifier ->
                 LogField(
                     value = sets,
-                    onValueChange = { sets = it },
+                    onValueChange = { sets = SetEntryParser.filterSetsInput(it) },
                     label = stringResource(R.string.label_sets),
                     placeholder = "4",
                     keyboardType = KeyboardType.Number,
                     imeAction = ImeAction.Next,
+                    isError = showErrors && (validation.setsInvalid || validation.nothingEntered),
                     modifier = fieldModifier,
                 )
             }
@@ -175,6 +184,7 @@ fun ExerciseCard(
                     placeholder = "8-10",
                     keyboardType = KeyboardType.Text,
                     imeAction = ImeAction.Done,
+                    isError = showErrors && validation.nothingEntered,
                     onDone = ::submit,
                     modifier = fieldModifier,
                 )
@@ -195,7 +205,7 @@ fun ExerciseCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         repsField(Modifier.weight(1f))
-                        SaveButton(isDoneToday = isDoneToday, enabled = canLog, onClick = ::submit)
+                        SaveButton(isDoneToday = isDoneToday, onClick = ::submit)
                     }
                 }
             } else {
@@ -207,8 +217,11 @@ fun ExerciseCard(
                     weightField(Modifier.weight(1f))
                     setsField(Modifier.weight(0.85f))
                     repsField(Modifier.weight(1f))
-                    SaveButton(isDoneToday = isDoneToday, enabled = canLog, onClick = ::submit)
+                    SaveButton(isDoneToday = isDoneToday, onClick = ::submit)
                 }
+            }
+            if (errorText != null) {
+                FieldError(errorText, Modifier.padding(top = Spacing.sm, end = Spacing.sm))
             }
         }
     }
@@ -238,16 +251,19 @@ private fun SessionStatus(isDoneToday: Boolean, text: String) {
     }
 }
 
-/** Filled while a session is still to be logged today; tonal once it has been, since a tap then only edits it. */
+/**
+ * Filled while a session is still to be logged today; tonal once it has been, since a tap then only edits it.
+ * Never disabled: a tap on an empty card explains what is missing instead of doing nothing.
+ */
 @Composable
-private fun SaveButton(isDoneToday: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun SaveButton(isDoneToday: Boolean, onClick: () -> Unit) {
     val icon: @Composable () -> Unit = {
         Icon(AppIcons.Check, contentDescription = stringResource(R.string.cd_save_session))
     }
     if (isDoneToday) {
-        FilledTonalIconButton(onClick = onClick, enabled = enabled, content = icon)
+        FilledTonalIconButton(onClick = onClick, content = icon)
     } else {
-        FilledIconButton(onClick = onClick, enabled = enabled, content = icon)
+        FilledIconButton(onClick = onClick, content = icon)
     }
 }
 
@@ -260,6 +276,7 @@ private fun LogField(
     keyboardType: KeyboardType,
     imeAction: ImeAction,
     modifier: Modifier = Modifier,
+    isError: Boolean = false,
     onDone: (() -> Unit)? = null,
 ) {
     OutlinedTextField(
@@ -267,6 +284,7 @@ private fun LogField(
         onValueChange = onValueChange,
         label = { Text(label) },
         placeholder = { Text(placeholder) },
+        isError = isError,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
         keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }),

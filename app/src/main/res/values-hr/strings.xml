@@ -74,6 +74,12 @@
     <string name="dialog_restore_backup_title">Vratiti sigurnosnu kopiju?</string>
     <string name="dialog_restore_backup_message">Svi trenutni dani, vježbe i povijest bit će zamijenjeni sadržajem datoteke.</string>
 
+    <!-- Validation: what is wrong and how to fix it, shown under the field -->
+    <string name="error_entry_empty">Upiši težinu, serije ili ponavljanja</string>
+    <string name="error_weight_invalid">Upiši težinu veću od 0</string>
+    <string name="error_sets_invalid">Upiši barem 1 seriju</string>
+    <string name="error_name_required">Upiši naziv</string>
+
     <!-- Session formatting -->
     <string name="format_weight_kg">%1$s kg</string>
     <string name="format_sets_x_reps">%1$d × %2$s</string>

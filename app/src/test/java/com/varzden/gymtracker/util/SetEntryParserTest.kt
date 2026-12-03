@@ -1,6 +1,7 @@
 package com.varzden.gymtracker.util
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,6 +45,56 @@ class SetEntryParserTest {
     fun `entry with nothing usable is empty`() {
         assertTrue(SetEntryParser.parse("", "", "   ").isEmpty)
         assertTrue(SetEntryParser.parse("x", "y", "").isEmpty)
+    }
+
+    @Test
+    fun `an entry with at least one usable value and nothing unusable is valid`() {
+        assertTrue(SetEntryParser.validate("80", "4", "8").isValid)
+        assertTrue(SetEntryParser.validate("", "", "12").isValid)
+        assertTrue(SetEntryParser.validate("82,5", "", "").isValid)
+    }
+
+    @Test
+    fun `three blank fields are reported as nothing entered`() {
+        val validation = SetEntryParser.validate("", " ", "")
+
+        assertFalse(validation.isValid)
+        assertTrue(validation.nothingEntered)
+        assertFalse(validation.weightInvalid)
+        assertFalse(validation.setsInvalid)
+    }
+
+    @Test
+    fun `a weight or set count that cannot be saved is flagged even when the rest is fine`() {
+        val weight = SetEntryParser.validate(",", "4", "8")
+        assertFalse(weight.isValid)
+        assertTrue(weight.weightInvalid)
+        assertFalse(weight.setsInvalid)
+        assertFalse(weight.nothingEntered)
+
+        val sets = SetEntryParser.validate("80", "0", "8")
+        assertFalse(sets.isValid)
+        assertTrue(sets.setsInvalid)
+        assertFalse(sets.weightInvalid)
+    }
+
+    @Test
+    fun `weight input keeps digits and one decimal separator`() {
+        assertEquals("82.5", SetEntryParser.filterWeightInput("82.5"))
+        assertEquals("82,5", SetEntryParser.filterWeightInput("82,5"))
+        assertEquals("1.5", SetEntryParser.filterWeightInput("1..5"))
+        assertEquals("1.25", SetEntryParser.filterWeightInput("1.2,5"))
+        assertEquals("80", SetEntryParser.filterWeightInput("8a0 kg"))
+        assertEquals("5", SetEntryParser.filterWeightInput("-5"))
+        assertEquals("1000.25", SetEntryParser.filterWeightInput("1000.2567"))
+    }
+
+    @Test
+    fun `sets input keeps digits only`() {
+        assertEquals("4", SetEntryParser.filterSetsInput("4"))
+        assertEquals("45", SetEntryParser.filterSetsInput("4.5"))
+        assertEquals("3", SetEntryParser.filterSetsInput("3x"))
+        assertEquals("123", SetEntryParser.filterSetsInput("12345"))
     }
 
     @Test

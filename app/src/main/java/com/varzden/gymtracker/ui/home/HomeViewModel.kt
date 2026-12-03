@@ -141,11 +141,12 @@ class HomeViewModel(
 
     /**
      * Saves what the user typed into a card and, if a rest time is configured, starts the
-     * countdown. Empty input is ignored.
+     * countdown. The card only sends values that passed validation; anything else is ignored.
      */
     fun logSession(exerciseId: Long, weight: String, sets: String, reps: String) {
-        val entry = SetEntryParser.parse(weight, sets, reps)
-        if (entry.isEmpty) return
+        val validation = SetEntryParser.validate(weight, sets, reps)
+        if (!validation.isValid) return
+        val entry = validation.entry
         viewModelScope.launch {
             repository.logSet(exerciseId, entry)
             val restSeconds = userPreferences.restTimerSeconds.first()

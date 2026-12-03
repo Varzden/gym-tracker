@@ -36,10 +36,12 @@ typealias ScreenRule = AndroidComposeTestRule<ActivityScenarioRule<ComponentActi
  * Renders [content] once per variant and writes `<name>_<variant>.png` into the reference folder.
  * Roborazzi only records or compares when asked to (`recordRoborazziDebug`, `verifyRoborazziDebug`);
  * in a plain unit test run this still lays every variant out, which catches crashes.
+ * [prepare] runs once after the first layout, to bring the screen into the state worth a picture.
  */
 fun ScreenRule.captureVariants(
     name: String,
     variants: List<Variant> = Variant.entries,
+    prepare: ScreenRule.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     var variant by mutableStateOf(variants.first())
@@ -51,6 +53,8 @@ fun ScreenRule.captureVariants(
             }
         }
     }
+    waitForIdle()
+    prepare()
     variants.forEach { next ->
         variant = next
         waitForIdle()

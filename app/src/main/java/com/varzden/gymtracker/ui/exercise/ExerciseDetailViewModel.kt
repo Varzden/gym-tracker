@@ -84,12 +84,16 @@ class ExerciseDetailViewModel(
         dialog.value = null
     }
 
-    /** Applies edited values to the entry in the open dialog. Blank input leaves the entry untouched. */
+    /**
+     * Applies edited values to the entry in the open dialog. The dialog only confirms values
+     * that passed validation; anything else leaves the entry untouched.
+     */
     fun confirmEditLog(weight: String, sets: String, reps: String) {
         val log = (dialog.value as? EntryDialog.Edit)?.log ?: return
         dialog.value = null
-        val entry = SetEntryParser.parse(weight, sets, reps)
-        if (entry.isEmpty) return
+        val validation = SetEntryParser.validate(weight, sets, reps)
+        if (!validation.isValid) return
+        val entry = validation.entry
         viewModelScope.launch {
             repository.updateSetLog(log.id, entry)
             events.send(ExerciseDetailEvent.EntryUpdated)

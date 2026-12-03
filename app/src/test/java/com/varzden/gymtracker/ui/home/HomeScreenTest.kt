@@ -2,12 +2,14 @@ package com.varzden.gymtracker.ui.home
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -23,6 +25,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -74,7 +77,7 @@ class HomeScreenTest {
         showHome()
         composeRule.onNodeWithText("Bench Press").assertIsDisplayed()
 
-        // The first card's three fields, found by their labels; the ✓ button is disabled until something is typed.
+        // The first card's three fields, found by their labels.
         composeRule.onAllNodes(hasText(string(R.string.label_weight_kg)) and hasSetTextAction())[0].performTextInput("80")
         composeRule.onAllNodes(hasText(string(R.string.label_sets)) and hasSetTextAction())[0].performTextInput("4")
         composeRule.onAllNodes(hasText(string(R.string.label_reps)) and hasSetTextAction())[0].performTextInput("8")
@@ -86,6 +89,39 @@ class HomeScreenTest {
         assertEquals(80.0, log.weightKg)
         assertEquals(4, log.sets)
         assertEquals("8", log.reps)
+    }
+
+    @Test
+    fun savingAnEmptyCardExplainsWhatIsMissingInsteadOfDoingNothing() {
+        showHome()
+
+        composeRule.onNodeWithText(string(R.string.error_entry_empty)).assertDoesNotExist()
+        composeRule.onAllNodesWithContentDescription(string(R.string.cd_save_session))[0].performClick()
+
+        composeRule.onNodeWithText(string(R.string.error_entry_empty)).assertIsDisplayed()
+        assertTrue(repository.currentLogs.isEmpty())
+
+        // Fixing the input clears the message without another tap.
+        composeRule.onAllNodes(hasText(string(R.string.label_reps)) and hasSetTextAction())[0].performTextInput("12")
+
+        composeRule.onNodeWithText(string(R.string.error_entry_empty)).assertDoesNotExist()
+    }
+
+    @Test
+    fun theWeightFieldIgnoresLettersAndAWeightOfZeroIsRejected() {
+        showHome()
+        val weightField = composeRule.onAllNodes(hasText(string(R.string.label_weight_kg)) and hasSetTextAction())[0]
+
+        weightField.performTextInput("8o0")
+        weightField.assertTextContains("80")
+
+        weightField.performTextClearance()
+        weightField.performTextInput("0")
+        composeRule.onAllNodes(hasText(string(R.string.label_reps)) and hasSetTextAction())[0].performTextInput("8")
+        composeRule.onAllNodesWithContentDescription(string(R.string.cd_save_session))[0].performClick()
+
+        composeRule.onNodeWithText(string(R.string.error_weight_invalid)).assertIsDisplayed()
+        assertTrue(repository.currentLogs.isEmpty())
     }
 
     @Test

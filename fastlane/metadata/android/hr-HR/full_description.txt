@@ -16,6 +16,7 @@ Gym Tracker je mali i brz dnevnik za trening snage. Radi jednu stvar: završiš 
 • Graf težine kroz vrijeme za svaku vježbu.
 • Najbolja i zadnja težina, broj treninga i cijela povijest koju možeš uređivati.
 • Pregled svih vježbi i broj dana koje si trenirao, ukupno i u zadnjih tjedan dana.
+• Tjelesna težina: upiši je u par dodira i prati trend uz svoje vježbe.
 
 <b>Tvoji podaci ostaju tvoji</b>
 • Radi potpuno bez interneta. Aplikacija uopće nema dopuštenje za pristup internetu.

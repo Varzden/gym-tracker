@@ -7,7 +7,7 @@ What is in the repository, and what has to be entered by hand in Play Console.
 | What | Where |
 | --- | --- |
 | Listing texts (title, short and full description, release notes), English and Croatian | `fastlane/metadata/android/<locale>/` |
-| Store icon (512 x 512), feature graphic (1024 x 500), five phone screenshots (1080 x 2160) | `fastlane/metadata/android/en-US/images/` |
+| Store icon (512 x 512), feature graphic (1024 x 500), six phone screenshots (1080 x 2160) | `fastlane/metadata/android/en-US/images/` |
 | Privacy policy | [`PRIVACY.md`](../PRIVACY.md), linked from Settings in the app |
 
 The folder layout is the one `fastlane supply` reads, so the listing can be uploaded with it later.
@@ -36,8 +36,10 @@ be replaced if it is ever lost. Raise `versionCode` for every upload.
 - *Data safety:* the app does not collect or share any user data. Nothing leaves the device through
   the app: it has no internet permission. Data is not encrypted in transit because it is not
   transmitted. Users can delete their data in the app or by uninstalling it.
-- *Health apps:* the app has health features, category *Activity and fitness* (it records workouts
-  the user types in). It reads no sensors, does not use Health Connect and shares nothing.
+- *Health apps:* the app has health features, category *Activity and fitness*: it records the
+  workouts and the body weight the user types in, and Google's definition of that category includes
+  measuring weight. *Nutrition and weight management* does not apply: there are no diets, meal plans
+  or weight goals. It reads no sensors, does not use Health Connect and shares nothing.
 - *Government, financial, news:* none of these.
 
 **Foreground service permission** (the app declares `FOREGROUND_SERVICE_SPECIAL_USE`)

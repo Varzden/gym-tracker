@@ -16,8 +16,8 @@ published by Varzden (the developer) on Google Play and on GitHub.
 ## What the app stores
 
 The app stores what you type into it: the names of your training days and exercises, your targets,
-and the weight, sets and reps you log, with the date of each entry. It also stores your settings
-(rest timer, theme, language).
+the weight, sets and reps you log, and your body weight if you choose to log it, each with the date
+of the entry. It also stores your settings (rest timer, weight unit, theme, language).
 
 This is stored in the app's private storage on your device. The developer has no access to it and
 never receives it.
@@ -46,7 +46,7 @@ The app shares no data with the developer or with any third party.
 
 ## Deleting your data
 
-Delete single entries, exercises or days in the app, clear the app's storage in Android's settings,
+Delete single entries, body weight readings, exercises or days in the app, clear the app's storage in Android's settings,
 or uninstall the app. Any of these removes the data from your device. Backup files you exported are
 yours to delete.
 

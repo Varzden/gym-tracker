@@ -16,6 +16,7 @@ Gym Tracker is a small, fast workout log for strength training. It does one job:
 • A chart of the weight on every exercise over time.
 • Best and latest weight, number of workouts, full history you can edit.
 • An overview of all exercises with how many days you trained, in total and in the last week.
+• Body weight: log it in a couple of taps and follow the trend next to your lifts.
 
 <b>Your data stays yours</b>
 • Works fully offline. The app has no internet permission at all.

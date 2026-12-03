@@ -2,5 +2,6 @@ Prvo izdanje na Google Playu.
 • Bilježenje jednim dodirom, s vrijednostima zadnjeg unosa
 • Odmor između serija koji radi i uz zaključan zaslon
 • Graf napretka i povijest za svaku vježbu
+• Tjelesna težina s vlastitim grafom
 • Kilogrami ili funte
 • Sigurnosna kopija u datoteku i vraćanje

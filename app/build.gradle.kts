@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -58,6 +59,11 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+roborazzi {
+    // Reference screenshots are committed, so a layout change shows up as an image diff.
+    outputDir.set(file("src/test/screenshots"))
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
@@ -87,6 +93,8 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.junit)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    // Screenshot tests: every screen in light, dark and at 200% font size.
+    testImplementation(libs.roborazzi)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.junit)

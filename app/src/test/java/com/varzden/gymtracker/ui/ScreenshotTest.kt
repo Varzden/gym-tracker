@@ -1,0 +1,157 @@
+package com.varzden.gymtracker.ui
+
+import android.os.SystemClock
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.SavedStateHandle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
+import com.varzden.gymtracker.domain.model.SetEntry
+import com.varzden.gymtracker.domain.model.ThemeMode
+import com.varzden.gymtracker.testing.FakeBackupFiles
+import com.varzden.gymtracker.testing.FakeWorkoutRepository
+import com.varzden.gymtracker.testing.InMemoryDataStore
+import com.varzden.gymtracker.testing.PHONE
+import com.varzden.gymtracker.testing.Variant
+import com.varzden.gymtracker.testing.captureVariants
+import com.varzden.gymtracker.timer.RestTimer
+import com.varzden.gymtracker.timer.RestTimerState
+import com.varzden.gymtracker.ui.components.RestTimerBar
+import com.varzden.gymtracker.ui.exercise.ExerciseDetailScreen
+import com.varzden.gymtracker.ui.exercise.ExerciseDetailViewModel
+import com.varzden.gymtracker.ui.home.HomeScreen
+import com.varzden.gymtracker.ui.home.HomeViewModel
+import com.varzden.gymtracker.ui.progress.ProgressScreen
+import com.varzden.gymtracker.ui.progress.ProgressViewModel
+import com.varzden.gymtracker.ui.settings.SettingsScreen
+import com.varzden.gymtracker.ui.settings.SettingsViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import java.util.TimeZone
+
+/**
+ * Reference screenshots of every screen in light, dark and at 200% font size, rendered on
+ * Robolectric from the same fakes as the other screen tests.
+ *
+ * `./gradlew recordRoborazziDebug` rewrites the images in `src/test/screenshots`,
+ * `./gradlew verifyRoborazziDebug` fails when a screen no longer matches them.
+ */
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [34], qualifiers = PHONE)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class ScreenshotTest {
+
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    private val repository = FakeWorkoutRepository()
+    private val clock: Clock = Clock.fixed(NOW, ZoneOffset.UTC)
+    private val previousZone: TimeZone = TimeZone.getDefault()
+    private var benchId = 0L
+
+    @Before
+    fun setUp(): Unit = runBlocking {
+        // A fixed moment and zone, so "Today", "Yesterday" and the dates never change the images.
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
+        SystemClock.setCurrentTimeMillis(NOW.toEpochMilli())
+
+        val push = repository.addDay("Push")
+        val pull = repository.addDay("Pull")
+        val legs = repository.addDay("Legs")
+
+        benchId = repository.addExercise(push, "Bench Press", "4x6-8")
+        log(benchId, 38 to 70.0, 31 to 72.5, 24 to 75.0, 19 to 77.5, 15 to 80.0, 10 to 82.5, 5 to 85.0, 2 to 85.0, 0 to 87.5)
+        log(repository.addExercise(push, "Overhead Press", "4x6-8"), 30 to 42.5, 21 to 45.0, 12 to 47.5, 1 to 50.0)
+        log(repository.addExercise(push, "Incline Dumbbell Press", "3x8-10"), 21 to 24.0, 12 to 24.0, 1 to 26.5)
+        repository.addExercise(push, "Lateral Raises", "4x12-15")
+
+        log(repository.addExercise(pull, "Weighted Pull-Ups", "4x5-8"), 9 to 5.0, 3 to 7.5)
+        log(repository.addExercise(pull, "Barbell Row", "4x8"), 16 to 60.0, 9 to 62.5, 3 to 65.0)
+        log(repository.addExercise(legs, "Back Squat", "5x5"), 11 to 100.0, 4 to 105.0)
+    }
+
+    @After
+    fun tearDown() {
+        TimeZone.setDefault(previousZone)
+    }
+
+    /** One session per (days ago, weight) pair, logged at the same hour as [NOW]. */
+    private suspend fun log(exerciseId: Long, vararg sessions: Pair<Int, Double>) {
+        sessions.forEach { (daysAgo, weight) ->
+            repository.logSet(exerciseId, SetEntry(weight, 3, "6"), NOW.toEpochMilli() - daysAgo * DAY)
+        }
+    }
+
+    @Test
+    fun home() {
+        val viewModel = HomeViewModel(
+            repository = repository,
+            userPreferences = UserPreferencesRepository(InMemoryDataStore()),
+            restTimer = RestTimer(CoroutineScope(SupervisorJob() + Dispatchers.Main)),
+            savedStateHandle = SavedStateHandle(),
+            clock = clock,
+        )
+        composeRule.captureVariants("home") {
+            HomeScreen(onOpenExercise = {}, onOpenSettings = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun progress() {
+        val viewModel = ProgressViewModel(repository, clock)
+        composeRule.captureVariants("progress") {
+            ProgressScreen(onOpenExercise = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun exerciseDetail() {
+        val viewModel = ExerciseDetailViewModel(repository, SavedStateHandle(mapOf("exerciseId" to benchId)))
+        composeRule.captureVariants("exercise") {
+            ExerciseDetailScreen(onBack = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun settings() {
+        val viewModel = SettingsViewModel(
+            userPreferences = UserPreferencesRepository(InMemoryDataStore()),
+            repository = repository,
+            backupFiles = FakeBackupFiles(),
+            clock = clock,
+        )
+        composeRule.captureVariants("settings", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
+            SettingsScreen(themeMode = ThemeMode.SYSTEM, onThemeModeChange = {}, onBack = {}, viewModel = viewModel)
+        }
+    }
+
+    @Test
+    fun restTimerBar() {
+        val running = RestTimerState.Running(endsAtMillis = 0, totalMillis = 90_000, remainingMillis = 59_000)
+        composeRule.captureVariants("rest_timer", listOf(Variant.LIGHT, Variant.LARGE_FONT)) {
+            Surface(Modifier.fillMaxWidth()) {
+                RestTimerBar(state = running, onExtend = {}, onSkip = {}, onDismiss = {}, padNavigationBar = false)
+            }
+        }
+    }
+
+    private companion object {
+        const val DAY = 24 * 60 * 60 * 1000L
+        val NOW: Instant = Instant.parse("2026-12-03T10:00:00Z")
+    }
+}

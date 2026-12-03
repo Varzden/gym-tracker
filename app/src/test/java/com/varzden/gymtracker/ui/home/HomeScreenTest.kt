@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.data.preferences.UserPreferencesRepository
 import com.varzden.gymtracker.testing.FakeWorkoutRepository
+import com.varzden.gymtracker.testing.PHONE
 import com.varzden.gymtracker.testing.InMemoryDataStore
 import com.varzden.gymtracker.timer.RestTimer
 import com.varzden.gymtracker.ui.theme.GymTrackerTheme
@@ -108,6 +109,3 @@ class HomeScreenTest {
         composeRule.onNodeWithText("Bench Press").assertDoesNotExist()
     }
 }
-
-/** Robolectric's default screen is 320x470dp; lay the screens out like a phone instead. */
-private const val PHONE = "w411dp-h891dp-xxhdpi"

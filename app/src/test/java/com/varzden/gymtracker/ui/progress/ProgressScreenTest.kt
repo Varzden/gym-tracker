@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.SetEntry
 import com.varzden.gymtracker.testing.FakeWorkoutRepository
+import com.varzden.gymtracker.testing.PHONE
 import com.varzden.gymtracker.ui.theme.GymTrackerTheme
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -91,6 +92,3 @@ class ProgressScreenTest {
         const val NOW = 1_700_050_000_000L
     }
 }
-
-/** Robolectric's default screen is 320x470dp; lay the screens out like a phone instead. */
-private const val PHONE = "w411dp-h891dp-xxhdpi"

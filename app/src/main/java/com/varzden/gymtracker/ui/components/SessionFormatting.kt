@@ -6,7 +6,6 @@ import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.util.SetEntryParser
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 
 /** "80 kg · 4 × 8-10", omitting whatever was not recorded. */

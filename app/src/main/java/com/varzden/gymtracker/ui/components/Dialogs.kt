@@ -31,8 +31,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.varzden.gymtracker.R
+import com.varzden.gymtracker.ui.theme.Spacing
 
 /** Single-field dialog used for adding and renaming workout days. */
 @Composable
@@ -101,7 +101,7 @@ fun ExerciseDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
@@ -159,7 +159,7 @@ fun SetEntryDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
@@ -201,7 +201,7 @@ fun SetEntryDialog(
                     setsField(Modifier.fillMaxWidth())
                     repsField(Modifier.fillMaxWidth())
                 } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         weightField(Modifier.weight(1f))
                         setsField(Modifier.weight(0.85f))
                         repsField(Modifier.weight(1f))
@@ -271,13 +271,13 @@ fun <T> RadioOptionsDialog(
                                 role = Role.RadioButton,
                                 onClick = { onSelect(option.value) },
                             )
-                            .padding(vertical = 10.dp),
+                            .padding(vertical = Spacing.md),
                     ) {
                         RadioButton(selected = isSelected, onClick = null)
                         Text(
                             text = option.label,
                             style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(start = 12.dp),
+                            modifier = Modifier.padding(start = Spacing.md),
                         )
                     }
                 }

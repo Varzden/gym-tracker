@@ -29,6 +29,8 @@
     <string name="cd_save_session">Spremi trening</string>
     <string name="cd_back">Natrag</string>
     <string name="cd_delete_entry">Izbriši unos</string>
+    <string name="cd_open_history">otvori povijest</string>
+    <string name="cd_edit_entry">uredi unos</string>
 
     <!-- Home -->
     <string name="target_format">Cilj %1$s</string>

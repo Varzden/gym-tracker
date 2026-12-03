@@ -3,6 +3,8 @@ package com.varzden.gymtracker.ui.progress
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -75,8 +77,9 @@ class ProgressScreenTest {
         }
         showProgress()
 
-        composeRule.onNodeWithText("Push").assertIsDisplayed()
-        composeRule.onNodeWithText("Pull").assertIsDisplayed()
+        // Day names group the rows and are announced as headings.
+        composeRule.onNode(hasText("Push") and isHeading()).assertIsDisplayed()
+        composeRule.onNode(hasText("Pull") and isHeading()).assertIsDisplayed()
         composeRule.onNodeWithText("Bench Press").assertIsDisplayed()
         composeRule.onNodeWithText(string(R.string.format_weight_kg, "85")).assertIsDisplayed()
         composeRule.onAllNodesWithText(string(R.string.no_sessions_yet)).assertCountEquals(2) // Dips, Barbell Row

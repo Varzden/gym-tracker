@@ -1,7 +1,6 @@
 package com.varzden.gymtracker.ui.progress
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,13 +13,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -39,11 +37,15 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.ExerciseProgress
 import com.varzden.gymtracker.ui.components.EmptyState
+import com.varzden.gymtracker.ui.components.GroupPosition
+import com.varzden.gymtracker.ui.components.GroupedRow
+import com.varzden.gymtracker.ui.components.SectionHeader
 import com.varzden.gymtracker.ui.components.Sparkline
 import com.varzden.gymtracker.ui.components.Stat
 import com.varzden.gymtracker.ui.components.StatRow
 import com.varzden.gymtracker.ui.components.isTextCramped
 import com.varzden.gymtracker.ui.components.relativeDay
+import com.varzden.gymtracker.ui.theme.Spacing
 import com.varzden.gymtracker.util.SetEntryParser
 
 /** The progress tab: a few totals and every exercise with its best weight and a trend line. */
@@ -87,8 +89,7 @@ private fun ProgressList(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm, bottom = Spacing.xl),
     ) {
         item(key = "stats") {
             StatRow(
@@ -97,33 +98,32 @@ private fun ProgressList(
                     Stat(stringResource(R.string.progress_stat_sessions), uiState.totalSessions.toString()),
                     Stat(stringResource(R.string.progress_stat_exercises), uiState.trackedExercises.toString()),
                 ),
-                modifier = Modifier.padding(bottom = 8.dp),
             )
         }
         uiState.groupedByDay.forEach { (dayName, rows) ->
-            item(key = "day:$dayName") {
-                Text(
-                    text = dayName,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 12.dp, bottom = 2.dp),
+            item(key = "day:$dayName") { SectionHeader(dayName) }
+            itemsIndexed(rows, key = { _, row -> row.exercise.id }) { index, row ->
+                ProgressRow(
+                    row = row,
+                    position = GroupPosition.of(index, rows.size),
+                    onClick = { onOpenExercise(row.exercise.id) },
+                    modifier = Modifier.animateItem(),
                 )
-            }
-            items(rows, key = { it.exercise.id }) { row ->
-                ProgressRow(row = row, onClick = { onOpenExercise(row.exercise.id) }, modifier = Modifier.animateItem())
             }
         }
     }
 }
 
 @Composable
-private fun ProgressRow(row: ExerciseProgress, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun ProgressRow(
+    row: ExerciseProgress,
+    position: GroupPosition,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    val openHistory = stringResource(R.string.cd_open_history)
+    GroupedRow(position = position, modifier = modifier) {
         val name: @Composable () -> Unit = {
             Text(
                 text = row.exercise.name,
@@ -145,7 +145,7 @@ private fun ProgressRow(row: ExerciseProgress, onClick: () -> Unit, modifier: Mo
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = Spacing.xs),
             )
         }
         val best: @Composable (Modifier) -> Unit = { bestModifier ->
@@ -161,15 +161,15 @@ private fun ProgressRow(row: ExerciseProgress, onClick: () -> Unit, modifier: Mo
             )
         }
         val rowModifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .clickable(onClickLabel = openHistory, onClick = onClick)
+            .padding(horizontal = Spacing.lg, vertical = Spacing.md)
 
         if (isTextCramped()) {
             // Large font or narrow window: the trend and the best weight move to their own line.
             Column(modifier = rowModifier.fillMaxWidth()) {
                 name()
                 subtitle()
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = Spacing.sm)) {
                     Sparkline(values = row.recentWeights, modifier = Modifier.size(SPARKLINE_WIDTH, SPARKLINE_HEIGHT))
                     Spacer(Modifier.weight(1f))
                     best(Modifier)
@@ -181,9 +181,9 @@ private fun ProgressRow(row: ExerciseProgress, onClick: () -> Unit, modifier: Mo
                     name()
                     subtitle()
                 }
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Spacing.md))
                 Sparkline(values = row.recentWeights, modifier = Modifier.size(SPARKLINE_WIDTH, SPARKLINE_HEIGHT))
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Spacing.md))
                 best(Modifier.widthIn(min = BEST_WEIGHT_MIN_WIDTH))
             }
         }

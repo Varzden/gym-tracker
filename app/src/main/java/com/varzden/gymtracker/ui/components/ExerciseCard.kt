@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.ExerciseSummary
+import com.varzden.gymtracker.ui.theme.Spacing
 import com.varzden.gymtracker.util.SetEntryParser
 
 /**
@@ -102,16 +103,16 @@ fun ExerciseCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = if (isDoneToday) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+        elevation = CardDefaults.cardElevation(defaultElevation = CARD_ELEVATION),
+        border = if (isDoneToday) BorderStroke(DONE_BORDER_WIDTH, MaterialTheme.colorScheme.primary) else null,
     ) {
-        Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 16.dp)) {
+        Column(modifier = Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.xs, bottom = Spacing.lg)) {
             Row(verticalAlignment = Alignment.Top) {
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .clickable(onClick = onOpen)
-                        .padding(top = 10.dp, end = 8.dp),
+                        .clickable(onClickLabel = stringResource(R.string.cd_open_history), onClick = onOpen)
+                        .padding(top = Spacing.md, end = Spacing.sm),
                 ) {
                     Text(
                         text = exercise.name,
@@ -150,7 +151,7 @@ fun ExerciseCard(
                 )
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Spacing.md))
 
             val weightField: @Composable (Modifier) -> Unit = { fieldModifier ->
                 LogField(
@@ -190,15 +191,15 @@ fun ExerciseCard(
             if (isTextCramped()) {
                 // Large font or narrow window: two rows, so every label keeps a full line.
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.padding(end = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    modifier = Modifier.padding(end = Spacing.sm),
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                         weightField(Modifier.weight(1f))
                         setsField(Modifier.weight(1f))
                     }
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         repsField(Modifier.weight(1f))
@@ -207,9 +208,9 @@ fun ExerciseCard(
                 }
             } else {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.padding(end = 8.dp),
+                    modifier = Modifier.padding(end = Spacing.sm),
                 ) {
                     weightField(Modifier.weight(1f))
                     setsField(Modifier.weight(0.85f))
@@ -225,16 +226,16 @@ fun ExerciseCard(
 private fun SessionStatus(isDoneToday: Boolean, text: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(top = 4.dp),
+        modifier = Modifier.padding(top = Spacing.xs),
     ) {
         if (isDoneToday) {
             Icon(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(STATUS_ICON_SIZE),
             )
-            Spacer(Modifier.width(4.dp))
+            Spacer(Modifier.width(Spacing.xs))
         }
         Text(
             text = text,
@@ -328,3 +329,7 @@ private fun MenuItem(
         onClick = onClick,
     )
 }
+
+private val CARD_ELEVATION = 1.dp
+private val DONE_BORDER_WIDTH = 1.dp
+private val STATUS_ICON_SIZE = 16.dp

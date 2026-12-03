@@ -31,9 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.varzden.gymtracker.R
 import com.varzden.gymtracker.timer.RestTimerState
+import com.varzden.gymtracker.ui.theme.Spacing
 import java.util.Locale
 
 /**
@@ -72,7 +72,6 @@ fun RestTimerBar(
 private fun RunningBar(state: RestTimerState.Running, insets: WindowInsets, onExtend: () -> Unit, onSkip: () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        tonalElevation = 3.dp,
     ) {
         Column(
             modifier = Modifier
@@ -88,14 +87,14 @@ private fun RunningBar(state: RestTimerState.Running, insets: WindowInsets, onEx
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+                modifier = Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm),
             ) {
                 Icon(
                     imageVector = Icons.Default.Timer,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                 )
-                Spacer(Modifier.width(12.dp))
+                Spacer(Modifier.width(Spacing.md))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(R.string.rest_timer_running_title),
@@ -123,14 +122,14 @@ private fun FinishedBar(insets: WindowInsets, onDismiss: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .windowInsetsPadding(insets)
-                .padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                .padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.md),
         ) {
             Icon(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
             )
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Spacing.md))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(R.string.rest_timer_finished_title),

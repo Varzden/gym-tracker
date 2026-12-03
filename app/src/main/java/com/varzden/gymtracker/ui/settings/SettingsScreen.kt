@@ -41,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,6 +49,8 @@ import com.varzden.gymtracker.domain.model.ThemeMode
 import com.varzden.gymtracker.ui.components.ConfirmDeleteDialog
 import com.varzden.gymtracker.ui.components.RadioOption
 import com.varzden.gymtracker.ui.components.RadioOptionsDialog
+import com.varzden.gymtracker.ui.components.SectionHeader
+import com.varzden.gymtracker.ui.theme.Spacing
 import java.time.LocalDate
 
 @Composable
@@ -150,7 +151,7 @@ private fun SettingsContent(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState()),
         ) {
-            SectionLabel(stringResource(R.string.settings_section_workout))
+            SectionHeader(stringResource(R.string.settings_section_workout), Modifier.padding(horizontal = Spacing.lg))
             SettingsRow(
                 icon = Icons.Default.Timer,
                 title = stringResource(R.string.settings_rest_timer),
@@ -158,7 +159,7 @@ private fun SettingsContent(
                 onClick = { onShowDialog(SettingsDialog.RestTimer) },
             )
 
-            SectionLabel(stringResource(R.string.settings_section_appearance))
+            SectionHeader(stringResource(R.string.settings_section_appearance), Modifier.padding(horizontal = Spacing.lg))
             SettingsRow(
                 icon = Icons.Default.Palette,
                 title = stringResource(R.string.settings_theme),
@@ -172,7 +173,7 @@ private fun SettingsContent(
                 onClick = { onShowDialog(SettingsDialog.Language) },
             )
 
-            SectionLabel(stringResource(R.string.settings_section_data))
+            SectionHeader(stringResource(R.string.settings_section_data), Modifier.padding(horizontal = Spacing.lg))
             SettingsRow(
                 icon = Icons.Default.Upload,
                 title = stringResource(R.string.action_export_backup),
@@ -186,7 +187,7 @@ private fun SettingsContent(
                 onClick = onRestoreBackup,
             )
 
-            SectionLabel(stringResource(R.string.settings_section_about))
+            SectionHeader(stringResource(R.string.settings_section_about), Modifier.padding(horizontal = Spacing.lg))
             SettingsRow(
                 icon = Icons.Default.Info,
                 title = stringResource(R.string.app_name),
@@ -195,16 +196,6 @@ private fun SettingsContent(
             )
         }
     }
-}
-
-@Composable
-private fun SectionLabel(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
-    )
 }
 
 @Composable

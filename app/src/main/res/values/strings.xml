@@ -30,6 +30,8 @@
     <string name="cd_save_session">Save session</string>
     <string name="cd_back">Back</string>
     <string name="cd_delete_entry">Delete entry</string>
+    <string name="cd_open_history">open history</string>
+    <string name="cd_edit_entry">edit entry</string>
 
     <!-- Home -->
     <string name="target_format">Target %1$s</string>

@@ -11,8 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.varzden.gymtracker.ui.theme.Spacing
 
 /** A headline number and what it counts. */
 data class Stat(val label: String, val value: String)
@@ -30,11 +31,14 @@ fun StatRow(stats: List<Stat>, modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.surfaceContainer,
         ) {
             Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
             ) {
                 stats.forEach { stat ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.semantics(mergeDescendants = true) {},
+                    ) {
                         Text(
                             text = stat.label,
                             style = MaterialTheme.typography.bodyMedium,
@@ -46,14 +50,14 @@ fun StatRow(stats: List<Stat>, modifier: Modifier = Modifier) {
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.End,
-                            modifier = Modifier.padding(start = 12.dp),
+                            modifier = Modifier.padding(start = Spacing.md),
                         )
                     }
                 }
             }
         }
     } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = modifier) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), modifier = modifier) {
             stats.forEach { stat -> StatTile(stat, Modifier.weight(1f)) }
         }
     }
@@ -62,11 +66,11 @@ fun StatRow(stats: List<Stat>, modifier: Modifier = Modifier) {
 @Composable
 private fun StatTile(stat: Stat, modifier: Modifier = Modifier) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.semantics(mergeDescendants = true) {},
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
+        Column(modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.md)) {
             Text(
                 text = stat.value,
                 style = MaterialTheme.typography.titleLarge,

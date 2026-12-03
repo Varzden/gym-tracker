@@ -51,7 +51,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.varzden.gymtracker.R
@@ -62,6 +61,7 @@ import com.varzden.gymtracker.ui.components.EmptyState
 import com.varzden.gymtracker.ui.components.ExerciseCard
 import com.varzden.gymtracker.ui.components.ExerciseDialog
 import com.varzden.gymtracker.ui.components.TextInputDialog
+import com.varzden.gymtracker.ui.theme.Spacing
 
 /** The workout tab: training days as tabs and one card per exercise to log today's numbers. */
 @Composable
@@ -196,7 +196,7 @@ private fun DayTabs(
         PrimaryScrollableTabRow(
             selectedTabIndex = selectedIndex,
             containerColor = Color.Transparent,
-            edgePadding = 16.dp,
+            edgePadding = Spacing.lg,
             tabs = tabs,
         )
     }
@@ -212,8 +212,8 @@ private fun ExerciseList(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.md, bottom = Spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         itemsIndexed(uiState.exercises, key = { _, summary -> summary.exercise.id }) { index, summary ->
             val exercise = summary.exercise

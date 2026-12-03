@@ -57,11 +57,11 @@ fun WeightProgressChart(points: List<ChartPoint>, modifier: Modifier = Modifier)
         val startLabel = textMeasurer.measure(labels.start, labelStyle)
         val endLabel = textMeasurer.measure(labels.end, labelStyle)
 
-        val dotRadius = 4.dp.toPx()
-        val chartLeft = max(maxLabel.size.width, minLabel.size.width) + 12.dp.toPx()
-        val chartRight = size.width - dotRadius - 2.dp.toPx()
+        val dotRadius = DOT_RADIUS.toPx()
+        val chartLeft = max(maxLabel.size.width, minLabel.size.width) + LABEL_GAP.toPx()
+        val chartRight = size.width - dotRadius - EDGE_INSET.toPx()
         val chartTop = maxLabel.size.height / 2f + dotRadius
-        val chartBottom = size.height - startLabel.size.height - 8.dp.toPx()
+        val chartBottom = size.height - startLabel.size.height - AXIS_GAP.toPx()
         val chartWidth = chartRight - chartLeft
         val chartHeight = chartBottom - chartTop
 
@@ -76,10 +76,10 @@ fun WeightProgressChart(points: List<ChartPoint>, modifier: Modifier = Modifier)
         fun yOf(weight: Double): Float = (chartTop + (1 - (weight - yMin) / (yMax - yMin)) * chartHeight).toFloat()
 
         // Reference lines + labels at the best and lowest weight.
-        val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 6.dp.toPx()))
+        val dash = PathEffect.dashPathEffect(floatArrayOf(GRID_DASH.toPx(), GRID_DASH.toPx()))
         listOf(maxWeight to maxLabel, minWeight to minLabel).distinctBy { it.first }.forEach { (weight, label) ->
             val y = yOf(weight)
-            drawLine(gridColor, Offset(chartLeft, y), Offset(chartRight, y), strokeWidth = 1.dp.toPx(), pathEffect = dash)
+            drawLine(gridColor, Offset(chartLeft, y), Offset(chartRight, y), strokeWidth = GRID_STROKE.toPx(), pathEffect = dash)
             drawText(label, topLeft = Offset(0f, y - label.size.height / 2f))
         }
         drawText(startLabel, topLeft = Offset(chartLeft, size.height - startLabel.size.height))
@@ -109,12 +109,12 @@ fun WeightProgressChart(points: List<ChartPoint>, modifier: Modifier = Modifier)
         drawPath(
             path = linePath,
             color = lineColor,
-            style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+            style = Stroke(width = LINE_STROKE.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
         )
         if (points.size <= MAX_DOTS) {
             points.forEach { point ->
                 val center = Offset(xOf(point.timeMillis), yOf(point.weightKg))
-                drawCircle(pointHalo, radius = dotRadius + 1.5.dp.toPx(), center = center)
+                drawCircle(pointHalo, radius = dotRadius + HALO_WIDTH.toPx(), center = center)
                 drawCircle(lineColor, radius = dotRadius, center = center)
             }
         }
@@ -124,3 +124,12 @@ fun WeightProgressChart(points: List<ChartPoint>, modifier: Modifier = Modifier)
 private data class ChartLabels(val max: String, val min: String, val start: String, val end: String)
 
 private const val MAX_DOTS = 40
+
+private val DOT_RADIUS = 4.dp
+private val HALO_WIDTH = 1.5.dp
+private val LINE_STROKE = 2.5.dp
+private val GRID_STROKE = 1.dp
+private val GRID_DASH = 6.dp
+private val LABEL_GAP = 12.dp
+private val AXIS_GAP = 8.dp
+private val EDGE_INSET = 2.dp

@@ -22,7 +22,7 @@ fun Sparkline(values: List<Double>, modifier: Modifier = Modifier) {
     val placeholderColor = MaterialTheme.colorScheme.outlineVariant
 
     Canvas(modifier = modifier) {
-        val stroke = 2.dp.toPx()
+        val stroke = STROKE_WIDTH.toPx()
         val inset = stroke * 1.5f
 
         if (values.size < 2) {
@@ -31,7 +31,7 @@ fun Sparkline(values: List<Double>, modifier: Modifier = Modifier) {
                 start = Offset(inset, size.height / 2f),
                 end = Offset(size.width - inset, size.height / 2f),
                 strokeWidth = stroke,
-                pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(DASH_LENGTH.toPx(), DASH_LENGTH.toPx())),
             )
             return@Canvas
         }
@@ -51,3 +51,6 @@ fun Sparkline(values: List<Double>, modifier: Modifier = Modifier) {
         drawCircle(lineColor, radius = stroke * 1.4f, center = Offset(inset + (values.size - 1) * stepX, yOf(values.last())))
     }
 }
+
+private val STROKE_WIDTH = 2.dp
+private val DASH_LENGTH = 4.dp

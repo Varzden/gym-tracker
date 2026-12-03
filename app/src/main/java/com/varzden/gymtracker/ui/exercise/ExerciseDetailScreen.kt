@@ -1,7 +1,6 @@
 package com.varzden.gymtracker.ui.exercise
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -26,7 +25,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -47,10 +45,14 @@ import com.varzden.gymtracker.R
 import com.varzden.gymtracker.domain.model.SetLog
 import com.varzden.gymtracker.ui.components.ConfirmDeleteDialog
 import com.varzden.gymtracker.ui.components.SetEntryDialog
+import com.varzden.gymtracker.ui.components.GroupPosition
+import com.varzden.gymtracker.ui.components.GroupedRow
+import com.varzden.gymtracker.ui.components.SectionHeader
 import com.varzden.gymtracker.ui.components.Stat
 import com.varzden.gymtracker.ui.components.StatRow
 import com.varzden.gymtracker.ui.components.formatDate
 import com.varzden.gymtracker.ui.components.summary
+import com.varzden.gymtracker.ui.theme.Spacing
 import com.varzden.gymtracker.util.SetEntryParser
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,18 +119,11 @@ fun ExerciseDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm, bottom = Spacing.xl),
         ) {
             item(key = "stats") { StatsRow(uiState) }
-            item(key = "chart") { ProgressCard(uiState.chartPoints) }
-            item(key = "history_header") {
-                Text(
-                    text = stringResource(R.string.detail_history_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
+            item(key = "chart") { ProgressCard(uiState.chartPoints, Modifier.padding(top = Spacing.md)) }
+            item(key = "history_header") { SectionHeader(stringResource(R.string.detail_history_title)) }
             if (uiState.logs.isEmpty() && !uiState.isLoading) {
                 item(key = "history_empty") {
                     Text(
@@ -138,9 +133,10 @@ fun ExerciseDetailScreen(
                     )
                 }
             }
-            items(uiState.logs, key = { it.id }) { log ->
+            itemsIndexed(uiState.logs, key = { _, log -> log.id }) { index, log ->
                 HistoryRow(
                     log = log,
+                    position = GroupPosition.of(index, uiState.logs.size),
                     onEdit = { viewModel.requestEditLog(log) },
                     onDelete = { viewModel.requestDeleteLog(log) },
                     modifier = Modifier.animateItem(),
@@ -189,20 +185,23 @@ private fun weightLabel(weightKg: Double?): String =
     }
 
 @Composable
-private fun ProgressCard(points: List<ChartPoint>) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-        Column(modifier = Modifier.padding(16.dp)) {
+private fun ProgressCard(points: List<ChartPoint>, modifier: Modifier = Modifier) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+    ) {
+        Column(modifier = Modifier.padding(Spacing.lg)) {
             Text(
                 text = stringResource(R.string.detail_chart_title),
                 style = MaterialTheme.typography.titleSmall,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Spacing.md))
             if (points.size >= 2) {
                 WeightProgressChart(
                     points = points,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(180.dp),
+                        .height(CHART_HEIGHT),
                 )
             } else {
                 Text(
@@ -217,18 +216,20 @@ private fun ProgressCard(points: List<ChartPoint>) {
 
 /** One past session. Tapping the row edits it; the trailing icon deletes it. */
 @Composable
-private fun HistoryRow(log: SetLog, onEdit: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+private fun HistoryRow(
+    log: SetLog,
+    position: GroupPosition,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    GroupedRow(position = position, modifier = modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .clickable(onClick = onEdit)
-                .padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+                .clickable(onClickLabel = stringResource(R.string.cd_edit_entry), onClick = onEdit)
+                .padding(start = Spacing.lg, end = Spacing.xs, top = Spacing.xs, bottom = Spacing.xs),
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -252,3 +253,5 @@ private fun HistoryRow(log: SetLog, onEdit: () -> Unit, onDelete: () -> Unit, mo
         }
     }
 }
+
+private val CHART_HEIGHT = 180.dp
